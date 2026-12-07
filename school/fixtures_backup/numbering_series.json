@@ -1,0 +1,158 @@
+[
+	{
+		"name": "STU-.YYYY.-",
+		"prefix": "STU-",
+		"naming_series_format": "STU-.YYYY.-",
+		"current": 0
+	},
+	{
+		"name": "SRQ-.YYYY.-",
+		"prefix": "SRQ-",
+		"naming_series_format": "SRQ-.YYYY.-",
+		"current": 0
+	},
+	{
+		"name": "SAU-.YYYY.-",
+		"prefix": "SAU-",
+		"naming_series_format": "SAU-.YYYY.-",
+		"current": 0
+	},
+	{
+		"name": "UOR-.YYYY.-",
+		"prefix": "UOR-",
+		"naming_series_format": "UOR-.YYYY.-",
+		"current": 0
+	},
+	{
+		"name": "FEE-.YYYY.-",
+		"prefix": "FEE-",
+		"naming_series_format": "FEE-.YYYY.-",
+		"current": 0
+	},
+	{
+		"name": "CON-.YYYY.-",
+		"prefix": "CON-",
+		"naming_series_format": "CON-.YYYY.-",
+		"current": 0
+	},
+	{
+		"name": "REF-.YYYY.-",
+		"prefix": "REF-",
+		"naming_series_format": "REF-.YYYY.-",
+		"current": 0
+	},
+	{
+		"name": "DCL-.YYYY.-",
+		"prefix": "DCL-",
+		"naming_series_format": "DCL-.YYYY.-",
+		"current": 0
+	},
+	{
+		"name": "RTE-.YYYY.-",
+		"prefix": "RTE-",
+		"naming_series_format": "RTE-.YYYY.-",
+		"current": 0
+	},
+	{
+		"name": "TAL-.YYYY.-",
+		"prefix": "TAL-",
+		"naming_series_format": "TAL-.YYYY.-",
+		"current": 0
+	},
+	{
+		"name": "TDC-.YYYY.-",
+		"prefix": "TDC-",
+		"naming_series_format": "TDC-.YYYY.-",
+		"current": 0
+	},
+	{
+		"name": "MNT-.YYYY.-",
+		"prefix": "MNT-",
+		"naming_series_format": "MNT-.YYYY.-",
+		"current": 0
+	},
+	{
+		"name": "FUL-.YYYY.-",
+		"prefix": "FUL-",
+		"naming_series_format": "FUL-.YYYY.-",
+		"current": 0
+	},
+	{
+		"name": "TRP-.YYYY.-",
+		"prefix": "TRP-",
+		"naming_series_format": "TRP-.YYYY.-",
+		"current": 0
+	},
+	{
+		"name": "BRD-.YYYY.-",
+		"prefix": "BRD-",
+		"naming_series_format": "BRD-.YYYY.-",
+		"current": 0
+	},
+	{
+		"name": "LIB-.YYYY.-",
+		"prefix": "LIB-",
+		"naming_series_format": "LIB-.YYYY.-",
+		"current": 0
+	},
+	{
+		"name": "LCP-.YYYY.-",
+		"prefix": "LCP-",
+		"naming_series_format": "LCP-.YYYY.-",
+		"current": 0
+	},
+	{
+		"name": "LLN-.YYYY.-",
+		"prefix": "LLN-",
+		"naming_series_format": "LLN-.YYYY.-",
+		"current": 0
+	},
+	{
+		"name": "HST-.YYYY.-",
+		"prefix": "HST-",
+		"naming_series_format": "HST-.YYYY.-",
+		"current": 0
+	},
+	{
+		"name": "HRM-.YYYY.-",
+		"prefix": "HRM-",
+		"naming_series_format": "HRM-.YYYY.-",
+		"current": 0
+	},
+	{
+		"name": "HOP-.YYYY.-",
+		"prefix": "HOP-",
+		"naming_series_format": "HOP-.YYYY.-",
+		"current": 0
+	},
+	{
+		"name": "HRC-.YYYY.-",
+		"prefix": "HRC-",
+		"naming_series_format": "HRC-.YYYY.-",
+		"current": 0
+	},
+	{
+		"name": "CIR-.YYYY.-",
+		"prefix": "CIR-",
+		"naming_series_format": "CIR-.YYYY.-",
+		"current": 0
+	},
+	{
+		"name": "EVT-.YYYY.-",
+		"prefix": "EVT-",
+		"naming_series_format": "EVT-.YYYY.-",
+		"current": 0
+	},
+	{
+		"name": "AST-.YYYY.-",
+		"prefix": "AST-",
+		"naming_series_format": "AST-.YYYY.-",
+		"current": 0
+	},
+	{
+		"name": "AVF-.YYYY.-",
+		"prefix": "AVF-",
+		"naming_series_format": "AVF-.YYYY.-",
+		"current": 0
+	}
+]

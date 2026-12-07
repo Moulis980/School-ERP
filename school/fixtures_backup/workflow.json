@@ -1,0 +1,349 @@
+[
+	{
+		"name": "Stationery Request Workflow",
+		"document_type": "Stationery Request",
+		"workflow_state_field": "status",
+		"is_active": 1,
+		"send_email_alert": 0,
+		"states": [
+			{
+				"state": "Draft",
+				"doc_status": "0",
+				"allow_edit": "1",
+				"next_action": "Submit"
+			},
+			{
+				"state": "Pending",
+				"doc_status": "0",
+				"allow_edit": "0",
+				"next_action": "Approve",
+				"action": "Approve"
+			},
+			{
+				"state": "Approved",
+				"doc_status": "1",
+				"allow_edit": "0",
+				"next_action": "Issue",
+				"action": "Issue"
+			},
+			{
+				"state": "Partially Approved",
+				"doc_status": "1",
+				"allow_edit": "0",
+				"next_action": "Issue",
+				"action": "Issue"
+			},
+			{
+				"state": "Rejected",
+				"doc_status": "2",
+				"allow_edit": "0"
+			},
+			{
+				"state": "Issued",
+				"doc_status": "1",
+				"allow_edit": "0"
+			},
+			{
+				"state": "Cancelled",
+				"doc_status": "2",
+				"allow_edit": "0"
+			}
+		],
+		"transitions": [
+			{
+				"state": "Draft",
+				"action": "Submit",
+				"next_state": "Pending",
+				"allowed": "Store Manager"
+			},
+			{
+				"state": "Pending",
+				"action": "Approve",
+				"next_state": "Approved",
+				"allowed": "Store Manager",
+				"condition": "doc.status == 'Pending'"
+			},
+			{
+				"state": "Pending",
+				"action": "Reject",
+				"next_state": "Rejected",
+				"allowed": "Store Manager",
+				"condition": "doc.status == 'Pending'"
+			},
+			{
+				"state": "Approved",
+				"action": "Issue",
+				"next_state": "Issued",
+				"allowed": "Store Manager",
+				"condition": "doc.status == 'Approved'"
+			},
+			{
+				"state": "Partially Approved",
+				"action": "Issue",
+				"next_state": "Issued",
+				"allowed": "Store Manager",
+				"condition": "doc.status == 'Partially Approved'"
+			},
+			{
+				"state": "Pending",
+				"action": "Cancel",
+				"next_state": "Cancelled",
+				"allowed": "Teacher"
+			}
+		]
+	},
+	{
+		"name": "Concession Workflow",
+		"document_type": "Concession",
+		"workflow_state_field": "status",
+		"is_active": 1,
+		"send_email_alert": 0,
+		"states": [
+			{
+				"state": "Draft",
+				"doc_status": "0",
+				"allow_edit": "1",
+				"next_action": "Submit"
+			},
+			{
+				"state": "Pending",
+				"doc_status": "0",
+				"allow_edit": "0",
+				"next_action": "Approve",
+				"action": "Approve"
+			},
+			{
+				"state": "Approved",
+				"doc_status": "1",
+				"allow_edit": "0"
+			},
+			{
+				"state": "Rejected",
+				"doc_status": "2",
+				"allow_edit": "0"
+			}
+		],
+		"transitions": [
+			{
+				"state": "Draft",
+				"action": "Submit",
+				"next_state": "Pending",
+				"allowed": "Accountant"
+			},
+			{
+				"state": "Pending",
+				"action": "Approve",
+				"next_state": "Approved",
+				"allowed": "Principal"
+			},
+			{
+				"state": "Pending",
+				"action": "Reject",
+				"next_state": "Rejected",
+				"allowed": "Principal"
+			}
+		]
+	},
+	{
+		"name": "Refund Workflow",
+		"document_type": "Refund",
+		"workflow_state_field": "status",
+		"is_active": 1,
+		"send_email_alert": 0,
+		"states": [
+			{
+				"state": "Draft",
+				"doc_status": "0",
+				"allow_edit": "1",
+				"next_action": "Submit"
+			},
+			{
+				"state": "Pending",
+				"doc_status": "0",
+				"allow_edit": "0",
+				"next_action": "Approve",
+				"action": "Approve"
+			},
+			{
+				"state": "Approved",
+				"doc_status": "1",
+				"allow_edit": "0",
+				"next_action": "Process",
+				"action": "Process"
+			},
+			{
+				"state": "Processed",
+				"doc_status": "1",
+				"allow_edit": "0"
+			},
+			{
+				"state": "Rejected",
+				"doc_status": "2",
+				"allow_edit": "0"
+			}
+		],
+		"transitions": [
+			{
+				"state": "Draft",
+				"action": "Submit",
+				"next_state": "Pending",
+				"allowed": "Accountant"
+			},
+			{
+				"state": "Pending",
+				"action": "Approve",
+				"next_state": "Approved",
+				"allowed": "Principal"
+			},
+			{
+				"state": "Pending",
+				"action": "Reject",
+				"next_state": "Rejected",
+				"allowed": "Principal"
+			},
+			{
+				"state": "Approved",
+				"action": "Process",
+				"next_state": "Processed",
+				"allowed": "Accountant"
+			}
+		]
+	},
+	{
+		"name": "Leave Request Workflow",
+		"document_type": "Leave Request",
+		"workflow_state_field": "status",
+		"is_active": 1,
+		"send_email_alert": 0,
+		"states": [
+			{
+				"state": "Draft",
+				"doc_status": "0",
+				"allow_edit": "1",
+				"next_action": "Submit"
+			},
+			{
+				"state": "Pending",
+				"doc_status": "0",
+				"allow_edit": "0",
+				"next_action": "Approve",
+				"action": "Approve"
+			},
+			{
+				"state": "Approved",
+				"doc_status": "1",
+				"allow_edit": "0"
+			},
+			{
+				"state": "Rejected",
+				"doc_status": "2",
+				"allow_edit": "0"
+			},
+			{
+				"state": "Cancelled",
+				"doc_status": "2",
+				"allow_edit": "0"
+			}
+		],
+		"transitions": [
+			{
+				"state": "Draft",
+				"action": "Submit",
+				"next_state": "Pending",
+				"allowed": "HR Manager"
+			},
+			{
+				"state": "Pending",
+				"action": "Approve",
+				"next_state": "Approved",
+				"allowed": "HR Manager"
+			},
+			{
+				"state": "Pending",
+				"action": "Reject",
+				"next_state": "Rejected",
+				"allowed": "HR Manager"
+			},
+			{
+				"state": "Approved",
+				"action": "Cancel",
+				"next_state": "Cancelled",
+				"allowed": "HR Manager"
+			}
+		]
+	},
+	{
+		"name": "Hostel Outpass Workflow",
+		"document_type": "Hostel Outpass",
+		"workflow_state_field": "status",
+		"is_active": 1,
+		"send_email_alert": 0,
+		"states": [
+			{
+				"state": "Requested",
+				"doc_status": "0",
+				"allow_edit": "1",
+				"next_action": "Approve"
+			},
+			{
+				"state": "Approved",
+				"doc_status": "1",
+				"allow_edit": "0",
+				"next_action": "Mark Out"
+			},
+			{
+				"state": "Out",
+				"doc_status": "1",
+				"allow_edit": "0",
+				"next_action": "Mark Return"
+			},
+			{
+				"state": "Returned",
+				"doc_status": "1",
+				"allow_edit": "0"
+			},
+			{
+				"state": "Rejected",
+				"doc_status": "2",
+				"allow_edit": "0"
+			},
+			{
+				"state": "Cancelled",
+				"doc_status": "2",
+				"allow_edit": "0"
+			}
+		],
+		"transitions": [
+			{
+				"state": "Requested",
+				"action": "Approve",
+				"next_state": "Approved",
+				"allowed": "Hostel Warden"
+			},
+			{
+				"state": "Requested",
+				"action": "Reject",
+				"next_state": "Rejected",
+				"allowed": "Hostel Warden"
+			},
+			{
+				"state": "Approved",
+				"action": "Mark Out",
+				"next_state": "Out",
+				"allowed": "Hostel Warden"
+			},
+			{
+				"state": "Out",
+				"action": "Mark Return",
+				"next_state": "Returned",
+				"allowed": "Hostel Warden"
+			},
+			{
+				"state": "Approved",
+				"action": "Cancel",
+				"next_state": "Cancelled",
+				"allowed": "Hostel Warden"
+			}
+		]
+	}
+]

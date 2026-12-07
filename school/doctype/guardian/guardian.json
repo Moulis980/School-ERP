@@ -1,0 +1,141 @@
+{
+	"actions": [],
+	"allow_rename": 1,
+	"creation": "2026-12-05 16:34:00.000000",
+	"doctype": "DocType",
+	"engine": "InnoDB",
+	"field_order": [
+		"first_name",
+		"last_name",
+		"phone",
+		"alt_phone",
+		"email",
+		"occupation",
+		"address",
+		"user",
+		"id_proof_type",
+		"id_proof_number",
+		"photo"
+	],
+	"fields": [
+		{
+			"fieldname": "first_name",
+			"fieldtype": "Data",
+			"in_list_view": 1,
+			"label": "First Name",
+			"reqd": 1
+		},
+		{
+			"fieldname": "last_name",
+			"fieldtype": "Data",
+			"in_list_view": 1,
+			"label": "Last Name"
+		},
+		{
+			"fieldname": "phone",
+			"fieldtype": "Phone",
+			"in_list_view": 1,
+			"label": "Phone",
+			"reqd": 1
+		},
+		{
+			"fieldname": "alt_phone",
+			"fieldtype": "Phone",
+			"label": "Alternate Phone"
+		},
+		{
+			"fieldname": "email",
+			"fieldtype": "Data",
+			"in_list_view": 1,
+			"label": "Email",
+			"unique": 1
+		},
+		{
+			"fieldname": "occupation",
+			"fieldtype": "Data",
+			"label": "Occupation"
+		},
+		{
+			"fieldname": "address",
+			"fieldtype": "Text",
+			"label": "Address"
+		},
+		{
+			"fieldname": "user",
+			"fieldtype": "Link",
+			"label": "User",
+			"options": "User",
+			"unique": 1
+		},
+		{
+			"fieldname": "id_proof_type",
+			"fieldtype": "Select",
+			"label": "ID Proof Type",
+			"options": "\nAadhar\nPAN\nPassport\nDriving License\nOther"
+		},
+		{
+			"fieldname": "id_proof_number",
+			"fieldtype": "Data",
+			"label": "ID Proof Number"
+		},
+		{
+			"fieldname": "photo",
+			"fieldtype": "Attach Image",
+			"label": "Photo"
+		}
+	],
+	"index_web_pages_for_search": 0,
+	"is_submittable": 0,
+	"istable": 0,
+	"links": [],
+	"modified": "2026-12-05 16:34:00.000000",
+	"modified_by": "Administrator",
+	"module": "School",
+	"name": "Guardian",
+	"naming_rule": "By fieldname",
+	"naming_rule_field": "first_name",
+	"owner": "Administrator",
+	"permissions": [
+		{
+			"create": 1,
+			"delete": 1,
+			"email": 1,
+			"export": 1,
+			"print": 1,
+			"read": 1,
+			"role": "School Administrator",
+			"share": 1,
+			"write": 1
+		},
+		{
+			"create": 1,
+			"email": 1,
+			"export": 1,
+			"print": 1,
+			"read": 1,
+			"role": "Principal",
+			"share": 1,
+			"write": 1
+		},
+		{
+			"email": 1,
+			"export": 1,
+			"print": 1,
+			"read": 1,
+			"role": "Parent",
+			"share": 1
+		},
+		{
+			"email": 1,
+			"export": 1,
+			"print": 1,
+			"read": 1,
+			"role": "Teacher",
+			"share": 1
+		}
+	],
+	"sort_field": "first_name",
+	"sort_order": "ASC",
+	"states": [],
+	"title_field": "first_name"
+}

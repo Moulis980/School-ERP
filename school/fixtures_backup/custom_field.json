@@ -1,0 +1,145 @@
+[
+	{
+		"dt": "Item",
+		"fieldname": "is_stationery_item",
+		"label": "Is Stationery Item",
+		"fieldtype": "Check",
+		"insert_after": "is_stock_item",
+		"description": "Mark if this item is a stationery item for school store"
+	},
+	{
+		"dt": "Item",
+		"fieldname": "is_uniform_item",
+		"label": "Is Uniform Item",
+		"fieldtype": "Check",
+		"insert_after": "is_stationery_item",
+		"description": "Mark if this item is a uniform item"
+	},
+	{
+		"dt": "Item",
+		"fieldname": "uniform_category",
+		"label": "Uniform Category",
+		"fieldtype": "Select",
+		"options": "\nShirt\nPant\nSkirt\nShorts\nShoes\nSocks\nBelt\nTie\nID Card\nSweater\nBadge\nOther",
+		"insert_after": "is_uniform_item",
+		"depends_on": "eval:doc.is_uniform_item",
+		"description": "Category of uniform item"
+	},
+	{
+		"dt": "Item",
+		"fieldname": "uniform_gender",
+		"label": "Uniform Gender",
+		"fieldtype": "Select",
+		"options": "Boys\nGirls\nUnisex",
+		"default": "Unisex",
+		"insert_after": "uniform_category",
+		"depends_on": "eval:doc.is_uniform_item",
+		"description": "Target gender for uniform item"
+	},
+	{
+		"dt": "Vehicle",
+		"fieldname": "bus_number",
+		"label": "Bus Number",
+		"fieldtype": "Data",
+		"insert_after": "license_plate",
+		"unique": 1,
+		"description": "School bus number (e.g., Bus 1, Bus 2)"
+	},
+	{
+		"dt": "Vehicle",
+		"fieldname": "seating_capacity",
+		"label": "Seating Capacity",
+		"fieldtype": "Int",
+		"insert_after": "bus_number",
+		"description": "Number of student seats"
+	},
+	{
+		"dt": "Vehicle",
+		"fieldname": "driver",
+		"label": "Assigned Driver",
+		"fieldtype": "Link",
+		"options": "Driver",
+		"insert_after": "seating_capacity",
+		"description": "Primary driver assigned to this bus"
+	},
+	{
+		"dt": "Vehicle",
+		"fieldname": "attendant",
+		"label": "Assigned Attendant",
+		"fieldtype": "Link",
+		"options": "Driver",
+		"insert_after": "driver",
+		"description": "Bus attendant assigned to this bus"
+	},
+	{
+		"dt": "Vehicle",
+		"fieldname": "service_interval_km",
+		"label": "Service Interval (km)",
+		"fieldtype": "Int",
+		"default": "10000",
+		"insert_after": "attendant",
+		"description": "Kilometers between scheduled services"
+	},
+	{
+		"dt": "Vehicle",
+		"fieldname": "service_interval_days",
+		"label": "Service Interval (days)",
+		"fieldtype": "Int",
+		"default": "180",
+		"insert_after": "service_interval_km",
+		"description": "Days between scheduled services"
+	},
+	{
+		"dt": "Vehicle",
+		"fieldname": "last_service_date",
+		"label": "Last Service Date",
+		"fieldtype": "Date",
+		"insert_after": "service_interval_days",
+		"description": "Date of last maintenance service"
+	},
+	{
+		"dt": "Vehicle",
+		"fieldname": "last_service_km",
+		"label": "Last Service Odometer",
+		"fieldtype": "Int",
+		"insert_after": "last_service_date",
+		"description": "Odometer reading at last service"
+	},
+	{
+		"dt": "Driver",
+		"fieldname": "staff_type",
+		"label": "Staff Type",
+		"fieldtype": "Select",
+		"options": "Driver\nAttendant",
+		"insert_after": "license_number",
+		"description": "Whether this person is a driver or attendant"
+	},
+	{
+		"dt": "Driver",
+		"fieldname": "user",
+		"label": "User Account",
+		"fieldtype": "Link",
+		"options": "User",
+		"insert_after": "staff_type",
+		"unique": 1,
+		"description": "Linked user account for portal access"
+	},
+	{
+		"dt": "Customer",
+		"fieldname": "student",
+		"label": "Linked Student",
+		"fieldtype": "Link",
+		"options": "Student",
+		"insert_after": "customer_name",
+		"description": "Student linked to this customer for fee billing"
+	},
+	{
+		"dt": "User",
+		"fieldname": "branch",
+		"label": "Branch",
+		"fieldtype": "Link",
+		"options": "Branch",
+		"insert_after": "role_profile_name",
+		"description": "Branch assignment for multi-branch schools"
+	}
+]

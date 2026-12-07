@@ -1,0 +1,125 @@
+{
+	"actions": [],
+	"allow_rename": 1,
+	"creation": "2026-12-05 16:34:00.000000",
+	"doctype": "DocType",
+	"engine": "InnoDB",
+	"field_order": [
+		"year_name",
+		"year_start_date",
+		"year_end_date",
+		"is_current",
+		"closed_on",
+		"preorder_open",
+		"preorder_opens_on",
+		"terms"
+	],
+	"fields": [
+		{
+			"fieldname": "year_name",
+			"fieldtype": "Data",
+			"in_list_view": 1,
+			"label": "Year Name",
+			"reqd": 1,
+			"unique": 1
+		},
+		{
+			"fieldname": "year_start_date",
+			"fieldtype": "Date",
+			"in_list_view": 1,
+			"label": "Year Start Date",
+			"reqd": 1
+		},
+		{
+			"fieldname": "year_end_date",
+			"fieldtype": "Date",
+			"in_list_view": 1,
+			"label": "Year End Date",
+			"reqd": 1
+		},
+		{
+			"default": "0",
+			"fieldname": "is_current",
+			"fieldtype": "Check",
+			"in_list_view": 1,
+			"label": "Is Current"
+		},
+		{
+			"fieldname": "closed_on",
+			"fieldtype": "Datetime",
+			"label": "Closed On",
+			"read_only": 1
+		},
+		{
+			"default": "0",
+			"fieldname": "preorder_open",
+			"fieldtype": "Check",
+			"label": "Preorder Open"
+		},
+		{
+			"fieldname": "preorder_opens_on",
+			"fieldtype": "Datetime",
+			"label": "Preorder Opens On"
+		},
+		{
+			"fieldname": "terms",
+			"fieldtype": "Table",
+			"label": "Terms",
+			"options": "Academic Year Term"
+		}
+	],
+	"index_web_pages_for_search": 0,
+	"is_submittable": 0,
+	"istable": 0,
+	"links": [],
+	"modified": "2026-12-05 16:34:00.000000",
+	"modified_by": "Administrator",
+	"module": "School",
+	"name": "Academic Year",
+	"naming_rule": "By fieldname",
+	"naming_rule_field": "year_name",
+	"owner": "Administrator",
+	"permissions": [
+		{
+			"create": 1,
+			"delete": 1,
+			"email": 1,
+			"export": 1,
+			"print": 1,
+			"read": 1,
+			"role": "School Administrator",
+			"share": 1,
+			"write": 1
+		},
+		{
+			"create": 1,
+			"email": 1,
+			"export": 1,
+			"print": 1,
+			"read": 1,
+			"role": "Principal",
+			"share": 1,
+			"write": 1
+		},
+		{
+			"email": 1,
+			"export": 1,
+			"print": 1,
+			"read": 1,
+			"role": "Accountant",
+			"share": 1
+		},
+		{
+			"email": 1,
+			"export": 1,
+			"print": 1,
+			"read": 1,
+			"role": "Teacher",
+			"share": 1
+		}
+	],
+	"sort_field": "modified",
+	"sort_order": "DESC",
+	"states": [],
+	"title_field": "year_name"
+}

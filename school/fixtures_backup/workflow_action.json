@@ -1,0 +1,26 @@
+[
+	{
+		"name": "Submit"
+	},
+	{
+		"name": "Approve"
+	},
+	{
+		"name": "Reject"
+	},
+	{
+		"name": "Issue"
+	},
+	{
+		"name": "Cancel"
+	},
+	{
+		"name": "Return"
+	},
+	{
+		"name": "Mark Out"
+	},
+	{
+		"name": "Mark Return"
+	}
+]

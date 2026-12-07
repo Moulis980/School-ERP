@@ -1,0 +1,38 @@
+[
+	{
+		"name": "Draft",
+		"style": "Primary"
+	},
+	{
+		"name": "Pending",
+		"style": "Warning"
+	},
+	{
+		"name": "Approved",
+		"style": "Success"
+	},
+	{
+		"name": "Rejected",
+		"style": "Danger"
+	},
+	{
+		"name": "Issued",
+		"style": "Info"
+	},
+	{
+		"name": "Cancelled",
+		"style": "Dark"
+	},
+	{
+		"name": "Returned",
+		"style": "Secondary"
+	},
+	{
+		"name": "Out",
+		"style": "Warning"
+	},
+	{
+		"name": "Partially Approved",
+		"style": "Warning"
+	}
+]

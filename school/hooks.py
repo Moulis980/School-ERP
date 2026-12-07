@@ -5,277 +5,112 @@ app_description = "School ERP Project"
 app_email = "vgmoulis24@gmail.com"
 app_license = "mit"
 
-# Apps
-# ------------------
+required_apps = ["erpnext"]
 
-# required_apps = []
+add_to_apps_screen = [
+	{
+		"name": "school",
+		"logo": "/assets/school/images/logo.svg",
+		"title": "School ERP",
+		"route": "/school",
+		"has_permission": "school.api.permission.has_app_permission",
+	}
+]
 
-# Each item in the list will be shown as an app in the apps page
-# add_to_apps_screen = [
-# 	{
-# 		"name": "school",
-# 		"logo": "/assets/school/logo.png",
-# 		"title": "School",
-# 		"route": "/school",
-# 		"has_permission": "school.api.permission.has_app_permission",
-# 	}
-# ]
+app_include_css = "/assets/school/css/app.css"
+app_include_js = "/assets/school/js/app.js"
 
-# The dock, the rail down the left of the desk, is a document rather than a hook. Author it in
-# Manage Dock on a developer-mode site and press Export to App, and it is written to
-# `school/dock/school/school.json` for git to carry. An app that ships none has no
-# rail: its sidebar gets a switcher in the header instead.
-#
-# A companion app, one that extends a host app rather than standing on its own, says so with
-# `mount_on` on that same record, and its entries are appended to the host's rail. Mounting keeps
-# the companion off the apps screen, so it takes precedence over any add_to_apps_screen above.
+web_include_css = "/assets/school/css/app.css"
+web_include_js = "/assets/school/js/app.js"
 
-# Includes in <head>
-# ------------------
+website_route_rules = [
+	{"from_route": "/school", "to_route": "school/index.html"},
+	{"from_route": "/school/<path:path>", "to_route": "school/index.html"},
+	{"from_route": "/school/login", "to_route": "school/login.html"},
+]
 
-# include js, css files in header of desk.html
-# app_include_css = "/assets/school/css/school.css"
-# app_include_js = "/assets/school/js/school.js"
+permission_query_conditions = {
+	"Student": "school.permissions.student.get_permission_query_conditions",
+	"Student Attendance": "school.permissions.attendance.get_permission_query_conditions",
+	"Student Fee": "school.permissions.fees.get_permission_query_conditions",
+	"Transport Allocation": "school.permissions.transport.get_permission_query_conditions",
+	"Hostel Allocation": "school.permissions.hostel.get_permission_query_conditions",
+	"Library Loan": "school.permissions.library.get_permission_query_conditions",
+}
 
-# include js, css files in header of web template
-# web_include_css = "/assets/school/css/school.css"
-# web_include_js = "/assets/school/js/school.js"
+has_permission = {
+	"Student": "school.permissions.student.has_permission",
+	"Student Attendance": "school.permissions.attendance.has_permission",
+	"Student Fee": "school.permissions.fees.has_permission",
+	"Transport Allocation": "school.permissions.transport.has_permission",
+	"Hostel Allocation": "school.permissions.hostel.has_permission",
+	"Library Loan": "school.permissions.library.has_permission",
+}
 
-# include custom scss in every website theme (without file extension ".scss")
-# website_theme_scss = "school/public/scss/website"
+doc_events = {
+	"Student": {
+		"on_submit": [
+			"school.doctype.student.student.create_customer",
+			"school.doctype.student.student.create_enrolment"
+		],
+	},
+	"Stationery Request": {
+		"on_submit": "school.doctype.stationery_request.stationery_request.create_stock_entry",
+	},
+	"Uniform Order": {
+		"on_submit": "school.doctype.uniform_order.uniform_order.create_sales_order",
+	},
+	"Student Fee": {
+		"on_submit": "school.doctype.student_fee.student_fee.create_sales_invoice",
+		"on_cancel": "school.doctype.student_fee.student_fee.cancel_sales_invoice",
+	},
+	"Concession": {
+		"on_submit": "school.doctype.concession.concession.apply_to_student_fees",
+	},
+	"Refund": {
+		"on_submit": "school.doctype.refund.refund.process_refund",
+	},
+	"Transport Allocation": {
+		"on_submit": "school.doctype.transport_allocation.transport_allocation.create_transport_fee",
+	},
+	"Hostel Allocation": {
+		"on_submit": "school.doctype.hostel_allocation.hostel_allocation.create_hostel_fee",
+	},
+	"Library Loan": {
+		"on_submit": "school.doctype.library_loan.library_loan.update_copy_status",
+		"on_cancel": "school.doctype.library_loan.library_loan.update_copy_status_on_return",
+	},
+}
 
-# include js, css files in header of web form
-# webform_include_js = {"doctype": "public/js/doctype.js"}
-# webform_include_css = {"doctype": "public/css/doctype.css"}
+scheduler_events = {
+	"daily": [
+		"school.tasks.daily.send_fee_reminders",
+		"school.tasks.daily.process_late_fees",
+		"school.tasks.daily.check_transport_documents",
+		"school.tasks.daily.send_library_overdue_notices",
+		"school.tasks.daily.send_low_stock_alerts",
+		"school.tasks.daily.check_asset_warranty",
+		"school.tasks.daily.send_unmarked_attendance_reminders",
+	],
+	"hourly": [
+		"school.tasks.hourly.monitor_hostel_outpasses",
+	],
+	"weekly": [
+		"school.tasks.weekly.generate_weekly_reports",
+	],
+}
 
-# include js in page
-# page_js = {"page" : "public/js/file.js"}
+notification_config = "school.notifications.get_notification_config"
 
-# include js in doctype views
-# doctype_js = {"doctype" : "public/js/doctype.js"}
-# doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
-# doctype_kanban_js = {"doctype" : "public/js/doctype_kanban.js"}
-# doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
-# doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
+override_whitelisted_methods = {
+	"frappe.desk.doctype.dashboard_chart.dashboard_chart.get": "school.api.dashboard.get_chart_data",
+}
 
-# Svg Icons
-# ------------------
-# include app icons in desk
-# app_include_icons = "school/public/icons.svg"
+extend_website_page_controller = "school.utils.extend_controller"
 
-# Home Pages
-# ----------
+fixtures = []
 
-# application home page (will override Website Settings)
-# home_page = "login"
+before_install = "school.install.before_install"
+after_install = "school.install.after_install"
 
-# website user home page (by Role)
-# role_home_page = {
-# 	"Role": "home_page"
-# }
-
-# Generators
-# ----------
-
-# automatically create page for each record of this doctype
-# website_generators = ["Web Page"]
-
-# automatically load and sync documents of this doctype from downstream apps
-# importable_doctypes = [doctype_1]
-
-# Jinja
-# ----------
-
-# add methods and filters to jinja environment
-# jinja = {
-# 	"methods": "school.utils.jinja_methods",
-# 	"filters": "school.utils.jinja_filters"
-# }
-
-# Installation
-# ------------
-
-# before_install = "school.install.before_install"
-# after_install = "school.install.after_install"
-
-# Uninstallation
-# ------------
-
-# before_uninstall = "school.uninstall.before_uninstall"
-# after_uninstall = "school.uninstall.after_uninstall"
-
-# Integration Setup
-# ------------------
-# To set up dependencies/integrations with other apps
-# Name of the app being installed is passed as an argument
-
-# before_app_install = "school.utils.before_app_install"
-# after_app_install = "school.utils.after_app_install"
-
-# Integration Cleanup
-# -------------------
-# To clean up dependencies/integrations with other apps
-# Name of the app being uninstalled is passed as an argument
-
-# before_app_uninstall = "school.utils.before_app_uninstall"
-# after_app_uninstall = "school.utils.after_app_uninstall"
-
-# Build
-# ------------------
-# To hook into the build process
-
-# after_build = "school.build.after_build"
-
-# To hook into the build process of other apps
-# The list of apps being built is passed as an argument
-
-# after_app_build = "school.build.after_app_build"
-
-# Desk Notifications
-# ------------------
-# See frappe.core.notifications.get_notification_config
-
-# notification_config = "school.notifications.get_notification_config"
-
-# Awesome Bar
-# -----------
-# Extra search results: list of dicts with label, description, route, index.
-# route: ["List", "ToDo"], "/desk/docs/some/page", or "https://example.com"
-# awesomebar_search = ["school.search.awesomebar_results"]
-
-# Permissions
-# -----------
-# Permissions evaluated in scripted ways
-
-# permission_query_conditions = {
-# 	"Event": "frappe.desk.doctype.event.event.get_permission_query_conditions",
-# }
-#
-# has_permission = {
-# 	"Event": "frappe.desk.doctype.event.event.has_permission",
-# }
-
-# Document Events
-# ---------------
-# Hook on document methods and events
-
-# doc_events = {
-# 	"*": {
-# 		"on_update": "method",
-# 		"on_cancel": "method",
-# 		"on_trash": "method"
-# 	}
-# }
-
-# Scheduled Tasks
-# ---------------
-
-# scheduler_events = {
-# 	"all": [
-# 		"school.tasks.all"
-# 	],
-# 	"daily": [
-# 		"school.tasks.daily"
-# 	],
-# 	"hourly": [
-# 		"school.tasks.hourly"
-# 	],
-# 	"weekly": [
-# 		"school.tasks.weekly"
-# 	],
-# 	"monthly": [
-# 		"school.tasks.monthly"
-# 	],
-# }
-
-# Testing
-# -------
-
-# before_tests = "school.install.before_tests"
-
-# Extend DocType Class
-# ------------------------------
-#
-# Specify custom mixins to extend the standard doctype controller.
-# extend_doctype_class = {
-# 	"Task": "school.custom.task.CustomTaskMixin"
-# }
-
-# Overriding Methods
-# ------------------------------
-#
-# override_whitelisted_methods = {
-# 	"frappe.desk.doctype.event.event.get_events": "school.event.get_events"
-# }
-#
-# each overriding function accepts a `data` argument;
-# generated from the base implementation of the doctype dashboard,
-# along with any modifications made in other Frappe apps
-# override_doctype_dashboards = {
-# 	"Task": "school.task.get_dashboard_data"
-# }
-
-# exempt linked doctypes from being automatically cancelled
-#
-# auto_cancel_exempted_doctypes = ["Auto Repeat"]
-
-# Ignore links to specified DocTypes when deleting documents
-# -----------------------------------------------------------
-
-# ignore_links_on_delete = ["Communication", "ToDo"]
-
-# Request Events
-# ----------------
-# before_request = ["school.utils.before_request"]
-# after_request = ["school.utils.after_request"]
-
-# Job Events
-# ----------
-# before_job = ["school.utils.before_job"]
-# after_job = ["school.utils.after_job"]
-
-# User Data Protection
-# --------------------
-
-# user_data_fields = [
-# 	{
-# 		"doctype": "{doctype_1}",
-# 		"filter_by": "{filter_by}",
-# 		"redact_fields": ["{field_1}", "{field_2}"],
-# 		"partial": 1,
-# 	},
-# 	{
-# 		"doctype": "{doctype_2}",
-# 		"filter_by": "{filter_by}",
-# 		"partial": 1,
-# 	},
-# 	{
-# 		"doctype": "{doctype_3}",
-# 		"strict": False,
-# 	},
-# 	{
-# 		"doctype": "{doctype_4}"
-# 	}
-# ]
-
-# Authentication and authorization
-# --------------------------------
-
-# auth_hooks = [
-# 	"school.auth.validate"
-# ]
-
-# on_social_login = "school.auth.on_social_login"
-
-# Automatically update python controller files with type annotations for this app.
-# export_python_type_annotations = True
-
-# default_log_clearing_doctypes = {
-# 	"Logging DocType Name": 30  # days to retain logs
-# }
-
-# Translation
-# ------------
-# List of apps whose translatable strings should be excluded from this app's translations.
-# ignore_translatable_strings_from = []
-
+before_tests = "school.install.before_tests"

@@ -1,0 +1,58 @@
+[
+	{
+		"doc_type": "Item",
+		"field_name": "item_group",
+		"property": "options",
+		"value": "Stationery\nUniform\nConsumable\nServices\nRaw Material\nSub Assemblies\nFinished Goods\nFixed Asset",
+		"property_type": "Text"
+	},
+	{
+		"doc_type": "Item",
+		"field_name": "stock_uom",
+		"property": "default",
+		"value": "Nos",
+		"property_type": "Text"
+	},
+	{
+		"doc_type": "Warehouse",
+		"field_name": "warehouse_name",
+		"property": "reqd",
+		"value": "1",
+		"property_type": "Check"
+	},
+	{
+		"doc_type": "Material Request",
+		"field_name": "material_request_type",
+		"property": "default",
+		"value": "Material Issue",
+		"property_type": "Text"
+	},
+	{
+		"doc_type": "Sales Order",
+		"field_name": "order_type",
+		"property": "default",
+		"value": "Sales",
+		"property_type": "Text"
+	},
+	{
+		"doc_type": "Sales Invoice",
+		"field_name": "is_pos",
+		"property": "default",
+		"value": "0",
+		"property_type": "Check"
+	},
+	{
+		"doc_type": "Payment Entry",
+		"field_name": "payment_type",
+		"property": "default",
+		"value": "Receive",
+		"property_type": "Text"
+	},
+	{
+		"doc_type": "Journal Entry",
+		"field_name": "voucher_type",
+		"property": "default",
+		"value": "Journal Entry",
+		"property_type": "Text"
+	}
+]

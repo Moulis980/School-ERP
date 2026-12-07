@@ -1,0 +1,207 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "creation": "2026-12-06 11:03:26.909178",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "section_name",
+  "section_name",
+  "section_name",
+  "school_class",
+  "school_class",
+  "school_class",
+  "class_teacher",
+  "class_teacher",
+  "class_teacher",
+  "max_students",
+  "max_students",
+  "max_students",
+  "is_active",
+  "is_active",
+  "is_active"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Section Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Section Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "school_class",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "School Class",
+   "options": "School Class",
+   "reqd": 1
+  },
+  {
+   "fieldname": "school_class",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "School Class",
+   "options": "School Class",
+   "reqd": 1
+  },
+  {
+   "fieldname": "class_teacher",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Class Teacher",
+   "options": "User"
+  },
+  {
+   "fieldname": "class_teacher",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Class Teacher",
+   "options": "User"
+  },
+  {
+   "default": "50",
+   "fieldname": "max_students",
+   "fieldtype": "Int",
+   "label": "Max Students"
+  },
+  {
+   "default": "50",
+   "fieldname": "max_students",
+   "fieldtype": "Int",
+   "label": "Max Students"
+  },
+  {
+   "default": "1",
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "label": "Is Active"
+  },
+  {
+   "default": "1",
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "label": "Is Active"
+  },
+  {
+   "fieldname": "section_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Section Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "school_class",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "School Class",
+   "options": "School Class",
+   "reqd": 1
+  },
+  {
+   "fieldname": "class_teacher",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Class Teacher",
+   "options": "User"
+  },
+  {
+   "default": "50",
+   "fieldname": "max_students",
+   "fieldtype": "Int",
+   "label": "Max Students"
+  },
+  {
+   "default": "1",
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "label": "Is Active"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-06 11:03:26.909178",
+ "modified_by": "Administrator",
+ "module": "School",
+ "name": "Section",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "role": "School Administrator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Principal",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Teacher",
+   "share": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Accountant",
+   "share": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "school_class, section_name",
+ "sort_order": "ASC",
+ "states": [],
+ "title_field": "section_name"
+}

@@ -1,0 +1,68 @@
+[
+	{
+		"name": "School Administrator",
+		"desk_access": 1,
+		"is_custom": 1,
+		"disabled": 0
+	},
+	{
+		"name": "Principal",
+		"desk_access": 1,
+		"is_custom": 1,
+		"disabled": 0
+	},
+	{
+		"name": "Accountant",
+		"desk_access": 1,
+		"is_custom": 1,
+		"disabled": 0
+	},
+	{
+		"name": "Teacher",
+		"desk_access": 1,
+		"is_custom": 1,
+		"disabled": 0
+	},
+	{
+		"name": "Store Manager",
+		"desk_access": 1,
+		"is_custom": 1,
+		"disabled": 0
+	},
+	{
+		"name": "Transport Manager",
+		"desk_access": 1,
+		"is_custom": 1,
+		"disabled": 0
+	},
+	{
+		"name": "Librarian",
+		"desk_access": 1,
+		"is_custom": 1,
+		"disabled": 0
+	},
+	{
+		"name": "Hostel Warden",
+		"desk_access": 1,
+		"is_custom": 1,
+		"disabled": 0
+	},
+	{
+		"name": "HR Manager",
+		"desk_access": 1,
+		"is_custom": 1,
+		"disabled": 0
+	},
+	{
+		"name": "Parent",
+		"desk_access": 0,
+		"is_custom": 1,
+		"disabled": 0
+	},
+	{
+		"name": "Driver",
+		"desk_access": 0,
+		"is_custom": 1,
+		"disabled": 0
+	}
+]

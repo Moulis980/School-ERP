@@ -1,0 +1,110 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "creation": "2026-12-06 11:03:30.527898",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "student",
+  "academic_year",
+  "school_class",
+  "section",
+  "enrolment_date",
+  "outcome",
+  "promoted_to_class",
+  "promoted_to_section",
+  "remarks"
+ ],
+ "fields": [
+  {
+   "fieldname": "student",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Student",
+   "options": "Student",
+   "reqd": 1
+  },
+  {
+   "fieldname": "academic_year",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Academic Year",
+   "options": "Academic Year",
+   "reqd": 1
+  },
+  {
+   "fieldname": "school_class",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "School Class",
+   "options": "School Class",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section",
+   "fieldtype": "Link",
+   "label": "Section",
+   "options": "Section"
+  },
+  {
+   "fieldname": "enrolment_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Enrolment Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "outcome",
+   "fieldtype": "Select",
+   "label": "Outcome",
+   "options": "Promoted\nGraduated\nLeft\nDetained\nTransferred"
+  },
+  {
+   "fieldname": "promoted_to_class",
+   "fieldtype": "Link",
+   "label": "Promoted To Class",
+   "options": "School Class"
+  },
+  {
+   "fieldname": "promoted_to_section",
+   "fieldtype": "Link",
+   "label": "Promoted To Section",
+   "options": "Section"
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Text",
+   "label": "Remarks"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-06 11:03:30.527898",
+ "modified_by": "Administrator",
+ "module": "School",
+ "name": "Enrolment",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "enrolment_date",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "student"
+}
