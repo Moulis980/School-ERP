@@ -15,6 +15,7 @@ class AcademicYear(Document):
 	def validate(self):
 		"""Validate on every save"""
 		self.validate_dates()
+		self.validate_overlap()
 		self.validate_current_year()
 
 	def validate_dates(self):
@@ -29,6 +30,18 @@ class AcademicYear(Document):
 
 					if getdate(term.start_date) < getdate(self.year_start_date) or getdate(term.end_date) > getdate(self.year_end_date):
 						frappe.throw(_("Term dates must be within the academic year range for {0}").format(term.term_name))
+
+	def validate_overlap(self):
+		"""Check for overlapping academic years"""
+		if self.year_start_date and self.year_end_date:
+			filters = {
+				"year_start_date": ["<=", self.year_end_date],
+				"year_end_date": [">=", self.year_start_date],
+				"name": ["!=", self.name]
+			}
+			overlapping = frappe.get_all("Academic Year", filters=filters, fields=["name", "year_name"], limit=1)
+			if overlapping:
+				frappe.throw(_("Academic Year dates overlap with existing year: {0}").format(overlapping[0].year_name))
 
 	def validate_current_year(self):
 		if self.is_current:

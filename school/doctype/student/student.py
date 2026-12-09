@@ -19,16 +19,19 @@ class Student(Document):
 		self.set_full_name()
 		self.validate_roll_no()
 
-	def after_insert(self):
-		"""Set admission_no after insert"""
+	def before_insert(self):
+		"""Set admission_no before insert"""
 		if not self.admission_no:
-			self.admission_no = self.name
-			self.db_set("admission_no", self.name)
+			self.admission_no = frappe.model.naming.make_autoname("STU-.YYYY.-")
+
+	def after_insert(self):
+		"""Create linked records after insert"""
+		self.create_customer()
+		self.create_enrolment()
 
 	def on_submit(self):
 		"""Called when document is submitted"""
-		self.create_customer()
-		self.create_enrolment()
+		pass
 
 	def on_cancel(self):
 		"""Called when document is cancelled"""
@@ -69,12 +72,16 @@ class Student(Document):
 	def create_customer(self):
 		"""Create ERPNext Customer for fee billing"""
 		if not frappe.db.exists("Customer", {"student": self.name}):
+			settings = frappe.get_single("School Settings")
+			customer_group = settings.default_customer_group or "Student"
+			territory = settings.default_territory or "All Territories"
+			
 			customer = frappe.get_doc({
 				"doctype": "Customer",
 				"customer_name": self.student_name,
 				"customer_type": "Individual",
-				"customer_group": "Student",
-				"territory": "All Territories",
+				"customer_group": customer_group,
+				"territory": territory,
 				"student": self.name
 			}).insert(ignore_permissions=True)
 			frappe.db.set_value("Student", self.name, "customer", customer.name)
@@ -107,6 +114,9 @@ def get_student_profile(student: str):
 		frappe.throw(_("Not permitted"), frappe.PermissionError)
 
 	student_doc = frappe.get_doc("Student", student)
+	if not student_doc.has_permission("read"):
+		frappe.throw(_("Not permitted to read this student"), frappe.PermissionError)
+	
 	data = student_doc.as_dict()
 
 	# Add guardians
@@ -120,7 +130,7 @@ def get_student_profile(student: str):
 	data["enrolments"] = frappe.get_all(
 		"Enrolment",
 		filters={"student": student},
-		fields=["name", "academic_year", "school_class", "section", "enrolment_date", "outcome"],
+		fields=["name", "academic_year", "school_class", "section", "enrolment_date", "outcome", "promoted_to_class", "promoted_to_section"],
 		order_by="enrolment_date desc"
 	)
 
@@ -158,18 +168,3 @@ def get_student_count_by_class():
 		GROUP BY school_class, section
 		ORDER BY school_class, section
 	""", as_dict=True)
-
-
-def validate_class_section(doc, method=None):
-	"""Module-level wrapper for Student.validate_class_section"""
-	doc.validate_class_section()
-
-
-def create_customer(doc, method=None):
-	"""Module-level wrapper for Student.create_customer"""
-	doc.create_customer()
-
-
-def create_enrolment(doc, method=None):
-	"""Module-level wrapper for Student.create_enrolment"""
-	doc.create_enrolment()

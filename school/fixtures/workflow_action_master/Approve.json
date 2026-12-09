@@ -1,0 +1,9 @@
+{
+	"creation": "2026-12-09 10:00:00.000000",
+	"doctype": "Workflow Action Master",
+	"modified": "2026-12-09 10:00:00.000000",
+	"modified_by": "Administrator",
+	"name": "Approve",
+	"owner": "Administrator",
+	"workflow_action_name": "Approve"
+}

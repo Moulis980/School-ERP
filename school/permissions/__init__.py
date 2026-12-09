@@ -1,6 +1,7 @@
 import frappe
 from frappe import _
 
+
 def get_permission_query_conditions(user):
 	"""Get permission query conditions for Student doctype"""
 	if not user:
@@ -17,22 +18,18 @@ def get_permission_query_conditions(user):
 				filters={"guardian": guardian, "receives_notifications": 1},
 				pluck="parent")
 			if student_names:
-				return f"`tabStudent`.`name` in ({','.join(['%s'] * len(student_names))})" % tuple(student_names)
+				return "`tabStudent`.`name` in ({0})".format(",".join(["%s"] * len(student_names))) % tuple(student_names)
 		return "1=0"
 	
 	if "Teacher" in frappe.get_roles(user):
 		# Teachers can see students in their class/section
 		sections = frappe.get_all("Section", filters={"class_teacher": user}, pluck="name")
 		if sections:
-			return f"`tabStudent`.`section` in ({','.join(['%s'] * len(sections))})" % tuple(sections)
+			return "`tabStudent`.`section` in ({0})".format(",".join(["%s"] * len(sections))) % tuple(sections)
 		return "1=0"
 	
-	# For other roles, restrict by branch if applicable
-	branch = frappe.db.get_value("User", user, "branch")
-	if branch:
-		return f"`tabStudent`.`branch` = '{branch}'"
-	
 	return ""
+
 
 def has_permission(doc, user, permission_type):
 	"""Check if user has permission on specific Student document"""
@@ -56,11 +53,8 @@ def has_permission(doc, user, permission_type):
 		sections = frappe.get_all("Section", filters={"class_teacher": user}, pluck="name")
 		return doc.section in sections if doc.section else False
 	
-	branch = frappe.db.get_value("User", user, "branch")
-	if branch:
-		return doc.branch == branch
-	
 	return True
+
 
 def get_permission_query_conditions_attendance(user):
 	"""Get permission query conditions for Student Attendance doctype"""
@@ -73,7 +67,7 @@ def get_permission_query_conditions_attendance(user):
 	if "Teacher" in frappe.get_roles(user):
 		sections = frappe.get_all("Section", filters={"class_teacher": user}, pluck="name")
 		if sections:
-			return f"`tabStudent Attendance`.`section` in ({','.join(['%s'] * len(sections))})" % tuple(sections)
+			return "`tabStudent Attendance`.`section` in ({0})".format(",".join(["%s"] * len(sections))) % tuple(sections)
 		return "1=0"
 	
 	if "Parent" in frappe.get_roles(user):
@@ -83,14 +77,11 @@ def get_permission_query_conditions_attendance(user):
 				filters={"guardian": guardian, "receives_notifications": 1},
 				pluck="parent")
 			if student_names:
-				return f"`tabStudent Attendance`.`student` in ({','.join(['%s'] * len(student_names))})" % tuple(student_names)
+				return "`tabStudent Attendance`.`student` in ({0})".format(",".join(["%s"] * len(student_names))) % tuple(student_names)
 		return "1=0"
 	
-	branch = frappe.db.get_value("User", user, "branch")
-	if branch:
-		return f"`tabStudent Attendance`.`branch` = '{branch}'"
-	
 	return ""
+
 
 def has_permission_attendance(doc, user, permission_type):
 	"""Check if user has permission on specific Student Attendance document"""
@@ -114,11 +105,8 @@ def has_permission_attendance(doc, user, permission_type):
 			})
 		return False
 	
-	branch = frappe.db.get_value("User", user, "branch")
-	if branch:
-		return doc.branch == branch
-	
 	return True
+
 
 def get_permission_query_conditions_fees(user):
 	"""Get permission query conditions for Student Fee doctype"""
@@ -138,14 +126,11 @@ def get_permission_query_conditions_fees(user):
 				filters={"guardian": guardian, "receives_notifications": 1},
 				pluck="parent")
 			if student_names:
-				return f"`tabStudent Fee`.`student` in ({','.join(['%s'] * len(student_names))})" % tuple(student_names)
+				return "`tabStudent Fee`.`student` in ({0})".format(",".join(["%s"] * len(student_names))) % tuple(student_names)
 		return "1=0"
 	
-	branch = frappe.db.get_value("User", user, "branch")
-	if branch:
-		return f"`tabStudent Fee`.`branch` = '{branch}'"
-	
 	return ""
+
 
 def has_permission_fees(doc, user, permission_type):
 	"""Check if user has permission on specific Student Fee document"""
@@ -168,11 +153,8 @@ def has_permission_fees(doc, user, permission_type):
 			})
 		return False
 	
-	branch = frappe.db.get_value("User", user, "branch")
-	if branch:
-		return doc.branch == branch
-	
 	return True
+
 
 def get_permission_query_conditions_transport(user):
 	"""Get permission query conditions for Transport Allocation doctype"""
@@ -190,7 +172,7 @@ def get_permission_query_conditions_transport(user):
 		if driver:
 			buses = frappe.get_all("Vehicle", filters={"driver": driver}, pluck="name")
 			if buses:
-				return f"`tabTransport Allocation`.`bus` in ({','.join(['%s'] * len(buses))})" % tuple(buses)
+				return "`tabTransport Allocation`.`bus` in ({0})".format(",".join(["%s"] * len(buses))) % tuple(buses)
 		return "1=0"
 	
 	if "Parent" in frappe.get_roles(user):
@@ -200,14 +182,11 @@ def get_permission_query_conditions_transport(user):
 				filters={"guardian": guardian, "receives_notifications": 1},
 				pluck="parent")
 			if student_names:
-				return f"`tabTransport Allocation`.`student` in ({','.join(['%s'] * len(student_names))})" % tuple(student_names)
+				return "`tabTransport Allocation`.`student` in ({0})".format(",".join(["%s"] * len(student_names))) % tuple(student_names)
 		return "1=0"
 	
-	branch = frappe.db.get_value("User", user, "branch")
-	if branch:
-		return f"`tabTransport Allocation`.`branch` = '{branch}'"
-	
 	return ""
+
 
 def has_permission_transport(doc, user, permission_type):
 	"""Check if user has permission on specific Transport Allocation document"""
@@ -237,11 +216,8 @@ def has_permission_transport(doc, user, permission_type):
 			})
 		return False
 	
-	branch = frappe.db.get_value("User", user, "branch")
-	if branch:
-		return doc.branch == branch
-	
 	return True
+
 
 def get_permission_query_conditions_hostel(user):
 	"""Get permission query conditions for Hostel Allocation doctype"""
@@ -261,14 +237,11 @@ def get_permission_query_conditions_hostel(user):
 				filters={"guardian": guardian, "receives_notifications": 1},
 				pluck="parent")
 			if student_names:
-				return f"`tabHostel Allocation`.`student` in ({','.join(['%s'] * len(student_names))})" % tuple(student_names)
+				return "`tabHostel Allocation`.`student` in ({0})".format(",".join(["%s"] * len(student_names))) % tuple(student_names)
 		return "1=0"
 	
-	branch = frappe.db.get_value("User", user, "branch")
-	if branch:
-		return f"`tabHostel Allocation`.`branch` = '{branch}'"
-	
 	return ""
+
 
 def has_permission_hostel(doc, user, permission_type):
 	"""Check if user has permission on specific Hostel Allocation document"""
@@ -291,11 +264,8 @@ def has_permission_hostel(doc, user, permission_type):
 			})
 		return False
 	
-	branch = frappe.db.get_value("User", user, "branch")
-	if branch:
-		return doc.branch == branch
-	
 	return True
+
 
 def get_permission_query_conditions_library(user):
 	"""Get permission query conditions for Library Loan doctype"""
@@ -315,7 +285,7 @@ def get_permission_query_conditions_library(user):
 				filters={"guardian": guardian, "receives_notifications": 1},
 				pluck="parent")
 			if student_names:
-				return f"`tabLibrary Loan`.`student` in ({','.join(['%s'] * len(student_names))})" % tuple(student_names)
+				return "`tabLibrary Loan`.`student` in ({0})".format(",".join(["%s"] * len(student_names))) % tuple(student_names)
 		return "1=0"
 	
 	if "Teacher" in frappe.get_roles(user):
@@ -324,14 +294,11 @@ def get_permission_query_conditions_library(user):
 		if sections:
 			students = frappe.get_all("Student", filters={"section": ["in", sections]}, pluck="name")
 			if students:
-				return f"`tabLibrary Loan`.`student` in ({','.join(['%s'] * len(students))})" % tuple(students)
+				return "`tabLibrary Loan`.`student` in ({0})".format(",".join(["%s"] * len(students))) % tuple(students)
 		return "1=0"
 	
-	branch = frappe.db.get_value("User", user, "branch")
-	if branch:
-		return f"`tabLibrary Loan`.`branch` = '{branch}'"
-	
 	return ""
+
 
 def has_permission_library(doc, user, permission_type):
 	"""Check if user has permission on specific Library Loan document"""
@@ -354,8 +321,97 @@ def has_permission_library(doc, user, permission_type):
 			})
 		return False
 	
-	branch = frappe.db.get_value("User", user, "branch")
-	if branch:
-		return doc.branch == branch
-	
 	return True
+
+
+def get_permission_query_conditions_academic_year(user):
+	"""Get permission query conditions for Academic Year doctype"""
+	if not user:
+		user = frappe.session.user
+	
+	if "School Administrator" in frappe.get_roles(user):
+		return ""
+	
+	if "Principal" in frappe.get_roles(user):
+		return ""
+	
+	return "1=0"
+
+
+def has_permission_academic_year(doc, user, permission_type):
+	"""Check if user has permission on specific Academic Year document"""
+	if not user:
+		user = frappe.session.user
+	
+	if "School Administrator" in frappe.get_roles(user):
+		return True
+	
+	if "Principal" in frappe.get_roles(user):
+		return True
+	
+	return False
+
+
+def get_permission_query_conditions_school_class(user):
+	"""Get permission query conditions for School Class doctype"""
+	if not user:
+		user = frappe.session.user
+	
+	if "School Administrator" in frappe.get_roles(user):
+		return ""
+	
+	if "Principal" in frappe.get_roles(user):
+		return ""
+	
+	return "1=0"
+
+
+def has_permission_school_class(doc, user, permission_type):
+	"""Check if user has permission on specific School Class document"""
+	if not user:
+		user = frappe.session.user
+	
+	if "School Administrator" in frappe.get_roles(user):
+		return True
+	
+	if "Principal" in frappe.get_roles(user):
+		return True
+	
+	return False
+
+
+def get_permission_query_conditions_section(user):
+	"""Get permission query conditions for Section doctype"""
+	if not user:
+		user = frappe.session.user
+	
+	if "School Administrator" in frappe.get_roles(user):
+		return ""
+	
+	if "Principal" in frappe.get_roles(user):
+		return ""
+	
+	if "Teacher" in frappe.get_roles(user):
+		sections = frappe.get_all("Section", filters={"class_teacher": user}, pluck="name")
+		if sections:
+			return "`tabSection`.`name` in ({0})".format(",".join(["%s"] * len(sections))) % tuple(sections)
+		return "1=0"
+	
+	return "1=0"
+
+
+def has_permission_section(doc, user, permission_type):
+	"""Check if user has permission on specific Section document"""
+	if not user:
+		user = frappe.session.user
+	
+	if "School Administrator" in frappe.get_roles(user):
+		return True
+	
+	if "Principal" in frappe.get_roles(user):
+		return True
+	
+	if "Teacher" in frappe.get_roles(user):
+		return doc.class_teacher == user
+	
+	return False

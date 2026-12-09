@@ -30,30 +30,30 @@ website_route_rules = [
 ]
 
 permission_query_conditions = {
-	"Student": "school.permissions.student.get_permission_query_conditions",
-	"Student Attendance": "school.permissions.attendance.get_permission_query_conditions",
-	"Student Fee": "school.permissions.fees.get_permission_query_conditions",
-	"Transport Allocation": "school.permissions.transport.get_permission_query_conditions",
-	"Hostel Allocation": "school.permissions.hostel.get_permission_query_conditions",
-	"Library Loan": "school.permissions.library.get_permission_query_conditions",
+	"Student": "school.permissions.get_permission_query_conditions",
+	"Student Attendance": "school.permissions.get_permission_query_conditions_attendance",
+	"Student Fee": "school.permissions.get_permission_query_conditions_fees",
+	"Transport Allocation": "school.permissions.get_permission_query_conditions_transport",
+	"Hostel Allocation": "school.permissions.get_permission_query_conditions_hostel",
+	"Library Loan": "school.permissions.get_permission_query_conditions_library",
+	"Academic Year": "school.permissions.get_permission_query_conditions_academic_year",
+	"School Class": "school.permissions.get_permission_query_conditions_school_class",
+	"Section": "school.permissions.get_permission_query_conditions_section",
 }
 
 has_permission = {
-	"Student": "school.permissions.student.has_permission",
-	"Student Attendance": "school.permissions.attendance.has_permission",
-	"Student Fee": "school.permissions.fees.has_permission",
-	"Transport Allocation": "school.permissions.transport.has_permission",
-	"Hostel Allocation": "school.permissions.hostel.has_permission",
-	"Library Loan": "school.permissions.library.has_permission",
+	"Student": "school.permissions.has_permission",
+	"Student Attendance": "school.permissions.has_permission_attendance",
+	"Student Fee": "school.permissions.has_permission_fees",
+	"Transport Allocation": "school.permissions.has_permission_transport",
+	"Hostel Allocation": "school.permissions.has_permission_hostel",
+	"Library Loan": "school.permissions.has_permission_library",
+	"Academic Year": "school.permissions.has_permission_academic_year",
+	"School Class": "school.permissions.has_permission_school_class",
+	"Section": "school.permissions.has_permission_section",
 }
 
 doc_events = {
-	"Student": {
-		"on_submit": [
-			"school.doctype.student.student.create_customer",
-			"school.doctype.student.student.create_enrolment"
-		],
-	},
 	"Stationery Request": {
 		"on_submit": "school.doctype.stationery_request.stationery_request.create_stock_entry",
 	},

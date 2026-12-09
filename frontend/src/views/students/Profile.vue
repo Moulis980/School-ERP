@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useApi } from '@/composables/useApi'
 import { useUIStore } from '@/stores/ui'
-import { ChevronLeft, Eye, Edit, GraduationCap, Users, Calendar, MapPin, Phone, Mail, AlertTriangle, Shield, CreditCard, Bus, BookOpen, BedDouble, Boxes } from 'lucide-vue-next'
+import { ChevronLeft, Eye, Edit, GraduationCap, Users, Calendar, MapPin, Phone, Mail, AlertTriangle, Shield, CreditCard, Bus, BookOpen, BedDouble, Boxes, LogOut, RotateCcw, IdCard, Download, Upload } from 'lucide-vue-next'
 
 const route = useRoute()
 const router = useRouter()
@@ -15,9 +15,12 @@ const api = useApi()
 const loading = ref(true)
 const student = ref<any>(null)
 const activeTab = ref('info')
+const actionLoading = ref(false)
+
 const tabs = [
   { key: 'info', label: 'Info', icon: Eye },
   { key: 'guardians', label: 'Guardians', icon: Users },
+  { key: 'enrolments', label: 'Enrolments', icon: GraduationCap },
   { key: 'attendance', label: 'Attendance', icon: Calendar },
   { key: 'fees', label: 'Fees', icon: CreditCard },
   { key: 'transport', label: 'Transport', icon: Bus },
@@ -48,6 +51,115 @@ function editStudent() {
   router.push(`/students/${route.params.id}/edit`)
 }
 
+async function transferStudent() {
+  if (!confirm('Transfer this student to another class/section?')) return
+  
+  const toClass = prompt('Enter target class name:')
+  if (!toClass) return
+  
+  const toSection = prompt('Enter target section (optional):') || undefined
+  const reason = prompt('Enter reason for transfer:') || ''
+  
+  actionLoading.value = true
+  try {
+    await api.call('school.api.students.transfer_student', {
+      student: route.params.id,
+      to_class: toClass,
+      to_section: toSection,
+      reason
+    })
+    uiStore.showSuccess('Student transferred successfully')
+    await fetchStudent()
+  } catch (err: any) {
+    console.error('Failed to transfer student:', err)
+    uiStore.showError(err.message || 'Failed to transfer student')
+  } finally {
+    actionLoading.value = false
+  }
+}
+
+async function leaveStudent() {
+  if (!confirm('Mark this student as Left? This will update their status and record the leaving date.')) return
+  
+  const leftOn = prompt('Enter leaving date (YYYY-MM-DD):', new Date().toISOString().split('T')[0])
+  if (!leftOn) return
+  
+  const leftReason = prompt('Enter reason for leaving:')
+  if (!leftReason) return
+  
+  actionLoading.value = true
+  try {
+    await api.call('school.api.students.leave_student', {
+      student: route.params.id,
+      left_on: leftOn,
+      left_reason: leftReason
+    })
+    uiStore.showSuccess('Student marked as left')
+    await fetchStudent()
+  } catch (err: any) {
+    console.error('Failed to mark student as left:', err)
+    uiStore.showError(err.message || 'Failed to mark student as left')
+  } finally {
+    actionLoading.value = false
+  }
+}
+
+async function reactivateStudent() {
+  if (!confirm('Reactivate this student? This will change their status back to Active.')) return
+  
+  actionLoading.value = true
+  try {
+    await api.call('school.api.students.reactivate_student', {
+      student: route.params.id
+    })
+    uiStore.showSuccess('Student reactivated')
+    await fetchStudent()
+  } catch (err: any) {
+    console.error('Failed to reactivate student:', err)
+    uiStore.showError(err.message || 'Failed to reactivate student')
+  } finally {
+    actionLoading.value = false
+  }
+}
+
+async function generateIdCard() {
+  actionLoading.value = true
+  try {
+    const result = await api.call<{ print_format: string }>('school.api.students.generate_id_cards', {
+      student_names: [route.params.id]
+    })
+    if (result.print_format) {
+      // Open print format in new window
+      const url = `/api/method/frappe.utils.print_format.download_pdf?doctype=Student&name=${route.params.id}&format=${encodeURIComponent(result.print_format)}`
+      window.open(url, '_blank')
+    }
+    uiStore.showSuccess('ID card generated')
+  } catch (err: any) {
+    console.error('Failed to generate ID card:', err)
+    uiStore.showError(err.message || 'Failed to generate ID card')
+  } finally {
+    actionLoading.value = false
+  }
+}
+
+async function exportStudent() {
+  actionLoading.value = true
+  try {
+    const result = await api.call<{ file_url: string }>('school.api.students.export_students', {
+      filters: [['name', '=', route.params.id]]
+    })
+    if (result.file_url) {
+      window.open(result.file_url, '_blank')
+    }
+    uiStore.showSuccess('Student data exported')
+  } catch (err: any) {
+    console.error('Failed to export student:', err)
+    uiStore.showError(err.message || 'Failed to export student')
+  } finally {
+    actionLoading.value = false
+  }
+}
+
 function getStatusColor(status: string) {
   const colors: Record<string, string> = {
     'Active': 'green',
@@ -56,6 +168,18 @@ function getStatusColor(status: string) {
     'Transferred': 'orange'
   }
   return colors[status] || 'gray'
+}
+
+function getOutcomeColor(outcome: string) {
+  const colors: Record<string, string> = {
+    'Active': 'badge-green',
+    'Promoted': 'badge-blue',
+    'Graduated': 'badge-purple',
+    'Left': 'badge-red',
+    'Transferred': 'badge-orange',
+    'Detained': 'badge-amber'
+  }
+  return colors[outcome] || 'badge-gray'
 }
 
 onMounted(() => {
@@ -84,10 +208,30 @@ onMounted(() => {
             </div>
           </div>
         </div>
-        <div class="flex gap-2">
+        <div class="flex gap-2 flex-wrap">
           <button v-if="authStore.hasPermission('students.manage')" @click="editStudent" class="btn-secondary flex items-center gap-2">
             <Edit class="w-4 h-4" />
             Edit
+          </button>
+          <button v-if="authStore.hasPermission('students.manage') && student.status === 'Active'" @click="transferStudent" :disabled="actionLoading" class="btn-secondary flex items-center gap-2">
+            <LogOut class="w-4 h-4" />
+            Transfer
+          </button>
+          <button v-if="authStore.hasPermission('students.manage') && student.status === 'Active'" @click="leaveStudent" :disabled="actionLoading" class="btn-secondary flex items-center gap-2 text-red-600">
+            <AlertTriangle class="w-4 h-4" />
+            Mark Left
+          </button>
+          <button v-if="authStore.hasPermission('students.manage') && student.status === 'Left'" @click="reactivateStudent" :disabled="actionLoading" class="btn-primary flex items-center gap-2">
+            <RotateCcw class="w-4 h-4" />
+            Reactivate
+          </button>
+          <button v-if="authStore.hasPermission('students.view')" @click="generateIdCard" :disabled="actionLoading" class="btn-secondary flex items-center gap-2">
+            <IdCard class="w-4 h-4" />
+            ID Card
+          </button>
+          <button v-if="authStore.hasPermission('students.export')" @click="exportStudent" :disabled="actionLoading" class="btn-secondary flex items-center gap-2">
+            <Download class="w-4 h-4" />
+            Export
           </button>
         </div>
       </div>
@@ -195,38 +339,66 @@ onMounted(() => {
           </div>
 
           <!-- Guardians Tab -->
-          <div v-if="activeTab === 'guardians'" class="space-y-4">
-            <div v-if="student.guardians && student.guardians.length > 0" class="space-y-4">
-              <div v-for="g in student.guardians" :key="g.guardian" class="card p-4">
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                  <div class="flex items-center gap-4">
-                    <div class="w-12 h-12 rounded-full bg-primary-100 flex items-center justify-center">
-                      <Users class="w-6 h-6 text-primary-600" />
+            <div v-if="activeTab === 'guardians'" class="space-y-4">
+              <div v-if="student.guardians && student.guardians.length > 0" class="space-y-4">
+                <div v-for="g in student.guardians" :key="g.guardian" class="card p-4">
+                  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                      <div class="w-12 h-12 rounded-full bg-primary-100 flex items-center justify-center">
+                        <Users class="w-6 h-6 text-primary-600" />
+                      </div>
+                      <div>
+                        <h4 class="font-medium text-ink dark:text-white">{{ g.guardian }}</h4>
+                        <p class="text-sm text-muted">{{ g.relation }}</p>
+                      </div>
                     </div>
-                    <div>
-                      <h4 class="font-medium text-ink dark:text-white">{{ g.guardian }}</h4>
-                      <p class="text-sm text-muted">{{ g.relation }}</p>
+                    <div class="flex items-center gap-3">
+                      <span v-if="g.is_primary" class="badge badge-primary">Primary</span>
+                      <span v-if="g.is_emergency_contact" class="badge badge-red">Emergency</span>
+                      <span v-if="g.receives_notifications" class="badge badge-green">Notifications</span>
                     </div>
-                  </div>
-                  <div class="flex items-center gap-3">
-                    <span v-if="g.is_primary" class="badge badge-primary">Primary</span>
-                    <span v-if="g.is_emergency_contact" class="badge badge-red">Emergency</span>
-                    <span v-if="g.receives_notifications" class="badge badge-green">Notifications</span>
                   </div>
                 </div>
               </div>
+              <div v-else class="text-center py-8 text-muted">
+                No guardians linked
+              </div>
             </div>
-            <div v-else class="text-center py-8 text-muted">
-              No guardians linked
-            </div>
-          </div>
 
-          <!-- Other Tabs (Placeholder) -->
-          <div v-else class="text-center py-8 text-muted">
-            <component :is="tabs.find(t => t.key === activeTab)?.icon" class="w-12 h-12 mx-auto mb-4 opacity-50" />
-            <p class="text-lg font-medium">{{ tabs.find(t => t.key === activeTab)?.label }}</p>
-            <p class="mt-2">Content coming soon...</p>
-          </div>
+            <!-- Enrolments Tab -->
+            <div v-if="activeTab === 'enrolments'" class="space-y-4">
+              <div v-if="student.enrolments && student.enrolments.length > 0" class="space-y-4">
+                <div v-for="e in student.enrolments" :key="e.name" class="card p-4">
+                  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                      <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center">
+                        <GraduationCap class="w-6 h-6 text-blue-600" />
+                      </div>
+                      <div>
+                        <h4 class="font-medium text-ink dark:text-white">{{ e.school_class }} - {{ e.section }}</h4>
+                        <p class="text-sm text-muted">{{ e.academic_year }} | {{ e.enrolment_date ? new Date(e.enrolment_date).toLocaleDateString() : '' }}</p>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                      <span class="badge" :class="getOutcomeColor(e.outcome)">{{ e.outcome }}</span>
+                    </div>
+                  </div>
+                  <div v-if="e.remarks" class="mt-2 text-sm text-muted">
+                    {{ e.remarks }}
+                  </div>
+                </div>
+              </div>
+              <div v-else class="text-center py-8 text-muted">
+                No enrolment history
+              </div>
+            </div>
+
+            <!-- Other Tabs (Placeholder) -->
+            <div v-else class="text-center py-8 text-muted">
+              <component :is="tabs.find(t => t.key === activeTab)?.icon" class="w-12 h-12 mx-auto mb-4 opacity-50" />
+              <p class="text-lg font-medium">{{ tabs.find(t => t.key === activeTab)?.label }}</p>
+              <p class="mt-2">Content coming soon...</p>
+            </div>
         </div>
       </div>
     </div>
@@ -240,6 +412,11 @@ onMounted(() => {
 .badge-primary { @apply bg-primary-100 text-primary-700; }
 .badge-red { @apply bg-red-100 text-red-700; }
 .badge-green { @apply bg-green-100 text-green-700; }
+.badge-blue { @apply bg-blue-100 text-blue-700; }
+.badge-purple { @apply bg-purple-100 text-purple-700; }
+.badge-orange { @apply bg-orange-100 text-orange-700; }
+.badge-amber { @apply bg-amber-100 text-amber-700; }
+.badge-gray { @apply bg-gray-100 text-gray-700; }
 .btn-secondary {
   @apply flex items-center gap-2 px-4 py-2 text-sm font-medium text-ink dark:text-white bg-surface-2 hover:bg-surface-3 rounded-lg transition-colors;
 }

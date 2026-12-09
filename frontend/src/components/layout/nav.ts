@@ -45,6 +45,16 @@ export const NAV: NavSection[] = [
     ],
   },
   {
+    key: 'Academic Configuration',
+    group: 'Operations',
+    href: '/academic',
+    icon: 'GraduationCap',
+    perm: 'academic.manage',
+    children: [
+      { href: '/academic', label: 'Academic Years & Classes', perm: 'academic.manage' },
+    ],
+  },
+  {
     key: 'Student Attendance',
     group: 'Operations',
     href: '/attendance',

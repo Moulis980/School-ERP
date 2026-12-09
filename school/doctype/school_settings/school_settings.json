@@ -4,22 +4,24 @@
 	"creation": "2026-12-05 16:34:00.000000",
 	"doctype": "DocType",
 	"engine": "InnoDB",
-	"field_order": [
-		"school_name",
-		"school_address",
-		"school_phone",
-		"school_email",
-		"current_academic_year",
-		"default_currency",
-		"enable_parent_portal",
-		"enable_driver_portal",
-		"attendance_marking_cutoff",
-		"fee_reminder_days",
-		"late_fee_enabled",
-		"library_fine_per_day",
-		"max_books_per_student",
-		"loan_period_days"
-	],
+		"field_order": [
+			"school_name",
+			"school_address",
+			"school_phone",
+			"school_email",
+			"current_academic_year",
+			"default_currency",
+			"default_customer_group",
+			"default_territory",
+			"enable_parent_portal",
+			"enable_driver_portal",
+			"attendance_marking_cutoff",
+			"fee_reminder_days",
+			"late_fee_enabled",
+			"library_fine_per_day",
+			"max_books_per_student",
+			"loan_period_days"
+		],
 	"fields": [
 		{
 			"fieldname": "school_name",
@@ -53,6 +55,20 @@
 			"fieldname": "default_currency",
 			"fieldtype": "Currency",
 			"label": "Default Currency"
+		},
+		{
+			"fieldname": "default_customer_group",
+			"fieldtype": "Link",
+			"label": "Default Customer Group",
+			"options": "Customer Group",
+			"default": "Student"
+		},
+		{
+			"fieldname": "default_territory",
+			"fieldtype": "Link",
+			"label": "Default Territory",
+			"options": "Territory",
+			"default": "All Territories"
 		},
 		{
 			"default": "1",

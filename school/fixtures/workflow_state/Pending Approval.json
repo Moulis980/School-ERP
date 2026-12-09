@@ -1,0 +1,9 @@
+{
+	"creation": "2026-12-09 10:00:00.000000",
+	"doctype": "Workflow State",
+	"modified": "2026-12-09 10:00:00.000000",
+	"modified_by": "Administrator",
+	"name": "Pending Approval",
+	"owner": "Administrator",
+	"style": "Warning"
+}

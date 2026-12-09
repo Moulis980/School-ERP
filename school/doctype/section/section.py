@@ -21,6 +21,21 @@ class Section(Document):
 		)
 		if existing:
 			frappe.throw(_("Section {0} already exists for class {1}").format(self.section_name, self.school_class))
+		
+		# Validate class teacher is an active employee
+		if self.class_teacher:
+			teacher = frappe.get_doc("Employee", self.class_teacher)
+			if teacher.status != "Active":
+				frappe.throw(_("Class teacher must be an active employee"))
+			
+			# Check if teacher is already class teacher for another section in the same class
+			other_section = frappe.db.get_value(
+				"Section",
+				{"school_class": self.school_class, "class_teacher": self.class_teacher, "name": ["!=", self.name]},
+				"name"
+			)
+			if other_section:
+				frappe.throw(_("Employee is already class teacher for another section in this class"))
 
 
 @frappe.whitelist()

@@ -16,9 +16,18 @@ const Dashboard = () => import('@/views/dashboard/Dashboard.vue')
 const StudentList = () => import('@/views/students/List.vue')
 const StudentProfile = () => import('@/views/students/Profile.vue')
 const StudentCreate = () => import('@/views/students/Create.vue')
+const StudentEdit = () => import('@/views/students/Edit.vue')
+const StudentImport = () => import('@/views/students/Import.vue')
+const StudentPromotion = () => import('@/views/students/Promotion.vue')
 
 // Attendance views
 const AttendanceMark = () => import('@/views/attendance/Mark.vue')
+const AttendanceOverview = () => import('@/views/attendance/Overview.vue')
+const AttendanceMonthly = () => import('@/views/attendance/Monthly.vue')
+const AttendanceReport = () => import('@/views/attendance/Report.vue')
+
+// Academic views
+const AcademicConfiguration = () => import('@/views/academic/Configuration.vue')
 
 // Placeholder views for routes that don't exist yet
 const Placeholder = () => import('@/views/Placeholder.vue')
@@ -46,17 +55,20 @@ const routes: RouteRecordRaw[] = [
     children: [
       { path: '', redirect: '/dashboard' },
       { path: 'dashboard', component: Dashboard, name: 'dashboard', meta: { permission: 'dashboard.view' } },
+      // Academic Configuration
+      { path: 'academic', component: AcademicConfiguration, name: 'academic-config', meta: { permission: 'academic.manage' } },
       // Student routes
       { path: 'students', component: StudentList, name: 'students', meta: { permission: 'students.view' } },
       { path: 'students/new', component: StudentCreate, name: 'student-create', meta: { permission: 'students.manage' } },
-      { path: 'students/import', component: Placeholder, name: 'student-import', meta: { permission: 'students.import' } },
-      { path: 'students/promotion', component: Placeholder, name: 'student-promotion', meta: { permission: 'students.promote' } },
+      { path: 'students/import', component: StudentImport, name: 'student-import', meta: { permission: 'students.import' } },
+      { path: 'students/promotion', component: StudentPromotion, name: 'student-promotion', meta: { permission: 'students.promote' } },
       { path: 'students/:id', component: StudentProfile, name: 'student-profile', meta: { permission: 'students.view' } },
+      { path: 'students/:id/edit', component: StudentEdit, name: 'student-edit', meta: { permission: 'students.manage' } },
       // Attendance routes
-      { path: 'attendance', component: Placeholder, name: 'attendance', meta: { permission: ['attendance.view', 'attendance.manage'] } },
+      { path: 'attendance', component: AttendanceOverview, name: 'attendance', meta: { permission: ['attendance.view', 'attendance.manage'] } },
       { path: 'attendance/mark', component: AttendanceMark, name: 'attendance-mark', meta: { permission: 'attendance.manage' } },
-      { path: 'attendance/monthly', component: Placeholder, name: 'attendance-monthly', meta: { permission: 'attendance.view' } },
-      { path: 'attendance/report', component: Placeholder, name: 'attendance-report', meta: { permission: 'attendance.manage' } },
+      { path: 'attendance/monthly', component: AttendanceMonthly, name: 'attendance-monthly', meta: { permission: 'attendance.view' } },
+      { path: 'attendance/report', component: AttendanceReport, name: 'attendance-report', meta: { permission: 'attendance.manage' } },
       // Other modules (placeholders)
       { path: 'stationery', component: Placeholder, name: 'stationery', meta: { permission: 'stationery.view' } },
       { path: 'stationery/items', component: Placeholder, name: 'stationery-items', meta: { permission: 'stationery.view' } },

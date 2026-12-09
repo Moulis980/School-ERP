@@ -1,0 +1,13 @@
+{
+	"creation": "2026-12-09 10:00:00.000000",
+	"doctype": "Property Setter",
+	"doctype_or_field": "DocField",
+	"field_name": "admission_no",
+	"modified": "2026-12-09 10:00:00.000000",
+	"modified_by": "Administrator",
+	"name": "Student-admission_no-options",
+	"owner": "Administrator",
+	"property": "options",
+	"property_type": "Text",
+	"value": "STU-.YYYY.-"
+}
