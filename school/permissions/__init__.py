@@ -31,7 +31,7 @@ def get_permission_query_conditions(user):
 	return ""
 
 
-def has_permission(doc, user, permission_type):
+def has_permission(doc, user=None, ptype=None, debug=False):
 	"""Check if user has permission on specific Student document"""
 	if not user:
 		user = frappe.session.user
@@ -83,7 +83,7 @@ def get_permission_query_conditions_attendance(user):
 	return ""
 
 
-def has_permission_attendance(doc, user, permission_type):
+def has_permission_attendance(doc, user, ptype):
 	"""Check if user has permission on specific Student Attendance document"""
 	if not user:
 		user = frappe.session.user
@@ -132,7 +132,7 @@ def get_permission_query_conditions_fees(user):
 	return ""
 
 
-def has_permission_fees(doc, user, permission_type):
+def has_permission_fees(doc, user, ptype):
 	"""Check if user has permission on specific Student Fee document"""
 	if not user:
 		user = frappe.session.user
@@ -188,7 +188,7 @@ def get_permission_query_conditions_transport(user):
 	return ""
 
 
-def has_permission_transport(doc, user, permission_type):
+def has_permission_transport(doc, user, ptype):
 	"""Check if user has permission on specific Transport Allocation document"""
 	if not user:
 		user = frappe.session.user
@@ -243,7 +243,7 @@ def get_permission_query_conditions_hostel(user):
 	return ""
 
 
-def has_permission_hostel(doc, user, permission_type):
+def has_permission_hostel(doc, user, ptype):
 	"""Check if user has permission on specific Hostel Allocation document"""
 	if not user:
 		user = frappe.session.user
@@ -300,7 +300,7 @@ def get_permission_query_conditions_library(user):
 	return ""
 
 
-def has_permission_library(doc, user, permission_type):
+def has_permission_library(doc, user, ptype):
 	"""Check if user has permission on specific Library Loan document"""
 	if not user:
 		user = frappe.session.user
@@ -338,7 +338,7 @@ def get_permission_query_conditions_academic_year(user):
 	return "1=0"
 
 
-def has_permission_academic_year(doc, user, permission_type):
+def has_permission_academic_year(doc, user, ptype):
 	"""Check if user has permission on specific Academic Year document"""
 	if not user:
 		user = frappe.session.user
@@ -366,7 +366,7 @@ def get_permission_query_conditions_school_class(user):
 	return "1=0"
 
 
-def has_permission_school_class(doc, user, permission_type):
+def has_permission_school_class(doc, user, ptype):
 	"""Check if user has permission on specific School Class document"""
 	if not user:
 		user = frappe.session.user
@@ -400,7 +400,7 @@ def get_permission_query_conditions_section(user):
 	return "1=0"
 
 
-def has_permission_section(doc, user, permission_type):
+def has_permission_section(doc, user, ptype):
 	"""Check if user has permission on specific Section document"""
 	if not user:
 		user = frappe.session.user
