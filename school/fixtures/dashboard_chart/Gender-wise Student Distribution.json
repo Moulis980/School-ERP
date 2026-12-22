@@ -1,0 +1,19 @@
+{
+	"doctype": "Dashboard Chart",
+	"name": "Gender-wise Student Distribution",
+	"title": "Gender-wise Student Distribution",
+	"module": "School",
+	"is_standard": 1,
+	"chart_type": "Pie",
+	"type": "Count",
+	"function": "school.api.dashboard.get_gender_wise_student_distribution",
+	"document_type": "Student",
+	"colors": ["#3b82f6", "#10b981", "#f59e0b"],
+	"axis_type": "Category",
+	"roles": [
+		{"role": "School Administrator"},
+		{"role": "Principal"},
+		{"role": "Teacher"},
+		{"role": "Parent"}
+	]
+}

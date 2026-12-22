@@ -1,0 +1,15 @@
+{
+	"doctype": "Report",
+	"name": "Student Enrolment Report",
+	"ref_doctype": "Student",
+	"report_type": "Script Report",
+	"is_standard": "Yes",
+	"disabled": 0,
+	"module": "School",
+	"roles": [
+		{"role": "School Administrator"},
+		{"role": "Principal"},
+		{"role": "Teacher"},
+		{"role": "Accountant"}
+	]
+}

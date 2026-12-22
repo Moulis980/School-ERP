@@ -1,0 +1,18 @@
+{
+	"doctype": "Dashboard Chart",
+	"name": "Class-wise Student Distribution",
+	"title": "Class-wise Student Distribution",
+	"module": "School",
+	"is_standard": 1,
+	"chart_type": "Bar",
+	"type": "Count",
+	"function": "school.api.dashboard.get_class_wise_student_distribution",
+	"document_type": "Student",
+	"colors": ["#3b82f6", "#10b981", "#f59e0b", "#8b5cf6", "#ef4444"],
+	"axis_type": "Category",
+	"roles": [
+		{"role": "School Administrator"},
+		{"role": "Principal"},
+		{"role": "Teacher"}
+	]
+}

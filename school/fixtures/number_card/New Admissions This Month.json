@@ -1,0 +1,17 @@
+{
+	"doctype": "Number Card",
+	"name": "New Admissions This Month",
+	"title": "New Admissions This Month",
+	"module": "School",
+	"is_standard": 1,
+	"function": "school.api.dashboard.get_new_admissions_this_month",
+	"document_type": "Student",
+	"show_percentage_stats": 1,
+	"color": "#8b5cf6",
+	"width": 1,
+	"roles": [
+		{"role": "School Administrator"},
+		{"role": "Principal"},
+		{"role": "Teacher"}
+	]
+}

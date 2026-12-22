@@ -1,0 +1,14 @@
+{
+	"doctype": "Report",
+	"name": "Unmarked Attendance Report",
+	"ref_doctype": "Section",
+	"report_type": "Script Report",
+	"is_standard": "Yes",
+	"disabled": 0,
+	"module": "School",
+	"roles": [
+		{"role": "School Administrator"},
+		{"role": "Principal"},
+		{"role": "Teacher"}
+	]
+}

@@ -1,0 +1,19 @@
+{
+	"doctype": "Number Card",
+	"name": "Students Absent Today",
+	"title": "Students Absent Today",
+	"module": "School",
+	"is_standard": 1,
+	"function": "school.api.dashboard.get_students_absent_today",
+	"document_type": "Student Attendance",
+	"filters_json": "{\"status\": \"Absent\", \"docstatus\": 1}",
+	"show_percentage_stats": 0,
+	"color": "#ef4444",
+	"width": 1,
+	"roles": [
+		{"role": "School Administrator"},
+		{"role": "Principal"},
+		{"role": "Teacher"},
+		{"role": "Parent"}
+	]
+}

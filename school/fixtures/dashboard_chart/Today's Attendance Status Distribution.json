@@ -1,0 +1,19 @@
+{
+	"doctype": "Dashboard Chart",
+	"name": "Today's Attendance Status Distribution",
+	"title": "Today's Attendance Status Distribution",
+	"module": "School",
+	"is_standard": 1,
+	"chart_type": "Donut",
+	"type": "Count",
+	"function": "school.api.dashboard.get_todays_attendance_status_distribution",
+	"document_type": "Student Attendance",
+	"colors": ["#10b981", "#ef4444", "#3b82f6", "#f59e0b", "#eab308"],
+	"axis_type": "Category",
+	"roles": [
+		{"role": "School Administrator"},
+		{"role": "Principal"},
+		{"role": "Teacher"},
+		{"role": "Parent"}
+	]
+}

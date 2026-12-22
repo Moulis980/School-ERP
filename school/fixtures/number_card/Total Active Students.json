@@ -1,0 +1,19 @@
+{
+	"doctype": "Number Card",
+	"name": "Total Active Students",
+	"title": "Total Active Students",
+	"module": "School",
+	"is_standard": 1,
+	"function": "school.api.dashboard.get_total_active_students",
+	"document_type": "Student",
+	"filters_json": "{\"status\": \"Active\"}",
+	"show_percentage_stats": 1,
+	"color": "#3b82f6",
+	"width": 1,
+	"roles": [
+		{"role": "School Administrator"},
+		{"role": "Principal"},
+		{"role": "Teacher"},
+		{"role": "Parent"}
+	]
+}

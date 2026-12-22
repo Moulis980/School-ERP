@@ -1,0 +1,30 @@
+{
+	"doctype": "Dashboard",
+	"name": "School ERP",
+	"title": "School ERP",
+	"module": "School",
+	"is_standard": 1,
+	"number_cards": [
+		{"number_card": "Total Active Students", "width": 1},
+		{"number_card": "Total Active Classes", "width": 1},
+		{"number_card": "Total Active Sections", "width": 1},
+		{"number_card": "New Admissions This Month", "width": 1},
+		{"number_card": "Students Present Today", "width": 1},
+		{"number_card": "Students Absent Today", "width": 1},
+		{"number_card": "Students On Leave Today", "width": 1},
+		{"number_card": "Today's Attendance Percentage", "width": 1}
+	],
+	"charts": [
+		{"dashboard_chart": "Class-wise Student Distribution", "width": 2},
+		{"dashboard_chart": "Gender-wise Student Distribution", "width": 2},
+		{"dashboard_chart": "Daily Attendance Trend", "width": 3},
+		{"dashboard_chart": "Today's Attendance Status Distribution", "width": 1},
+		{"dashboard_chart": "Monthly Admission Trend", "width": 2}
+	],
+	"roles": [
+		{"role": "School Administrator"},
+		{"role": "Principal"},
+		{"role": "Teacher"},
+		{"role": "Parent"}
+	]
+}

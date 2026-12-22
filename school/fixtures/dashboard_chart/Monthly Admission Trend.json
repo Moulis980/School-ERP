@@ -1,0 +1,20 @@
+{
+	"doctype": "Dashboard Chart",
+	"name": "Monthly Admission Trend",
+	"title": "Monthly Admission Trend",
+	"module": "School",
+	"is_standard": 1,
+	"chart_type": "Line",
+	"type": "Count",
+	"function": "school.api.dashboard.get_monthly_admission_trend",
+	"document_type": "Student",
+	"time_interval": "Monthly",
+	"timespan": "Last 6 Months",
+	"colors": ["#3b82f6"],
+	"axis_type": "Category",
+	"roles": [
+		{"role": "School Administrator"},
+		{"role": "Principal"},
+		{"role": "Teacher"}
+	]
+}

@@ -1,0 +1,88 @@
+{
+	"doctype": "Workspace",
+	"name": "School ERP",
+	"title": "School ERP",
+	"module": "School",
+	"public": 1,
+	"disable_for_mobile": 0,
+	"is_hidden": 0,
+	"is_default": 0,
+	"pin_to_bottom": 0,
+	"sequence": 10,
+	"category": "Modules",
+	"icon": "school",
+	"color": "#3b82f6",
+	"shortcuts": [
+		{
+			"type": "DocType",
+			"link_to": "School Settings",
+			"label": "School Settings",
+			"icon": "cog"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Academic Year",
+			"label": "Academic Year",
+			"icon": "calendar"
+		},
+		{
+			"type": "DocType",
+			"link_to": "School Class",
+			"label": "School Class",
+			"icon": "book"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Section",
+			"label": "Section",
+			"icon": "layers"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Guardian",
+			"label": "Guardian",
+			"icon": "user"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Student",
+			"label": "Student",
+			"icon": "student"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Enrolment",
+			"label": "Enrolment",
+			"icon": "list"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Student Attendance",
+			"label": "Student Attendance",
+			"icon": "calendar-check"
+		},
+		{
+			"type": "Dashboard",
+			"link_to": "School ERP",
+			"label": "School ERP Dashboard",
+			"icon": "chart-area"
+		},
+		{
+			"type": "Report",
+			"link_to": "Daily Attendance Report",
+			"label": "Attendance Reports",
+			"icon": "chart-bar"
+		}
+	],
+	"number_cards": [],
+	"charts": [],
+	"custom_blocks": [],
+	"extended_side_menu": [],
+	"restrict_to_domain": [],
+	"roles": [
+		{"role": "School Administrator"},
+		{"role": "Principal"},
+		{"role": "Teacher"},
+		{"role": "Parent"}
+	]
+}

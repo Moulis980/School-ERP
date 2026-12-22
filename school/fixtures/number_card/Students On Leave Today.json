@@ -1,0 +1,19 @@
+{
+	"doctype": "Number Card",
+	"name": "Students On Leave Today",
+	"title": "Students On Leave Today",
+	"module": "School",
+	"is_standard": 1,
+	"function": "school.api.dashboard.get_students_on_leave_today",
+	"document_type": "Student Attendance",
+	"filters_json": "{\"status\": \"Leave\", \"docstatus\": 1}",
+	"show_percentage_stats": 0,
+	"color": "#3b82f6",
+	"width": 1,
+	"roles": [
+		{"role": "School Administrator"},
+		{"role": "Principal"},
+		{"role": "Teacher"},
+		{"role": "Parent"}
+	]
+}

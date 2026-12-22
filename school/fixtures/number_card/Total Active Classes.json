@@ -1,0 +1,18 @@
+{
+	"doctype": "Number Card",
+	"name": "Total Active Classes",
+	"title": "Total Active Classes",
+	"module": "School",
+	"is_standard": 1,
+	"function": "school.api.dashboard.get_total_active_classes",
+	"document_type": "School Class",
+	"filters_json": "{\"is_active\": 1}",
+	"show_percentage_stats": 0,
+	"color": "#10b981",
+	"width": 1,
+	"roles": [
+		{"role": "School Administrator"},
+		{"role": "Principal"},
+		{"role": "Teacher"}
+	]
+}

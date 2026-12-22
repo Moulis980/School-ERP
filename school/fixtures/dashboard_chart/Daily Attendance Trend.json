@@ -1,0 +1,21 @@
+{
+	"doctype": "Dashboard Chart",
+	"name": "Daily Attendance Trend",
+	"title": "Daily Attendance Trend",
+	"module": "School",
+	"is_standard": 1,
+	"chart_type": "Line",
+	"type": "Count",
+	"function": "school.api.dashboard.get_daily_attendance_trend",
+	"document_type": "Student Attendance",
+	"time_interval": "Daily",
+	"timespan": "Last Week",
+	"colors": ["#10b981", "#ef4444"],
+	"axis_type": "Category",
+	"roles": [
+		{"role": "School Administrator"},
+		{"role": "Principal"},
+		{"role": "Teacher"},
+		{"role": "Parent"}
+	]
+}

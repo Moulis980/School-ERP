@@ -1,0 +1,19 @@
+{
+	"doctype": "Number Card",
+	"name": "Students Present Today",
+	"title": "Students Present Today",
+	"module": "School",
+	"is_standard": 1,
+	"function": "school.api.dashboard.get_students_present_today",
+	"document_type": "Student Attendance",
+	"filters_json": "{\"status\": \"Present\", \"docstatus\": 1}",
+	"show_percentage_stats": 0,
+	"color": "#10b981",
+	"width": 1,
+	"roles": [
+		{"role": "School Administrator"},
+		{"role": "Principal"},
+		{"role": "Teacher"},
+		{"role": "Parent"}
+	]
+}
