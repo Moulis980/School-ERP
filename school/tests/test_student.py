@@ -10,6 +10,12 @@ class TestStudent(FrappeTestCase):
 	def setUp(self):
 		frappe.set_user("Administrator")
 		
+		# Clean up any existing Academic Year with this year_name
+		existing = frappe.get_all("Academic Year", filters={"year_name": "2026-27 Test"}, fields=["name"])
+		for ay in existing:
+			frappe.delete_doc("Academic Year", ay.name, force=True, ignore_permissions=True)
+		frappe.db.commit()
+		
 		# Create test academic year
 		self.academic_year = frappe.get_doc({
 			"doctype": "Academic Year",
@@ -18,6 +24,11 @@ class TestStudent(FrappeTestCase):
 			"year_end_date": "2027-03-31",
 			"is_current": 1
 		}).insert()
+		
+		# Update School Settings to use this academic year
+		settings = frappe.get_single("School Settings")
+		settings.current_academic_year = self.academic_year.name
+		settings.save()
 		
 		# Create test class
 		self.class_5 = frappe.get_doc({
@@ -41,15 +52,33 @@ class TestStudent(FrappeTestCase):
 			"doctype": "Guardian",
 			"first_name": "Robert",
 			"last_name": "Doe",
-			"phone": "9876543210",
+			"phone": "+91-9876543210",
 			"email": "robert.doe@test.com",
 			"relation": "Father"
 		}).insert()
 	
 	def tearDown(self):
-		# Clean up test data
-		for doctype in ["Student", "Guardian", "Section", "School Class", "Academic Year", "Enrolment", "Customer"]:
-			for doc in frappe.get_all(doctype, filters={"name": ["like", "%Test%"]}):
+		# Clean up test data - cancel submitted docs first
+		for doctype in ["Student Attendance", "Enrolment"]:
+			for doc in frappe.get_all(doctype, filters={"docstatus": 1}, fields=["name"]):
+				try:
+					frappe.get_doc(doctype, doc.name).cancel()
+				except:
+					pass
+		
+		# Delete all test data - use appropriate filter field for each doctype
+		filters_map = {
+			"Student Attendance": {"student": ["like", "%Test%"]},
+			"Enrolment": {"student": ["like", "%Test%"]},
+			"Student": {"first_name": ["like", "%Test%"]},
+			"Guardian": {"phone": ["like", "+91-987654321%"]},
+			"Section": {"section_name": ["like", "%Test%"]},
+			"School Class": {"class_name": ["like", "%Test%"]},
+			"Academic Year": {"year_name": ["like", "%Test%"]},
+			"Customer": {"customer_name": ["like", "%Test%"]},
+		}
+		for doctype, filters in filters_map.items():
+			for doc in frappe.get_all(doctype, filters=filters, fields=["name"]):
 				try:
 					frappe.delete_doc(doctype, doc.name, force=1, ignore_permissions=True)
 				except:
@@ -71,12 +100,12 @@ class TestStudent(FrappeTestCase):
 			"section": self.section_a.name,
 			"roll_no": "1",
 			"address": "123 Test St",
-			"emergency_phone": "9876543210",
+			"emergency_phone": "+91-9876543210",
 			"medical_notes": "None",
 			"guardians": [{
 				"first_name": "Robert",
 				"last_name": "Doe",
-				"phone": "9876543210",
+				"phone": "+91-9876543210",
 				"email": "robert.doe@test.com",
 				"relation": "Father",
 				"is_primary": 1,
@@ -124,7 +153,7 @@ class TestStudent(FrappeTestCase):
 			"guardians": [{
 				"first_name": "Robert",
 				"last_name": "Doe",
-				"phone": "9876543210",
+				"phone": "+91-9876543210",
 				"relation": "Father",
 				"is_primary": 1
 			}]
@@ -148,7 +177,7 @@ class TestStudent(FrappeTestCase):
 				"guardians": [{
 					"first_name": "Robert",
 					"last_name": "Doe",
-					"phone": "9876543211",
+					"phone": "+91-9876543211",
 					"relation": "Father",
 					"is_primary": 1
 				}]
@@ -185,7 +214,7 @@ class TestStudent(FrappeTestCase):
 				"guardians": [{
 					"first_name": "Mary",
 					"last_name": "Smith",
-					"phone": "9876543212",
+					"phone": "+91-9876543212",
 					"relation": "Mother",
 					"is_primary": 1
 				}]
@@ -347,6 +376,12 @@ class TestStudentAttendance(FrappeTestCase):
 	def setUp(self):
 		frappe.set_user("Administrator")
 		
+		# Clean up any existing Academic Year with this year_name
+		existing = frappe.get_all("Academic Year", filters={"year_name": "2026-27 Test"}, fields=["name"])
+		for ay in existing:
+			frappe.delete_doc("Academic Year", ay.name, force=True, ignore_permissions=True)
+		frappe.db.commit()
+		
 		self.academic_year = frappe.get_doc({
 			"doctype": "Academic Year",
 			"year_name": "2026-27 Test",
@@ -354,6 +389,11 @@ class TestStudentAttendance(FrappeTestCase):
 			"year_end_date": "2027-03-31",
 			"is_current": 1
 		}).insert()
+		
+		# Update School Settings to use this academic year
+		settings = frappe.get_single("School Settings")
+		settings.current_academic_year = self.academic_year.name
+		settings.save()
 		
 		self.class_5 = frappe.get_doc({
 			"doctype": "School Class",
@@ -374,7 +414,7 @@ class TestStudentAttendance(FrappeTestCase):
 			"doctype": "Guardian",
 			"first_name": "Robert",
 			"last_name": "Doe",
-			"phone": "9876543210",
+			"phone": "+91-9876543210",
 			"email": "robert.doe@test.com",
 			"relation": "Father"
 		}).insert()
@@ -397,13 +437,31 @@ class TestStudentAttendance(FrappeTestCase):
 		}).insert()
 	
 	def tearDown(self):
-		for doctype in ["Student Attendance", "Student", "Guardian", "Section", "School Class", "Academic Year"]:
-			for doc in frappe.get_all(doctype, filters={"name": ["like", "%Test%"]}):
+		# Clean up test data - cancel submitted docs first
+		for doctype in ["Student Attendance", "Enrolment"]:
+			for doc in frappe.get_all(doctype, filters={"docstatus": 1}, fields=["name"]):
+				try:
+					frappe.get_doc(doctype, doc.name).cancel()
+				except:
+					pass
+		
+		# Delete all test data - use appropriate filter field for each doctype
+		filters_map = {
+			"Student Attendance": {"student": ["like", "%Test%"]},
+			"Enrolment": {"student": ["like", "%Test%"]},
+			"Student": {"first_name": ["like", "%Test%"]},
+			"Guardian": {"first_name": ["like", "%Test%"]},
+			"Section": {"section_name": ["like", "%Test%"]},
+			"School Class": {"class_name": ["like", "%Test%"]},
+			"Academic Year": {"year_name": ["like", "%Test%"]},
+		}
+		for doctype, filters in filters_map.items():
+			for doc in frappe.get_all(doctype, filters=filters, fields=["name"]):
 				try:
 					frappe.delete_doc(doctype, doc.name, force=1, ignore_permissions=True)
 				except:
 					pass
-	
+
 	def test_duplicate_attendance_prevention(self):
 		"""Test that duplicate attendance for same student/date is prevented"""
 		from school.api.attendance import bulk_mark_attendance
@@ -631,13 +689,24 @@ class TestStudentPromotion(FrappeTestCase):
 	def setUp(self):
 		frappe.set_user("Administrator")
 		
-		self.current_year = frappe.get_doc({
+		# Clean up any existing Academic Year with this year_name
+		existing = frappe.get_all("Academic Year", filters={"year_name": "2026-27 Test"}, fields=["name"])
+		for ay in existing:
+			frappe.delete_doc("Academic Year", ay.name, force=True, ignore_permissions=True)
+		frappe.db.commit()
+		
+		self.academic_year = frappe.get_doc({
 			"doctype": "Academic Year",
 			"year_name": "2026-27 Test",
 			"year_start_date": "2026-04-01",
 			"year_end_date": "2027-03-31",
 			"is_current": 1
 		}).insert()
+		
+		# Update School Settings to use this academic year
+		settings = frappe.get_single("School Settings")
+		settings.current_academic_year = self.academic_year.name
+		settings.save()
 		
 		self.target_year = frappe.get_doc({
 			"doctype": "Academic Year",
@@ -678,7 +747,7 @@ class TestStudentPromotion(FrappeTestCase):
 			"doctype": "Guardian",
 			"first_name": "Robert",
 			"last_name": "Doe",
-			"phone": "9876543210",
+			"phone": "+91-9876543210",
 			"relation": "Father"
 		}).insert()
 		
@@ -705,8 +774,26 @@ class TestStudentPromotion(FrappeTestCase):
 			self.students.append(student)
 	
 	def tearDown(self):
-		for doctype in ["Student", "Guardian", "Section", "School Class", "Academic Year", "Enrolment"]:
-			for doc in frappe.get_all(doctype, filters={"name": ["like", "%Test%"]}):
+		# Clean up test data - cancel submitted docs first
+		for doctype in ["Student Attendance", "Enrolment"]:
+			for doc in frappe.get_all(doctype, filters={"docstatus": 1}, fields=["name"]):
+				try:
+					frappe.get_doc(doctype, doc.name).cancel()
+				except:
+					pass
+		
+		# Delete all test data - use appropriate filter field for each doctype
+		filters_map = {
+			"Student Attendance": {"student": ["like", "%Test%"]},
+			"Enrolment": {"student": ["like", "%Test%"]},
+			"Student": {"first_name": ["like", "%Test%"]},
+			"Guardian": {"first_name": ["like", "%Test%"]},
+			"Section": {"section_name": ["like", "%Test%"]},
+			"School Class": {"class_name": ["like", "%Test%"]},
+			"Academic Year": {"year_name": ["like", "%Test%"]},
+		}
+		for doctype, filters in filters_map.items():
+			for doc in frappe.get_all(doctype, filters=filters, fields=["name"]):
 				try:
 					frappe.delete_doc(doctype, doc.name, force=1, ignore_permissions=True)
 				except:
@@ -828,6 +915,12 @@ class TestStudentImport(FrappeTestCase):
 	def setUp(self):
 		frappe.set_user("Administrator")
 		
+		# Clean up any existing Academic Year with this year_name
+		existing = frappe.get_all("Academic Year", filters={"year_name": "2026-27 Test"}, fields=["name"])
+		for ay in existing:
+			frappe.delete_doc("Academic Year", ay.name, force=True, ignore_permissions=True)
+		frappe.db.commit()
+		
 		self.academic_year = frappe.get_doc({
 			"doctype": "Academic Year",
 			"year_name": "2026-27 Test",
@@ -835,6 +928,11 @@ class TestStudentImport(FrappeTestCase):
 			"year_end_date": "2027-03-31",
 			"is_current": 1
 		}).insert()
+		
+		# Update School Settings to use this academic year
+		settings = frappe.get_single("School Settings")
+		settings.current_academic_year = self.academic_year.name
+		settings.save()
 		
 		self.class_5 = frappe.get_doc({
 			"doctype": "School Class",
@@ -851,8 +949,27 @@ class TestStudentImport(FrappeTestCase):
 		}).insert()
 	
 	def tearDown(self):
-		for doctype in ["Student", "Guardian", "Section", "School Class", "Academic Year", "Student Import Job"]:
-			for doc in frappe.get_all(doctype, filters={"name": ["like", "%Test%"]}):
+		# Clean up test data - cancel submitted docs first
+		for doctype in ["Student Attendance", "Enrolment"]:
+			for doc in frappe.get_all(doctype, filters={"docstatus": 1}, fields=["name"]):
+				try:
+					frappe.get_doc(doctype, doc.name).cancel()
+				except:
+					pass
+		
+		# Delete all test data - use appropriate filter field for each doctype
+		filters_map = {
+			"Student Attendance": {"student": ["like", "%Test%"]},
+			"Enrolment": {"student": ["like", "%Test%"]},
+			"Student": {"first_name": ["like", "%Test%"]},
+			"Guardian": {"first_name": ["like", "%Test%"]},
+			"Section": {"section_name": ["like", "%Test%"]},
+			"School Class": {"class_name": ["like", "%Test%"]},
+			"Academic Year": {"year_name": ["like", "%Test%"]},
+			"Student Import Job": {"file_name": ["like", "%Test%"]},
+		}
+		for doctype, filters in filters_map.items():
+			for doc in frappe.get_all(doctype, filters=filters, fields=["name"]):
 				try:
 					frappe.delete_doc(doctype, doc.name, force=1, ignore_permissions=True)
 				except:
@@ -945,12 +1062,39 @@ class TestAcademicConfiguration(FrappeTestCase):
 		frappe.set_user("Administrator")
 	
 	def tearDown(self):
-		for doctype in ["Academic Year", "School Class", "Section"]:
-			for doc in frappe.get_all(doctype, filters={"name": ["like", "%Test%"]}):
+		# Clean up test data - cancel submitted docs first
+		for doctype in ["Student Attendance", "Enrolment"]:
+			for doc in frappe.get_all(doctype, filters={"docstatus": 1}, fields=["name"]):
+				try:
+					frappe.get_doc(doctype, doc.name).cancel()
+				except Exception as e:
+					print(f"Error cancelling {doctype} {doc.name}: {e}")
+		
+		# Delete all test data - use appropriate filter field for each doctype
+		filters_map = {
+			"Student Attendance": {"student": ["like", "%Test%"]},
+			"Enrolment": {"student": ["like", "%Test%"]},
+			"Academic Year": {"year_name": ["like", "%Test%"]},
+			"School Class": {"class_name": ["like", "%Test%"]},
+			"Section": {"section_name": ["like", "%Test%"]},
+		}
+		for doctype, filters in filters_map.items():
+			docs = frappe.get_all(doctype, filters=filters, fields=["name", "year_name"] if doctype == "Academic Year" else ["name"])
+			print(f"tearDown [{self._testMethodName}]: Found {len(docs)} {doctype} records to delete")
+			for doc in docs:
+				yn = doc.get('year_name', '') if doctype == "Academic Year" else ''
+				print(f"  {doctype}: name={doc.name}, year_name={yn}")
 				try:
 					frappe.delete_doc(doctype, doc.name, force=1, ignore_permissions=True)
-				except:
-					pass
+					print(f"  Deleted {doctype} {doc.name}")
+				except Exception as e:
+					print(f"  Error deleting {doctype} {doc.name}: {e}")
+		
+		# Commit deletions to persist across test transactions
+		frappe.db.commit()
+		
+		# Commit deletions to persist across test transactions
+		frappe.db.commit()
 	
 	def test_academic_year_overlap_validation(self):
 		"""Test that overlapping academic years are prevented"""
