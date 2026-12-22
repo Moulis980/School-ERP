@@ -2,6 +2,34 @@ import frappe
 from frappe import _
 
 
+def get_permission_query_condition(doctype: str, user: str = None) -> str:
+	"""Resolve the SQL permission query condition for a doctype (from hooks).
+
+	Returns the condition string (e.g. `tabStudent`.`section` IN (...)).
+	``1=0`` when the user may see no records, or ``""`` when all records are
+	accessible (e.g. School Administrator). Callers should append the returned
+	condition to their WHERE clause only when it is non-empty.
+	"""
+	if not user:
+		user = frappe.session.user
+
+	hooks = frappe.get_hooks("permission_query_conditions", {})
+	for method in hooks.get(doctype, []):
+		try:
+			condition = frappe.call(frappe.get_attr(method), user)
+		except TypeError:
+			# Some hook signatures accept (user, doctype=...)
+			try:
+				condition = frappe.call(frappe.get_attr(method), user, doctype=doctype)
+			except Exception:
+				condition = ""
+		except Exception:
+			condition = ""
+		if condition:
+			return condition
+	return ""
+
+
 def get_permission_query_conditions(user):
 	"""Get permission query conditions for Student doctype"""
 	if not user:

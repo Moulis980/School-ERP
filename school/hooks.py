@@ -108,7 +108,7 @@ override_whitelisted_methods = {
 
 extend_website_page_controller = "school.utils.extend_controller"
 
-fixtures = []
+from school.fixtures import fixtures as fixtures  # noqa: E402
 
 before_install = "school.install.before_install"
 after_install = "school.install.after_install"
