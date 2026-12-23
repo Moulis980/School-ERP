@@ -1,0 +1,91 @@
+<style>
+.school-view{--ink:#122f42;--muted:#486174;--edge:#dae4e9;color:var(--ink);background:#f3f7fa;border-radius:20px;margin:12px auto 48px;padding:clamp(12px,3vw,32px);max-width:1100px;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.school-view *{box-sizing:border-box}
+.school-view .school-banner{background:linear-gradient(112deg,#102f45,#135456);color:white;padding:clamp(20px,4vw,42px);border-radius:15px}
+.school-view .school-kicker{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;color:#bbebe3;font-weight:600}
+.school-view h1{color:white;font-size:clamp(28px,4vw,38px);font-weight:650;margin:20px 0 6px;letter-spacing:-.03em}
+.school-view h2{color:var(--ink);font-size:21px;margin:0 0 5px}
+.school-view p{margin:0;color:var(--muted)}
+.school-view .school-banner p{color:#e0f2f4}
+.school-view nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.school-view nav a{padding:9px 16px;border-radius:24px;color:#154d5a;background:#fff;border:1px solid #a9c5cd;font-weight:600}
+.school-view nav a[aria-current]{background:#124853;color:white}
+.school-view article,.school-view .school-stats{margin-top:16px;background:white;border:1px solid var(--edge);border-radius:14px;padding:clamp(14px,2.5vw,24px)}
+.school-view .school-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr));gap:16px;color:var(--muted)}
+.school-view .school-stats strong{font-size:26px;color:var(--ink);display:block}
+.school-view details{margin-top:15px;border-top:1px solid var(--edge);padding-top:12px}
+.school-view summary{cursor:pointer;color:#12625d;font-weight:600;display:list-item}
+.school-view table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+.school-view th,.school-view td{text-align:left;padding:11px 5px;border-bottom:1px solid var(--edge);color:var(--ink)}
+.school-view td:last-child,.school-view th:last-child{text-align:right}
+.school-view .mark{display:inline-block;font-weight:600;padding:3px 9px;border-radius:8px;background:#eaf2fa;color:#244f85}
+.school-view .positive{background:#dcf5ef;color:#12584a}
+.school-view .negative{background:#fce7e8;color:#9f2835}
+.school-view .pending{background:#fff1d4;color:#794609}
+</style>
+{% macro mark(status) -%}
+<span class="mark {{ 'positive' if status == 'Present' else 'negative' if status == 'Absent' else 'pending' if not status else '' }}">{{ _(status or "Unmarked") | e }}</span>
+{%- endmacro %}
+<section class="school-view">
+  <header class="school-banner">
+    <div class="school-kicker"><span>{{ _("School portal") }}</span><span>{{ portal_date | e }}</span></div>
+    <h1>{{ title | e }}</h1>
+    {% if portal_page == "parent" %}
+      <p>{{ _("Attendance for your children over the past 30 days, including today.") }}</p>
+    {% elif portal_page == "school_portal" %}
+      <p>{{ _("Choose a page to continue.") }}</p>
+    {% else %}
+      <p>{{ _("Today’s attendance for active students. Expand a section to see its roster.") }}</p>
+    {% endif %}
+  </header>
+  {% if portal_pages | length > 1 %}
+  <nav aria-label="{{ _('School pages') }}">
+    {% for key, label in portal_pages.items() %}
+      <a href="/{{ key | e }}" {% if key == portal_page %}aria-current="page"{% endif %}>{{ label | e }}</a>
+    {% endfor %}
+  </nav>
+  {% endif %}
+  {% if portal_page == "parent" %}
+    {% for child in children_data %}
+    <article>
+      <h2>{{ child.student_name | e }}</h2>
+      <p>{{ child.class_label | default("—", true) | e }} · {{ child.section_label | default("—", true) | e }} · {{ _("Admission") }} {{ (child.admission_no or "—") | e }} · {{ child.status | e }}</p>
+      <div class="school-stats">
+        <div>{{ _("Attendance") }}<strong>{{ child.rate or "—" }}</strong></div>
+        <div>{{ _("Marked days") }}<strong>{{ child.recent | length }}</strong></div>
+        <div>{{ _("Absences") }}<strong>{{ child.absent }}</strong></div>
+      </div>
+      {% if child.recent %}
+      <details open>
+        <summary>{{ _("Attendance history") }}</summary>
+        <table><thead><tr><th>{{ _("Date") }}</th><th>{{ _("Status") }}</th></tr></thead>
+        <tbody>{% for record in child.recent %}<tr><td>{{ record.date | e }}</td><td>{{ mark(record.status) }}</td></tr>{% endfor %}</tbody></table>
+      </details>
+      {% else %}<p>{{ _("No submitted attendance in this period.") }}</p>{% endif %}
+    </article>
+    {% else %}
+    <article><h2>{{ _("No linked students") }}</h2><p>{{ _("Ask the school office to check your guardian account and notification settings.") }}</p></article>
+    {% endfor %}
+    {% if children_data %}<article><p>{{ _("Only submitted attendance counts. Late counts as one day and Half Day as half. Leave and Absent count as zero.") }}</p></article>{% endif %}
+  {% elif portal_page in ("teacher", "school_overview") %}
+    <div class="school-stats">
+      <div>{{ _("Sections") }}<strong>{{ sections_data | length }}</strong></div>
+      <div>{{ _("Students") }}<strong>{{ total_students }}</strong></div>
+      <div>{{ _("Marked") }}<strong>{{ total_students - total_pending }}</strong></div>
+      <div>{{ _("Unmarked") }}<strong>{{ total_pending }}</strong></div>
+    </div>
+    {% for group in sections_data %}
+    <article>
+      <h2>{{ (group.class_label or _("Class")) | e }} · {{ group.section_name | e }}</h2>
+      <p>{{ _("Present") }} {{ group.present }} · {{ _("Absent") }} {{ group.absent }}{% for status, count in group.other_marks.items() %} · {{ _(status) | e }} {{ count }}{% endfor %} · {{ _("Unmarked") }} {{ group.pending }}</p>
+      {% if group.students %}
+      <details>
+        <summary>{{ _("Student roster") }} ({{ group.students | length }})</summary>
+        <table><thead><tr><th>{{ _("Roll") }}</th><th>{{ _("Student") }}</th><th>{{ _("Status") }}</th></tr></thead>
+        <tbody>{% for student in group.students %}<tr><td>{{ (student.roll_no or "—") | e }}</td><td>{{ student.student_name | e }}</td><td>{{ mark(student.mark) }}</td></tr>{% endfor %}</tbody></table>
+      </details>
+      {% else %}<p>{{ _("No active students in this section.") }}</p>{% endif %}
+    </article>
+    {% else %}<article><p>{{ _("No active sections are available for this account.") }}</p></article>{% endfor %}
+  {% endif %}
+</section>

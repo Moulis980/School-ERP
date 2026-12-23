@@ -106,7 +106,13 @@ override_whitelisted_methods = {
 	"frappe.desk.doctype.dashboard_chart.dashboard_chart.get": "school.api.dashboard.get_chart_data",
 }
 
-extend_website_page_controller = "school.utils.extend_controller"
+# Website users enter a role-aware portal. Desk workspaces remain unchanged.
+role_home_page = {
+	"Parent": "school_portal",
+	"Teacher": "school_portal",
+	"Principal": "school_portal",
+	"School Administrator": "school_portal",
+}
 
 from school.fixtures import fixtures as fixtures  # noqa: E402
 
