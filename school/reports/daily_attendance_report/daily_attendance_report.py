@@ -1,109 +1,80 @@
+"""Data provider for Daily Attendance Report."""
+
+from collections import Counter
+
 import frappe
 from frappe import _
-from frappe.utils import getdate, nowdate
-from school.permissions import get_permission_query_condition
+
+from school.reports.core import (
+	STATUSES,
+	STATUS_COLOR,
+	chart,
+	columns,
+	get_marks,
+	get_students,
+	metric,
+	percentage,
+)
 
 
 def get_data(filters=None):
-	"""Daily Attendance Report - lists attendance records for a date range"""
+	"""Daily Attendance Report - lists submitted attendance records for a date range.
+
+	Retained for backward compatibility.
+	"""
+	filters = filters or {}
+
 	if not frappe.has_permission("Student Attendance", "read"):
 		frappe.throw(_("Not permitted"), frappe.PermissionError)
 
-	filters = filters or {}
-	user = frappe.session.user
-	conds = ["sa.docstatus = 1"]
-	values = []
+	# Resolve the roster first so we can restrict attendance to permitted
+	# students and attach student details to every row.
+	student_filters = {k: filters.get(k) for k in ("academic_year", "school_class", "section", "student") if filters.get(k)}
+	students = get_students(dict(filters, **student_filters), require_active=True)
+	student_ids = [s["name"] for s in students]
+	roster = {s["name"]: s for s in students}
 
-	# Permission-aware: Teacher sees assigned sections, Parent sees own children.
-	attendance_cond = get_permission_query_condition("Student Attendance", user)
-	if attendance_cond:
-		conds.append(attendance_cond)
+	start, end, marks = get_marks(student_ids, filters)
 
-	if filters.get("from_date"):
-		conds.append("sa.date >= %s")
-		values.append(filters["from_date"])
-	if filters.get("to_date"):
-		conds.append("sa.date <= %s")
-		values.append(filters["to_date"])
-	if filters.get("section"):
-		conds.append("sa.section = %s")
-		values.append(filters["section"])
-	if filters.get("school_class"):
-		conds.append("st.school_class = %s")
-		values.append(filters["school_class"])
-	if filters.get("student"):
-		conds.append("sa.student = %s")
-		values.append(filters["student"])
-	if filters.get("status"):
-		conds.append("sa.status = %s")
-		values.append(filters["status"])
+	data = []
+	status_counts = Counter()
+	for m in marks:
+		student = roster.get(m["student"], {})
+		data.append(dict(
+			date=m["date"],
+			student=m["student"],
+			student_name=student.get("student_name"),
+			admission_no=student.get("admission_no"),
+			school_class=student.get("school_class"),
+			section=m.get("section") or student.get("section"),
+			status=m["status"],
+			marked_by=m.get("marked_by"),
+			marked_on=m.get("marked_on"),
+			note=m.get("note"),
+			attendance_id=m.get("name"),
+		))
+		status_counts[m["status"]] += 1
 
-	where_clause = " AND ".join(conds)
+	data.sort(key=lambda r: (str(r["date"]), r["student"]))
 
-	data = frappe.db.sql("""
-		SELECT sa.name as attendance_id,
-			sa.date,
-			sa.student,
-			st.student_name,
-			st.admission_no,
-			st.school_class,
-			sa.section,
-			sa.status,
-			sa.marked_by,
-			sa.marked_on,
-			sa.note
-		FROM `tabStudent Attendance` sa
-		JOIN `tabStudent` st ON st.name = sa.student
-		WHERE {0}
-		ORDER BY sa.date DESC, st.school_class, sa.section, st.roll_no
-	""".format(where_clause), tuple(values), as_dict=True)
+	fieldnames = "date student student_name admission_no school_class section status marked_by marked_on note attendance_id"
+	result_columns = columns(fieldnames)
 
-	columns = [
-		{"label": _("Date"), "fieldname": "date", "fieldtype": "Date", "width": 100},
-		{"label": _("Student"), "fieldname": "student", "fieldtype": "Link", "options": "Student", "width": 150},
-		{"label": _("Student Name"), "fieldname": "student_name", "fieldtype": "Data", "width": 180},
-		{"label": _("Admission No"), "fieldname": "admission_no", "fieldtype": "Data", "width": 120},
-		{"label": _("School Class"), "fieldname": "school_class", "fieldtype": "Link", "options": "School Class", "width": 120},
-		{"label": _("Section"), "fieldname": "section", "fieldtype": "Link", "options": "Section", "width": 100},
-		{"label": _("Status"), "fieldname": "status", "fieldtype": "Data", "width": 100},
-		{"label": _("Marked By"), "fieldname": "marked_by", "fieldtype": "Link", "options": "User", "width": 130},
-		{"label": _("Marked On"), "fieldname": "marked_on", "fieldtype": "Datetime", "width": 150},
-		{"label": _("Note"), "fieldname": "note", "fieldtype": "Data", "width": 200},
-	]
-
-	# Summary counts
+	total = len(data)
+	pct = percentage(status_counts)
 	summary = []
-	status_counts = {}
-	for row in data:
-		status_counts[row.status] = status_counts.get(row.status, 0) + 1
+	for s in STATUSES:
+		summary.append(metric(s, status_counts.get(s, 0), STATUS_COLOR[s]))
+	summary.append(metric("Total Records", total))
+	if pct is not None:
+		summary.append(metric("Overall Attendance %", round(pct, 2)))
 
-	if status_counts.get("Present"):
-		summary.append({"label": _("Present"), "value": status_counts["Present"], "indicator": "green"})
-	if status_counts.get("Absent"):
-		summary.append({"label": _("Absent"), "value": status_counts["Absent"], "indicator": "red"})
-	if status_counts.get("Leave"):
-		summary.append({"label": _("Leave"), "value": status_counts["Leave"], "indicator": "blue"})
-	if status_counts.get("Late"):
-		summary.append({"label": _("Late"), "value": status_counts["Late"], "indicator": "orange"})
-	if status_counts.get("Half Day"):
-		summary.append({"label": _("Half Day"), "value": status_counts["Half Day"], "indicator": "yellow"})
-	summary.append({"label": _("Total Records"), "value": len(data), "indicator": "blue"})
+	message = _("Showing {0} submitted attendance record(s) from {1} to {2}").format(total, start, end)
 
-	# Chart data
-	chart = None
-	if status_counts:
-		chart = {
-			"data": {
-				"labels": list(status_counts.keys()),
-				"datasets": [{"name": _("Attendance"), "values": list(status_counts.values())}]
-			},
-			"type": "pie",
-			"colors": ["#10b981", "#ef4444", "#3b82f6", "#f59e0b", "#eab308"]
-		}
-
-	return {
-		"columns": columns,
-		"data": data,
-		"summary": summary,
-		"chart": chart,
-	}
+	return dict(
+		columns=result_columns,
+		data=data,
+		summary=summary,
+		chart=chart({_(s): status_counts.get(s, 0) for s in STATUSES}, "Records", "donut"),
+		message=message,
+	)

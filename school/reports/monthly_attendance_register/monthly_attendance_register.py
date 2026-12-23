@@ -1,154 +1,116 @@
+"""Data provider for Monthly Attendance Register."""
+
+from collections import Counter, defaultdict
+from datetime import timedelta
+
 import frappe
 from frappe import _
-from frappe.utils import getdate, get_first_day, get_last_day, nowdate
-from datetime import timedelta
-from school.permissions import get_permission_query_condition
+from frappe.utils import getdate
+
+from school.reports.core import (
+	STATUSES,
+	STATUS_COLOR,
+	STATUS_SHORT,
+	chart,
+	columns,
+	get_marks,
+	get_students,
+	metric,
+	percentage,
+)
 
 
 def get_data(filters=None):
-	"""Monthly Attendance Register - matrix view of attendance for a class/section/month"""
+	"""Monthly Attendance Register - matrix view of attendance for a month.
+
+	Retained for backward compatibility. Day columns are generated dynamically
+	for every day of the selected month (handles 28/29/30/31 days and leap
+	years). Unmarked days are left blank.
+	"""
+	filters = filters or {}
+
 	if not frappe.has_permission("Student Attendance", "read"):
 		frappe.throw(_("Not permitted"), frappe.PermissionError)
 
-	filters = filters or {}
-	user = frappe.session.user
-	month = int(filters.get("month") or nowdate().split("-")[1])
-	year = int(filters.get("year") or nowdate().split("-")[0])
+	students = get_students(dict(filters), require_active=True)
+	student_ids = [s["name"] for s in students]
+	start, end, marks = get_marks(student_ids, filters)
 
-	start_date = get_first_day(f"{year}-{month:02d}-01")
-	end_date = get_last_day(start_date)
+	roster = {s["name"]: s for s in students}
 
-	attendance_cond = get_permission_query_condition("Student Attendance", user)
+	by_student = defaultdict(list)
+	for m in marks:
+		by_student[m["student"]].append(m)
 
-	conds = ["sa.docstatus = 1", "sa.date BETWEEN %s AND %s"]
-	values = [start_date, end_date]
-
-	if attendance_cond:
-		conds.append(attendance_cond)
-
-	if filters.get("school_class"):
-		conds.append("st.school_class = %s")
-		values.append(filters["school_class"])
-	if filters.get("section"):
-		conds.append("sa.section = %s")
-		values.append(filters["section"])
-
-	where_clause = " AND ".join(conds)
-
-	students = frappe.db.sql("""
-		SELECT st.name, st.student_name, st.admission_no, st.roll_no, sa.section
-		FROM `tabStudent` st
-		JOIN `tabStudent Attendance` sa ON sa.student = st.name
-		WHERE st.status = 'Active'
-		AND {0}
-		GROUP BY st.name
-		ORDER BY st.roll_no
-	""".format(where_clause), tuple(values), as_dict=True)
-
-	attendance = frappe.db.sql("""
-		SELECT sa.student, sa.date, sa.status
-		FROM `tabStudent Attendance` sa
-		WHERE {0}
-	""".format(where_clause), tuple(values), as_dict=True)
-
-	att_map = {}
-	for a in attendance:
-		key = (a.student, str(a.date))
-		att_map[key] = a.status
-
-	days = []
-	d = start_date
-	while d <= end_date:
-		days.append(d.strftime("%d"))
+	day_labels = []
+	d = start
+	while d <= end:
+		day_labels.append(d.day)
 		d = d + timedelta(days=1)
 
-	# Build data rows
 	data = []
-	for s in students:
-		row = {
-			"student": s.name,
-			"student_name": s.student_name,
-			"admission_no": s.admission_no,
-			"roll_no": s.roll_no,
-			"section": s.section,
-			"present": 0,
-			"absent": 0,
-			"leave": 0,
-			"late": 0,
-			"half_day": 0,
-			"total_days": 0,
-			"attendance_pct": 0,
-		}
-		for day in days:
-			key = (s.name, start_date.strftime("%Y-%m-") + day)
-			status = att_map.get(key, "")
-			row["day_" + day] = status
-			if status == "Present":
-				row["present"] += 1
-				row["total_days"] += 1
-			elif status == "Absent":
-				row["absent"] += 1
-				row["total_days"] += 1
-			elif status == "Leave":
-				row["leave"] += 1
-				row["total_days"] += 1
-			elif status == "Late":
-				row["late"] += 1
-				row["total_days"] += 1
-			elif status == "Half Day":
-				row["half_day"] += 1
-				row["total_days"] += 1
-		if row["total_days"] > 0:
-			row["attendance_pct"] = round((row["present"] + row["late"] + row["half_day"] * 0.5) / row["total_days"] * 100, 2)
+	aggregate = Counter()
+	for student in students:
+		records = by_student.get(student["name"], [])
+		counts = Counter(m["status"] for m in records)
+		total = sum(counts.values())
+		pct = percentage(counts)
+
+		row = dict(
+			student=student["name"],
+			student_name=student.get("student_name"),
+			admission_no=student.get("admission_no"),
+			roll_no=student.get("roll_no"),
+			school_class=student.get("school_class"),
+			section=student.get("section"),
+			present=counts.get("Present", 0),
+			absent=counts.get("Absent", 0),
+			leave=counts.get("Leave", 0),
+			late=counts.get("Late", 0),
+			half_day=counts.get("Half Day", 0),
+			total_days=total,
+			attendance_pct=round(pct, 2) if pct is not None else None,
+		)
+		for day in day_labels:
+			status = ""
+			for m in records:
+				if getdate(m["date"]).day == day:
+					status = STATUS_SHORT[m["status"]]
+					break
+			row["day_%02d" % day] = status
+		aggregate.update(counts)
 		data.append(row)
 
-	columns = [
-		{"label": _("Student"), "fieldname": "student", "fieldtype": "Link", "options": "Student", "width": 140},
-		{"label": _("Name"), "fieldname": "student_name", "fieldtype": "Data", "width": 160},
-		{"label": _("Admission No"), "fieldname": "admission_no", "fieldtype": "Data", "width": 110},
-		{"label": _("Roll No"), "fieldname": "roll_no", "fieldtype": "Data", "width": 80},
-		{"label": _("Section"), "fieldname": "section", "fieldtype": "Link", "options": "Section", "width": 100},
-	] + [
-		{"label": day, "fieldname": "day_" + day, "fieldtype": "Data", "width": 40, "align": "center"}
-		for day in days
-	] + [
-		{"label": _("Present"), "fieldname": "present", "fieldtype": "Int", "width": 70},
-		{"label": _("Absent"), "fieldname": "absent", "fieldtype": "Int", "width": 70},
-		{"label": _("Leave"), "fieldname": "leave", "fieldtype": "Int", "width": 70},
-		{"label": _("Late"), "fieldname": "late", "fieldtype": "Int", "width": 70},
-		{"label": _("Half Day"), "fieldname": "half_day", "fieldtype": "Int", "width": 80},
-		{"label": _("Total"), "fieldname": "total_days", "fieldtype": "Int", "width": 70},
-		{"label": _("Attendance %"), "fieldname": "attendance_pct", "fieldtype": "Percent", "width": 100},
+	base_fields = "student student_name admission_no roll_no school_class section"
+	totals_fields = "present absent leave late half_day total_days attendance_pct"
+	day_fields = " ".join("day_%02d" % day for day in day_labels)
+
+	result_columns = columns(base_fields)
+	for day in day_labels:
+		result_columns.append(dict(
+			label=str(day), fieldname="day_%02d" % day, fieldtype="Data",
+			width=42, align="center",
+		))
+	result_columns += columns(totals_fields)
+
+	summary = [
+		metric("Total Students", len(students)),
+		metric("Total Present", aggregate.get("Present", 0), STATUS_COLOR["Present"]),
+		metric("Total Absent", aggregate.get("Absent", 0), STATUS_COLOR["Absent"]),
+		metric("Total Leave", aggregate.get("Leave", 0), STATUS_COLOR["Leave"]),
+		metric("Total Late", aggregate.get("Late", 0), STATUS_COLOR["Late"]),
+		metric("Total Half Day", aggregate.get("Half Day", 0), STATUS_COLOR["Half Day"]),
 	]
+	if sum(aggregate.values()):
+		overall_pct = round(100 * (aggregate.get("Present", 0) + aggregate.get("Late", 0) + aggregate.get("Half Day", 0) / 2) / sum(aggregate.values()), 2)
+		summary.append(metric("Overall Attendance %", overall_pct))
 
-	summary = []
-	total_present = sum(r["present"] for r in data)
-	total_absent = sum(r["absent"] for r in data)
-	total_leave = sum(r["leave"] for r in data)
-	total_days = sum(r["total_days"] for r in data)
-	summary.append({"label": _("Total Students"), "value": len(data), "indicator": "blue"})
-	summary.append({"label": _("Total Present"), "value": total_present, "indicator": "green"})
-	summary.append({"label": _("Total Absent"), "value": total_absent, "indicator": "red"})
-	summary.append({"label": _("Total Leave"), "value": total_leave, "indicator": "blue"})
-	if total_days > 0:
-		overall_pct = round(total_present / total_days * 100, 2)
-		summary.append({"label": _("Overall Attendance %"), "value": overall_pct, "indicator": "green"})
+	message = _("P Present · A Absent · L Leave · LT Late · HD Half Day · Blank means unmarked")
 
-	chart = None
-	if data:
-		chart = {
-			"data": {
-				"labels": ["Present", "Absent", "Leave", "Late", "Half Day"],
-				"datasets": [{"name": _("Students"), "values": [total_present, total_absent, total_leave, sum(r['late'] for r in data), sum(r['half_day'] for r in data)]}]
-			},
-			"type": "bar",
-			"colors": ["#10b981", "#ef4444", "#3b82f6", "#f59e0b", "#eab308"]
-		}
-
-	return {
-		"columns": columns,
-		"data": data,
-		"summary": summary,
-		"chart": chart,
-		"message": _("Attendance register for {0} {1}").format(start_date.strftime("%B %Y"), ""),
-	}
+	return dict(
+		columns=result_columns,
+		data=data,
+		summary=summary,
+		chart=chart({_(s): aggregate.get(s, 0) for s in STATUSES}, "Records", "bar"),
+		message=message,
+	)

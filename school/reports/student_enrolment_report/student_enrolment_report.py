@@ -1,76 +1,60 @@
+"""Data provider for Student Enrolment Report."""
+
+from collections import Counter
+
 import frappe
 from frappe import _
-from frappe.utils import getdate
-from school.permissions import get_permission_query_condition
+
+from school.reports.core import (
+	STATUSES,
+	STATUS_COLOR,
+	chart,
+	columns,
+	get_students,
+	metric,
+)
 
 
 def get_data(filters=None):
-	"""Student Enrolment Report - lists enrolled students with class/section details"""
+	"""Student Enrolment Report - lists enrolled students with class/section details.
+
+	Retained for backward compatibility. Delegates column/summary/chart
+	construction to the shared helpers in :mod:`school.reports.core`.
+	"""
+	filters = filters or {}
+
 	if not frappe.has_permission("Student", "read"):
 		frappe.throw(_("Not permitted"), frappe.PermissionError)
 
-	filters = filters or {}
-	user = frappe.session.user
-	conds = ["st.status = 'Active'", "st.docstatus = 1"]
-	values = []
+	# Do not force Active here: the Status filter is optional. When no status
+	# filter is supplied every student (Active, Left, Graduated, Transferred)
+	# is shown, and the summary reports how many are Active.
+	students = get_students(filters, require_active=False)
+	if filters.get("status"):
+		students = [s for s in students if s.get("status") == filters["status"]]
 
-	# Permission-aware: School Administrator sees all, Teacher sees assigned sections,
-	# Parent sees only their own children.
-	student_cond = get_permission_query_condition("Student", user)
-	if student_cond:
-		conds.append(student_cond)
+	data = list(students)
 
-	if filters.get("academic_year"):
-		conds.append("st.academic_year = %s")
-		values.append(filters["academic_year"])
-	if filters.get("school_class"):
-		conds.append("st.school_class = %s")
-		values.append(filters["school_class"])
-	if filters.get("section"):
-		conds.append("st.section = %s")
-		values.append(filters["section"])
-	if filters.get("student"):
-		conds.append("st.name = %s")
-		values.append(filters["student"])
+	fieldnames = "student admission_no student_name gender roll_no academic_year school_class section admission_date status"
+	result_columns = columns(fieldnames)
 
-	where_clause = " AND ".join(conds)
-
-	data = frappe.db.sql("""
-		SELECT st.name as student,
-			st.admission_no,
-			st.student_name,
-			st.gender,
-			st.roll_no,
-			st.academic_year,
-			st.school_class,
-			st.section,
-			st.admission_date,
-			st.status
-		FROM `tabStudent` st
-		WHERE {0}
-		ORDER BY st.school_class, st.section, st.roll_no
-	""".format(where_clause), tuple(values), as_dict=True)
-
-	columns = [
-		{"label": _("Student"), "fieldname": "student", "fieldtype": "Link", "options": "Student", "width": 150},
-		{"label": _("Admission No"), "fieldname": "admission_no", "fieldtype": "Data", "width": 120},
-		{"label": _("Student Name"), "fieldname": "student_name", "fieldtype": "Data", "width": 180},
-		{"label": _("Gender"), "fieldname": "gender", "fieldtype": "Data", "width": 90},
-		{"label": _("Roll No"), "fieldname": "roll_no", "fieldtype": "Data", "width": 90},
-		{"label": _("Academic Year"), "fieldname": "academic_year", "fieldtype": "Link", "options": "Academic Year", "width": 130},
-		{"label": _("School Class"), "fieldname": "school_class", "fieldtype": "Link", "options": "School Class", "width": 130},
-		{"label": _("Section"), "fieldname": "section", "fieldtype": "Link", "options": "Section", "width": 100},
-		{"label": _("Admission Date"), "fieldname": "admission_date", "fieldtype": "Date", "width": 120},
-		{"label": _("Status"), "fieldname": "status", "fieldtype": "Data", "width": 100},
-	]
+	gender_counts = Counter(s.get("gender") or "" for s in students)
+	status_counts = Counter(s.get("status") or "" for s in students)
 
 	summary = [
-		{"label": _("Total Enrolled"), "value": len(data), "indicator": "blue"},
+		metric("Total Students", len(students)),
+		metric("Male Students", gender_counts.get("Male", 0), STATUS_COLOR.get("Present", "Green")),
+		metric("Female Students", gender_counts.get("Female", 0), STATUS_COLOR.get("Leave", "Blue")),
+		metric("Active Students", status_counts.get("Active", 0)),
 	]
 
-	return {
-		"columns": columns,
-		"data": data,
-		"summary": summary,
-		"message": _("Showing active student enrolments"),
-	}
+	class_counts = Counter(s.get("school_class") or _("Unassigned") for s in students)
+	message = _("Showing {0} student enrolment record(s)").format(len(students))
+
+	return dict(
+		columns=result_columns,
+		data=data,
+		summary=summary,
+		chart=chart(class_counts, "Students", "bar"),
+		message=message,
+	)

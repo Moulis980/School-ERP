@@ -1,135 +1,152 @@
+"""Data provider for Unmarked Attendance Report."""
+
+from collections import defaultdict
+from datetime import timedelta
+
 import frappe
 from frappe import _
-from frappe.utils import getdate, nowdate
-from school.permissions import get_permission_query_condition
+from frappe.utils import getdate
+
+from school.reports.core import (
+	chart,
+	columns,
+	get_holiday_dates,
+	metric,
+	validate_date_range,
+)
 
 
 def get_data(filters=None):
-	"""Unmarked Attendance Report - sections where attendance is not marked for given dates"""
-	if not frappe.has_permission("Student Attendance", "read"):
+	"""Unmarked Attendance Report - sections where attendance is not fully marked.
+
+	Retained for backward compatibility. Identifies completely unmarked and
+	partially marked section-days. Completely marked section-days are excluded.
+	Inactive sections and students are excluded, as are dates before a
+	student's admission date. ERPNext holidays are skipped when a Holiday List
+	is configured.
+	"""
+	filters = filters or {}
+
+	if not frappe.has_permission("Section", "read"):
+		frappe.throw(_("Not permitted"), frappe.PermissionError)
+	if not frappe.has_permission("Student", "read"):
 		frappe.throw(_("Not permitted"), frappe.PermissionError)
 
-	filters = filters or {}
-	user = frappe.session.user
-	conds = ["s.is_active = 1"]
-	values = []
+	start, end = validate_date_range(filters)
+	holidays = get_holiday_dates(start, end)
 
-	# Permission-aware: Teacher sees assigned sections, Parent sees own children.
-	section_cond = get_permission_query_condition("Section", user)
-	if section_cond:
-		conds.append(section_cond)
-
-	if filters.get("section"):
-		conds.append("s.name = %s")
-		values.append(filters["section"])
+	section_filters = {"is_active": 1}
 	if filters.get("school_class"):
-		conds.append("s.school_class = %s")
-		values.append(filters["school_class"])
-	if filters.get("from_date"):
-		conds.append("d.date >= %s")
-		values.append(filters["from_date"])
-	if filters.get("to_date"):
-		conds.append("d.date <= %s")
-		values.append(filters["to_date"])
+		section_filters["school_class"] = filters["school_class"]
+	if filters.get("section"):
+		section_filters["name"] = filters["section"]
 
-	# Default to today if no dates provided
-	if not filters.get("from_date") and not filters.get("to_date"):
-		conds.append("d.date = %s")
-		values.append(nowdate())
+	sections = frappe.get_list(
+		"Section",
+		fields=["name", "section_name", "school_class", "class_teacher"],
+		filters=section_filters,
+		order_by="school_class asc, section_name asc",
+		limit_page_length=0,
+	)
 
-	where_clause = " AND ".join(conds)
+	student_filters = {"status": "Active", "docstatus": ["!=", 2]}
+	if filters.get("academic_year"):
+		student_filters["academic_year"] = filters["academic_year"]
+	if filters.get("school_class"):
+		student_filters["school_class"] = filters["school_class"]
+	if filters.get("section"):
+		student_filters["section"] = filters["section"]
 
-	# Get all active sections with students
-	sections = frappe.db.sql("""
-		SELECT s.name as section_name,
-			s.section_name as section_title,
-			c.class_name,
-			c.name as school_class
-		FROM `tabSection` s
-		JOIN `tabSchool Class` c ON c.name = s.school_class
-		WHERE s.is_active = 1
-	""", as_dict=True)
+	students = frappe.get_list(
+		"Student",
+		fields=["name", "section", "admission_date"],
+		filters=student_filters,
+		limit_page_length=0,
+	)
 
-	# Get dates that have attendance marked for each section
-	if filters.get("from_date") or filters.get("to_date"):
-		date_conds = ["sa.docstatus = 1"]
-		date_values = []
-		if filters.get("from_date"):
-			date_conds.append("sa.date >= %s")
-			date_values.append(filters["from_date"])
-		if filters.get("to_date"):
-			date_conds.append("sa.date <= %s")
-			date_values.append(filters["to_date"])
-		date_where = " AND ".join(date_conds)
+	students_by_section = defaultdict(list)
+	for s in students:
+		students_by_section[s["section"]].append(s)
 
-		marked = frappe.db.sql("""
-			SELECT DISTINCT sa.section, sa.date
-			FROM `tabStudent Attendance` sa
-			WHERE {0}
-		""".format(date_where), tuple(date_values), as_dict=True)
-	else:
-		today = nowdate()
-		marked = frappe.db.sql("""
-			SELECT DISTINCT sa.section, sa.date
-			FROM `tabStudent Attendance` sa
-			WHERE sa.docstatus = 1 AND sa.date = %s
-		""", today, as_dict=True)
+	section_by_name = {s["name"]: s for s in sections}
 
-	marked_set = set()
-	for m in marked:
-		marked_set.add((m.section, str(m.date)))
+	date_condition = {"docstatus": 1, "date": ["between", [start, end]]}
+	if filters.get("section"):
+		date_condition["section"] = filters["section"]
 
-	# Determine which dates to check
-	if filters.get("from_date") and filters.get("to_date"):
-		from frappe.utils import getdate, add_days
-		dates_to_check = []
-		cur = getdate(filters["from_date"])
-		end = getdate(filters["to_date"])
-		while cur <= end:
-			dates_to_check.append(cur.strftime("%Y-%m-%d"))
-			cur = add_days(cur, 1)
-	elif filters.get("from_date"):
-		dates_to_check = [filters["from_date"]]
-	elif filters.get("to_date"):
-		dates_to_check = [filters["to_date"]]
-	else:
-		dates_to_check = [nowdate()]
+	marks = frappe.get_list(
+		"Student Attendance",
+		fields=["student", "section", "date"],
+		filters=date_condition,
+		limit_page_length=0,
+	)
 
-	unmarked = []
-	for sec in sections:
-		# Check if section has any active students
-		has_students = frappe.db.exists("Student", {
-			"section": sec.name,
-			"status": "Active"
-		})
-		if not has_students:
+	marked_by_section_date = defaultdict(set)
+	for m in marks:
+		marked_by_section_date[(m["section"], getdate(m["date"]))].add(m["student"])
+
+	data = []
+	pending_by_section = defaultdict(int)
+	unmarked_section_days = 0
+	partial_section_days = 0
+
+	section_list = [s["name"] for s in sections]
+	offset = 0
+	while (start + timedelta(days=offset)) <= end:
+		day = start + timedelta(days=offset)
+		offset += 1
+		if day in holidays:
 			continue
-		for date_str in dates_to_check:
-			if (sec.name, date_str) not in marked_set:
-				unmarked.append({
-					"section": sec.name,
-					"section_title": sec.section_title,
-					"school_class": sec.school_class,
-					"class_name": sec.class_name,
-					"date": date_str,
-					"status": "Unmarked",
-				})
+		day_iso = day.isoformat()
+		for section_name in section_list:
+			section = section_by_name.get(section_name)
+			if not section:
+				continue
+			eligible = [
+				s for s in students_by_section.get(section_name, [])
+				if not s["admission_date"] or getdate(s["admission_date"]) <= day
+			]
+			if not eligible:
+				continue
+			expected = len(eligible)
+			marked = len(marked_by_section_date.get((section_name, day), set()))
+			missing = expected - marked
+			if missing <= 0:
+				continue
+			status = _("Unmarked") if missing == expected else _("Partial")
+			data.append(dict(
+				date=day_iso,
+				school_class=section["school_class"],
+				section=section_name,
+				class_teacher=section["class_teacher"],
+				expected=expected,
+				marked=marked,
+				missing=missing,
+				status=status,
+			))
+			pending_by_section[section_name] += missing
+			if status == "Unmarked":
+				unmarked_section_days += 1
+			else:
+				partial_section_days += 1
 
-	columns = [
-		{"label": _("Section"), "fieldname": "section", "fieldtype": "Link", "options": "Section", "width": 140},
-		{"label": _("Section Name"), "fieldname": "section_title", "fieldtype": "Data", "width": 140},
-		{"label": _("School Class"), "fieldname": "school_class", "fieldtype": "Link", "options": "School Class", "width": 120},
-		{"label": _("Class"), "fieldname": "class_name", "fieldtype": "Data", "width": 120},
-		{"label": _("Date"), "fieldname": "date", "fieldtype": "Date", "width": 100},
-		{"label": _("Status"), "fieldname": "status", "fieldtype": "Data", "width": 100},
+	fieldnames = "date school_class section class_teacher expected marked missing status"
+	result_columns = columns(fieldnames)
+
+	total_pending = sum(pending_by_section.values())
+	summary = [
+		metric("Total Unmarked Sections", unmarked_section_days, "Red"),
+		metric("Partially Marked Sections", partial_section_days, "Orange"),
+		metric("Total Pending Attendance", total_pending),
 	]
 
-	summary = []
-	summary.append({"label": _("Total Unmarked"), "value": len(unmarked), "indicator": "red"})
+	chart_data = dict(sorted(pending_by_section.items(), key=lambda kv: kv[1], reverse=True))
+	message = _("Section-days where attendance has not been fully marked from {0} to {1}").format(start, end)
 
-	return {
-		"columns": columns,
-		"data": unmarked,
-		"summary": summary,
-		"message": _("Sections where attendance has not been marked for selected dates"),
-	}
+	return dict(
+		columns=result_columns,
+		data=data,
+		summary=summary,
+		chart=chart(chart_data, "Pending Attendance", "bar"),
+		message=message,
+	)

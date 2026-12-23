@@ -72,6 +72,36 @@
 			"link_to": "Daily Attendance Report",
 			"label": "Attendance Reports",
 			"icon": "chart-bar"
+		},
+		{
+			"type": "Report",
+			"link_to": "Student Enrolment Report",
+			"label": "Student Enrolment Report",
+			"icon": "list"
+		},
+		{
+			"type": "Report",
+			"link_to": "Monthly Attendance Register",
+			"label": "Monthly Attendance Register",
+			"icon": "calendar"
+		},
+		{
+			"type": "Report",
+			"link_to": "Student Attendance Summary",
+			"label": "Student Attendance Summary",
+			"icon": "chart-bar"
+		},
+		{
+			"type": "Report",
+			"link_to": "Low Attendance Report",
+			"label": "Low Attendance Report",
+			"icon": "warning"
+		},
+		{
+			"type": "Report",
+			"link_to": "Unmarked Attendance Report",
+			"label": "Unmarked Attendance Report",
+			"icon": "clock"
 		}
 	],
 	"number_cards": [],

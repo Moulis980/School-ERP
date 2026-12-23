@@ -22,7 +22,7 @@
  "list_columns": [],
  "login_required": 0,
  "max_attachment_size": 0,
- "modified": "2026-12-22 13:48:40.516774",
+ "modified": "2026-12-23 12:08:27.193012",
  "modified_by": "Administrator",
  "module": "School",
  "name": "student-admissions",
@@ -34,34 +34,6 @@
  "show_sidebar": 0,
  "title": "Student Admissions",
  "web_form_fields": [
-  {
-   "allow_read_on_all_link_options": 0,
-   "apply_user_permissions": 0,
-   "fieldname": "admission_no",
-   "fieldtype": "Data",
-   "hidden": 0,
-   "label": "Admission No",
-   "max_length": 0,
-   "max_value": 0,
-   "precision": "",
-   "read_only": 1,
-   "reqd": 0,
-   "show_in_filter": 0
-  },
-  {
-   "allow_read_on_all_link_options": 0,
-   "apply_user_permissions": 0,
-   "fieldname": "student_name",
-   "fieldtype": "Data",
-   "hidden": 0,
-   "label": "Student Name",
-   "max_length": 0,
-   "max_value": 0,
-   "precision": "",
-   "read_only": 1,
-   "reqd": 0,
-   "show_in_filter": 0
-  },
   {
    "allow_read_on_all_link_options": 0,
    "apply_user_permissions": 0,
