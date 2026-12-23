@@ -99,7 +99,7 @@
 	"is_submittable": 1,
 	"istable": 0,
 	"links": [],
-	"modified": "2026-12-05 16:34:00.000000",
+	"modified": "2026-12-23 10:00:00.000000",
 	"modified_by": "Administrator",
 	"module": "School",
 	"name": "Student Attendance",
@@ -113,6 +113,7 @@
 			"export": 1,
 			"print": 1,
 			"read": 1,
+			"report": 1,
 			"role": "School Administrator",
 			"share": 1,
 			"write": 1
@@ -123,6 +124,7 @@
 			"export": 1,
 			"print": 1,
 			"read": 1,
+			"report": 1,
 			"role": "Principal",
 			"share": 1,
 			"write": 1
@@ -133,6 +135,7 @@
 			"export": 1,
 			"print": 1,
 			"read": 1,
+			"report": 1,
 			"role": "Teacher",
 			"share": 1,
 			"write": 1
@@ -142,6 +145,7 @@
 			"export": 1,
 			"print": 1,
 			"read": 1,
+			"report": 1,
 			"role": "Parent",
 			"share": 1
 		}

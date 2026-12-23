@@ -46,14 +46,16 @@ def get_permission_query_conditions(user):
 				filters={"guardian": guardian, "receives_notifications": 1},
 				pluck="parent")
 			if student_names:
-				return "`tabStudent`.`name` in ({0})".format(",".join(["%s"] * len(student_names))) % tuple(student_names)
+				values = ", ".join(frappe.db.escape(value) for value in student_names)
+				return f"`tabStudent`.`name` in ({values})"
 		return "1=0"
 	
 	if "Teacher" in frappe.get_roles(user):
 		# Teachers can see students in their class/section
 		sections = frappe.get_all("Section", filters={"class_teacher": user}, pluck="name")
 		if sections:
-			return "`tabStudent`.`section` in ({0})".format(",".join(["%s"] * len(sections))) % tuple(sections)
+			values = ", ".join(frappe.db.escape(value) for value in sections)
+			return f"`tabStudent`.`section` in ({values})"
 		return "1=0"
 	
 	return ""
@@ -95,7 +97,8 @@ def get_permission_query_conditions_attendance(user):
 	if "Teacher" in frappe.get_roles(user):
 		sections = frappe.get_all("Section", filters={"class_teacher": user}, pluck="name")
 		if sections:
-			return "`tabStudent Attendance`.`section` in ({0})".format(",".join(["%s"] * len(sections))) % tuple(sections)
+			values = ", ".join(frappe.db.escape(value) for value in sections)
+			return f"`tabStudent Attendance`.`section` in ({values})"
 		return "1=0"
 	
 	if "Parent" in frappe.get_roles(user):
@@ -105,7 +108,8 @@ def get_permission_query_conditions_attendance(user):
 				filters={"guardian": guardian, "receives_notifications": 1},
 				pluck="parent")
 			if student_names:
-				return "`tabStudent Attendance`.`student` in ({0})".format(",".join(["%s"] * len(student_names))) % tuple(student_names)
+				values = ", ".join(frappe.db.escape(value) for value in student_names)
+				return f"`tabStudent Attendance`.`student` in ({values})"
 		return "1=0"
 	
 	return ""
@@ -422,7 +426,8 @@ def get_permission_query_conditions_section(user):
 	if "Teacher" in frappe.get_roles(user):
 		sections = frappe.get_all("Section", filters={"class_teacher": user}, pluck="name")
 		if sections:
-			return "`tabSection`.`name` in ({0})".format(",".join(["%s"] * len(sections))) % tuple(sections)
+			values = ", ".join(frappe.db.escape(value) for value in sections)
+			return f"`tabSection`.`name` in ({values})"
 		return "1=0"
 	
 	return "1=0"

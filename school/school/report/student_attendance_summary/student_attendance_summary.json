@@ -1,0 +1,27 @@
+{
+	"doctype": "Report",
+	"name": "Student Attendance Summary",
+	"ref_doctype": "Student",
+	"report_type": "Script Report",
+	"is_standard": "Yes",
+	"disabled": 0,
+	"module": "School",
+	"roles": [
+		{
+			"role": "School Administrator"
+		},
+		{
+			"role": "Principal"
+		},
+		{
+			"role": "Teacher"
+		},
+		{
+			"role": "Parent"
+		}
+	],
+	"report_name": "Student Attendance Summary",
+	"add_total_row": 0,
+	"prepared_report": 0,
+	"modified": "2026-12-23 10:00:00.000000"
+}
