@@ -97,7 +97,7 @@
 			"share": 1
 		}
 	],
-	"sort_field": "school_class, section_name",
+	"sort_field": "school_class asc, section_name asc",
 	"sort_order": "ASC",
 	"states": [],
 	"title_field": "section_name"

@@ -1,27 +1,60 @@
 {
- "cards": [],
+ "cards": [
+  {
+   "card": "Total Active Students"
+  },
+  {
+   "card": "Total Active Classes"
+  },
+  {
+   "card": "Total Active Sections"
+  },
+  {
+   "card": "New Admissions This Month"
+  },
+  {
+   "card": "Students Present Today"
+  },
+  {
+   "card": "Students Absent Today"
+  },
+  {
+   "card": "Students On Leave Today"
+  },
+  {
+   "card": "Today's Attendance Percentage"
+  }
+ ],
  "charts": [
   {
+   "chart": "Class-wise Student Distribution",
    "width": "Half"
   },
   {
+   "chart": "Gender-wise Student Distribution",
+   "width": "Half"
+  },
+  {
+   "chart": "Daily Attendance Trend",
    "width": "Full"
   },
   {
+   "chart": "Today's Attendance Status Distribution",
    "width": "Half"
   },
   {
+   "chart": "Monthly Admission Trend",
    "width": "Half"
   }
  ],
- "creation": "2026-12-22 13:03:03.688003",
+ "creation": "2026-12-22 14:48:53.786908",
  "dashboard_name": "School ERP",
  "docstatus": 0,
  "doctype": "Dashboard",
  "idx": 0,
  "is_default": 0,
  "is_standard": 1,
- "modified": "2026-12-22 14:00:30.708494",
+ "modified": "2026-12-22 15:25:01.890492",
  "modified_by": "Administrator",
  "module": "School",
  "name": "School ERP",

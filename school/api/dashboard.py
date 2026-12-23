@@ -503,7 +503,8 @@ def get_class_wise_student_distribution() -> Dict[str, Any]:
 	"""Dashboard chart: class-wise student distribution"""
 	if not frappe.has_permission("Student", "read"):
 		frappe.throw(_("Not permitted"), frappe.PermissionError)
-	data = frappe.db.sql("""
+	perm_sql, perm_values = _permission_name_filter("Student","st")
+	data = frappe.db.sql(f"""
 		SELECT CONCAT(sc.class_name, ' - ', COALESCE(s.section_name, 'N/A')) as label,
 			COUNT(*) as value
 		FROM `tabStudent` st
@@ -530,7 +531,7 @@ def get_gender_wise_student_distribution() -> Dict[str, Any]:
 	if not frappe.has_permission("Student", "read"):
 		frappe.throw(_("Not permitted"), frappe.PermissionError)
 	perm_sql, perm_values = _permission_name_filter("Student", "st")
-	data = frappe.db.sql("""
+	data = frappe.db.sql(f"""
 		SELECT gender as label, COUNT(*) as value
 		FROM `tabStudent` st
 		WHERE st.status = 'Active' {perm_sql}
@@ -557,7 +558,7 @@ def get_daily_attendance_trend() -> Dict[str, Any]:
 	today = nowdate()
 	from_date = add_days(today, -6)
 	perm_sql, perm_values = _permission_name_filter("Student Attendance", "sa")
-	data = frappe.db.sql("""
+	data = frappe.db.sql(f"""
 		SELECT date as label,
 			SUM(CASE WHEN status IN ('Present', 'Late', 'Half Day') THEN 1 ELSE 0 END) as present,
 			SUM(CASE WHEN status = 'Absent' THEN 1 ELSE 0 END) as absent
@@ -585,11 +586,11 @@ def get_todays_attendance_status_distribution() -> Dict[str, Any]:
 		frappe.throw(_("Not permitted"), frappe.PermissionError)
 	today = nowdate()
 	perm_sql, perm_values = _permission_name_filter("Student Attendance", "sa")
-	data = frappe.db.sql("""
-		SELECT status as label, COUNT(*) as value
+	data = frappe.db.sql(f"""
+		SELECT sa.status as label, COUNT(*) as value
 		FROM `tabStudent Attendance` sa
-		WHERE date = %s AND docstatus = 1 {perm_sql}
-		GROUP BY status
+		WHERE sa.date = %s And sa.docstatus = 1 {perm_sql}
+		GROUP BY sa.status
 		ORDER BY value DESC
 	""", (today, *perm_values), as_dict=True)
 	labels = [d.label for d in data]
@@ -613,7 +614,7 @@ def get_monthly_admission_trend() -> Dict[str, Any]:
 	from_date = add_months(today, -5)
 	from_first = get_first_day(from_date)
 	perm_sql, perm_values = _permission_name_filter("Student", "st")
-	data = frappe.db.sql("""
+	data = frappe.db.sql(f"""
 		SELECT DATE_FORMAT(admission_date, '%%Y-%%m') as label, COUNT(*) as value
 		FROM `tabStudent` st
 		WHERE admission_date BETWEEN %s AND %s AND status = 'Active' {perm_sql}

@@ -96,7 +96,7 @@ class Student(Document):
 				"school_class": self.school_class,
 				"section": self.section,
 				"enrolment_date": self.admission_date or nowdate(),
-				"outcome": "Active"
+				"status": "Active"
 			}).insert(ignore_permissions=True)
 
 	def cancel_enrolment(self):
@@ -130,7 +130,7 @@ def get_student_profile(student: str):
 	data["enrolments"] = frappe.get_all(
 		"Enrolment",
 		filters={"student": student},
-		fields=["name", "academic_year", "school_class", "section", "enrolment_date", "outcome", "promoted_to_class", "promoted_to_section"],
+		fields=["name", "academic_year", "school_class", "section", "enrolment_date", "status", "promoted_to_class", "promoted_to_section"],
 		order_by="enrolment_date desc"
 	)
 
