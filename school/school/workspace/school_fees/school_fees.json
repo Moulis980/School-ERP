@@ -1,0 +1,115 @@
+{
+	"doctype": "Workspace",
+	"type": "Workspace",
+	"title": "School Fees",
+	"name": "School Fees",
+	"label": "School Fees",
+	"module": "School",
+	"standard": 1,
+	"public": 1,
+	"modified": "2026-12-23 15:30:00.000000",
+	"roles": [
+		{
+			"role": "School Administrator"
+		},
+		{
+			"role": "Accountant"
+		},
+		{
+			"role": "Principal"
+		}
+	],
+	"content": "[{\"id\": \"fees0\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Set up fees</span>\", \"col\": 12}}, {\"id\": \"fees1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Fee Head\", \"col\": 4}}, {\"id\": \"fees2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Fee Structure\", \"col\": 4}}, {\"id\": \"fees3\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Bill and collect</span>\", \"col\": 12}}, {\"id\": \"fees4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Student Fee\", \"col\": 4}}, {\"id\": \"fees5\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Concession\", \"col\": 4}}, {\"id\": \"fees6\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Fee Adjustment\", \"col\": 4}}, {\"id\": \"fees7\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Sales Invoice\", \"col\": 4}}, {\"id\": \"fees8\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Payment Entry\", \"col\": 4}}, {\"id\": \"fees9\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Refund\", \"col\": 4}}, {\"id\": \"fees10\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Day Closing\", \"col\": 4}}, {\"id\": \"fees11\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Reports</span>\", \"col\": 12}}, {\"id\": \"fees12\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Daily Fee Collection\", \"col\": 4}}, {\"id\": \"fees13\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Outstanding Fee Report\", \"col\": 4}}, {\"id\": \"fees14\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Fee Defaulters\", \"col\": 4}}, {\"id\": \"fees15\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Fee Ageing\", \"col\": 4}}, {\"id\": \"fees16\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Class-wise Fee Collection\", \"col\": 4}}, {\"id\": \"fees17\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Fee Concession Report\", \"col\": 4}}]",
+	"shortcuts": [
+		{
+			"label": "Fee Head",
+			"link_to": "Fee Head",
+			"type": "DocType",
+			"doc_view": "List"
+		},
+		{
+			"label": "Fee Structure",
+			"link_to": "Fee Structure",
+			"type": "DocType",
+			"doc_view": "List"
+		},
+		{
+			"label": "Student Fee",
+			"link_to": "Student Fee",
+			"type": "DocType",
+			"doc_view": "List"
+		},
+		{
+			"label": "Concession",
+			"link_to": "Concession",
+			"type": "DocType",
+			"doc_view": "List"
+		},
+		{
+			"label": "Fee Adjustment",
+			"link_to": "Fee Adjustment",
+			"type": "DocType",
+			"doc_view": "List"
+		},
+		{
+			"label": "Sales Invoice",
+			"link_to": "Sales Invoice",
+			"type": "DocType",
+			"doc_view": "List"
+		},
+		{
+			"label": "Payment Entry",
+			"link_to": "Payment Entry",
+			"type": "DocType",
+			"doc_view": "List"
+		},
+		{
+			"label": "Refund",
+			"link_to": "Refund",
+			"type": "DocType",
+			"doc_view": "List"
+		},
+		{
+			"label": "Day Closing",
+			"link_to": "Day Closing",
+			"type": "DocType",
+			"doc_view": "List"
+		},
+		{
+			"label": "Daily Fee Collection",
+			"link_to": "Daily Fee Collection",
+			"type": "Report",
+			"report_ref_doctype": "Student Fee"
+		},
+		{
+			"label": "Outstanding Fee Report",
+			"link_to": "Outstanding Fee Report",
+			"type": "Report",
+			"report_ref_doctype": "Student Fee"
+		},
+		{
+			"label": "Fee Defaulters",
+			"link_to": "Fee Defaulters",
+			"type": "Report",
+			"report_ref_doctype": "Student Fee"
+		},
+		{
+			"label": "Fee Ageing",
+			"link_to": "Fee Ageing",
+			"type": "Report",
+			"report_ref_doctype": "Student Fee"
+		},
+		{
+			"label": "Class-wise Fee Collection",
+			"link_to": "Class-wise Fee Collection",
+			"type": "Report",
+			"report_ref_doctype": "Student Fee"
+		},
+		{
+			"label": "Fee Concession Report",
+			"link_to": "Fee Concession Report",
+			"type": "Report",
+			"report_ref_doctype": "Student Fee"
+		}
+	]
+}

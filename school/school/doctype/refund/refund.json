@@ -1,0 +1,117 @@
+{
+	"doctype": "DocType",
+	"module": "School",
+	"name": "Refund",
+	"autoname": "format:RFD-{YYYY}-{#####}",
+	"modified": "2026-12-23 15:30:00.000000",
+	"engine": "InnoDB",
+	"is_submittable": 1,
+	"fields": [
+		{
+			"fieldname": "student_fee",
+			"label": "Student Fee",
+			"fieldtype": "Link",
+			"options": "Student Fee",
+			"reqd": 1,
+			"in_list_view": 1
+		},
+		{
+			"fieldname": "credit_note",
+			"label": "Credit Note",
+			"fieldtype": "Link",
+			"options": "Sales Invoice",
+			"reqd": 1,
+			"in_list_view": 1
+		},
+		{
+			"fieldname": "payment_entry",
+			"label": "Payment Entry",
+			"fieldtype": "Link",
+			"options": "Payment Entry",
+			"reqd": 1,
+			"in_list_view": 1
+		},
+		{
+			"fieldname": "currency",
+			"label": "Currency",
+			"fieldtype": "Link",
+			"read_only": 1,
+			"options": "Currency"
+		},
+		{
+			"fieldname": "refund_amount",
+			"label": "Refund Amount",
+			"fieldtype": "Currency",
+			"read_only": 1,
+			"options": "currency",
+			"in_list_view": 1
+		},
+		{
+			"fieldname": "reason",
+			"label": "Reason",
+			"fieldtype": "Small Text",
+			"reqd": 1
+		},
+		{
+			"fieldname": "verified_by",
+			"label": "Verified By",
+			"fieldtype": "Link",
+			"read_only": 1,
+			"options": "User"
+		},
+		{
+			"fieldname": "refund_key",
+			"label": "Refund Key",
+			"fieldtype": "Data",
+			"hidden": 1,
+			"read_only": 1,
+			"unique": 1
+		}
+	],
+	"field_order": [
+		"student_fee",
+		"credit_note",
+		"payment_entry",
+		"currency",
+		"refund_amount",
+		"reason",
+		"verified_by",
+		"refund_key"
+	],
+	"permissions": [
+		{
+			"role": "School Administrator",
+			"read": 1,
+			"report": 1,
+			"print": 1,
+			"export": 1,
+			"write": 1,
+			"create": 1,
+			"submit": 1,
+			"cancel": 1
+		},
+		{
+			"role": "Accountant",
+			"read": 1,
+			"report": 1,
+			"print": 1,
+			"export": 1,
+			"write": 1,
+			"create": 1
+		},
+		{
+			"role": "Principal",
+			"read": 1,
+			"report": 1,
+			"print": 1,
+			"export": 1,
+			"write": 1,
+			"create": 1,
+			"submit": 1,
+			"cancel": 1
+		}
+	],
+	"sort_field": "modified",
+	"sort_order": "DESC",
+	"track_changes": 1
+}

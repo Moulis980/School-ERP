@@ -1,0 +1,139 @@
+{
+	"doctype": "DocType",
+	"module": "School",
+	"name": "Fee Structure",
+	"autoname": "format:FS-{YYYY}-{#####}",
+	"modified": "2026-12-23 15:30:00.000000",
+	"engine": "InnoDB",
+	"is_submittable": 1,
+	"fields": [
+		{
+			"fieldname": "academic_year",
+			"label": "Academic Year",
+			"fieldtype": "Link",
+			"options": "Academic Year",
+			"reqd": 1,
+			"in_list_view": 1
+		},
+		{
+			"fieldname": "school_class",
+			"label": "School Class",
+			"fieldtype": "Link",
+			"options": "School Class",
+			"reqd": 1,
+			"in_list_view": 1
+		},
+		{
+			"fieldname": "term",
+			"label": "Term",
+			"fieldtype": "Data",
+			"reqd": 1,
+			"in_list_view": 1
+		},
+		{
+			"fieldname": "fee_head",
+			"label": "Fee Head",
+			"fieldtype": "Link",
+			"options": "Fee Head",
+			"reqd": 1,
+			"in_list_view": 1
+		},
+		{
+			"fieldname": "company",
+			"label": "Company",
+			"fieldtype": "Link",
+			"read_only": 1,
+			"options": "Company"
+		},
+		{
+			"fieldname": "currency",
+			"label": "Currency",
+			"fieldtype": "Link",
+			"read_only": 1,
+			"options": "Currency"
+		},
+		{
+			"fieldname": "amount",
+			"label": "Amount",
+			"fieldtype": "Currency",
+			"options": "currency",
+			"reqd": 1,
+			"in_list_view": 1
+		},
+		{
+			"fieldname": "due_date",
+			"label": "Due Date",
+			"fieldtype": "Date",
+			"reqd": 1
+		},
+		{
+			"fieldname": "instalments",
+			"label": "Instalments",
+			"fieldtype": "Int",
+			"default": "1",
+			"reqd": 1
+		},
+		{
+			"fieldname": "interval_months",
+			"label": "Interval Months",
+			"fieldtype": "Int",
+			"default": "1",
+			"reqd": 1
+		},
+		{
+			"fieldname": "structure_key",
+			"label": "Structure Key",
+			"fieldtype": "Data",
+			"unique": 1,
+			"hidden": 1,
+			"read_only": 1
+		}
+	],
+	"field_order": [
+		"academic_year",
+		"school_class",
+		"term",
+		"fee_head",
+		"company",
+		"currency",
+		"amount",
+		"due_date",
+		"instalments",
+		"interval_months",
+		"structure_key"
+	],
+	"permissions": [
+		{
+			"role": "School Administrator",
+			"read": 1,
+			"report": 1,
+			"print": 1,
+			"export": 1,
+			"write": 1,
+			"create": 1,
+			"submit": 1,
+			"cancel": 1
+		},
+		{
+			"role": "Accountant",
+			"read": 1,
+			"report": 1,
+			"print": 1,
+			"export": 1,
+			"write": 1,
+			"create": 1,
+			"submit": 1,
+			"cancel": 1
+		},
+		{
+			"role": "Principal",
+			"read": 1,
+			"report": 1,
+			"print": 1,
+			"export": 1
+		}
+	],
+	"sort_field": "modified",
+	"sort_order": "DESC",
+	"track_changes": 1
+}

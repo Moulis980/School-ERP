@@ -1,0 +1,119 @@
+{
+	"doctype": "DocType",
+	"module": "School",
+	"name": "Fee Head",
+	"autoname": "field:fee_head_name",
+	"modified": "2026-12-23 15:30:00.000000",
+	"engine": "InnoDB",
+	"is_submittable": 0,
+	"fields": [
+		{
+			"fieldname": "fee_head_name",
+			"label": "Fee Head Name",
+			"fieldtype": "Data",
+			"unique": 1,
+			"reqd": 1
+		},
+		{
+			"fieldname": "fee_type",
+			"label": "Fee Type",
+			"fieldtype": "Select",
+			"options": "Tuition\nTransport\nHostel\nUniform\nLibrary\nOther",
+			"reqd": 1,
+			"in_list_view": 1
+		},
+		{
+			"fieldname": "company",
+			"label": "Company",
+			"fieldtype": "Link",
+			"options": "Company",
+			"reqd": 1,
+			"in_list_view": 1
+		},
+		{
+			"fieldname": "currency",
+			"label": "Currency",
+			"fieldtype": "Link",
+			"read_only": 1,
+			"options": "Currency"
+		},
+		{
+			"fieldname": "item",
+			"label": "Item",
+			"fieldtype": "Link",
+			"options": "Item",
+			"reqd": 1,
+			"in_list_view": 1
+		},
+		{
+			"fieldname": "income_account",
+			"label": "Income Account",
+			"fieldtype": "Link",
+			"options": "Account",
+			"reqd": 1
+		},
+		{
+			"fieldname": "cost_center",
+			"label": "Cost Center",
+			"fieldtype": "Link",
+			"options": "Cost Center",
+			"reqd": 1
+		},
+		{
+			"fieldname": "late_fee_amount",
+			"label": "Late Fee Amount",
+			"fieldtype": "Currency",
+			"description": "One fixed charge per overdue instalment. Zero disables it.",
+			"options": "currency"
+		},
+		{
+			"fieldname": "is_active",
+			"label": "Is Active",
+			"fieldtype": "Check",
+			"default": "1",
+			"in_list_view": 1
+		}
+	],
+	"field_order": [
+		"fee_head_name",
+		"fee_type",
+		"company",
+		"currency",
+		"item",
+		"income_account",
+		"cost_center",
+		"late_fee_amount",
+		"is_active"
+	],
+	"permissions": [
+		{
+			"role": "School Administrator",
+			"read": 1,
+			"report": 1,
+			"print": 1,
+			"export": 1,
+			"write": 1,
+			"create": 1
+		},
+		{
+			"role": "Accountant",
+			"read": 1,
+			"report": 1,
+			"print": 1,
+			"export": 1,
+			"write": 1,
+			"create": 1
+		},
+		{
+			"role": "Principal",
+			"read": 1,
+			"report": 1,
+			"print": 1,
+			"export": 1
+		}
+	],
+	"sort_field": "modified",
+	"sort_order": "DESC",
+	"track_changes": 1,
+	"title_field": "fee_head_name"
+}

@@ -55,6 +55,21 @@
         <div>{{ _("Marked days") }}<strong>{{ child.recent | length }}</strong></div>
         <div>{{ _("Absences") }}<strong>{{ child.absent }}</strong></div>
       </div>
+      <details>
+        <summary>{{ _("Fees and receipts") }} ({{ child.fees | length }})</summary>
+        {% for bill in child.fees %}
+        <article>
+          <strong>{{ bill.head | e }} · {{ bill.term | e }} · {{ _("Instalment") }} {{ bill.number }}</strong>
+          {% if bill.late %}<span class="mark pending">{{ _("Late charge") }}</span>{% endif %}
+          <p>{{ _("Due") }} {{ bill.due | e }} · {{ bill.status | e }}</p>
+          <p>{{ _("Billed") }} {{ bill.currency | e }} {{ bill.billed | e }}</p>
+          <strong>{{ _("Balance") }} {{ bill.currency | e }} {{ bill.balance | e }}</strong>
+          {% for item in bill.receipts %}
+          <p>{{ item.date | e }} · {{ item.receipt | e }} · {{ bill.currency | e }} {{ item.amount | e }}</p>
+          {% endfor %}
+        </article>
+        {% else %}<p>{{ _("No posted fees.") }}</p>{% endfor %}
+      </details>
       {% if child.recent %}
       <details open>
         <summary>{{ _("Attendance history") }}</summary>

@@ -140,52 +140,14 @@ def has_permission_attendance(doc, user, ptype):
 	return True
 
 
-def get_permission_query_conditions_fees(user):
-	"""Get permission query conditions for Student Fee doctype"""
-	if not user:
-		user = frappe.session.user
-	
-	if "School Administrator" in frappe.get_roles(user):
-		return ""
-	
-	if "Accountant" in frappe.get_roles(user):
-		return ""
-	
-	if "Parent" in frappe.get_roles(user):
-		guardian = frappe.db.get_value("Guardian", {"user": user}, "name")
-		if guardian:
-			student_names = frappe.get_all("Student Guardian",
-				filters={"guardian": guardian, "receives_notifications": 1},
-				pluck="parent")
-			if student_names:
-				return "`tabStudent Fee`.`student` in ({0})".format(",".join(["%s"] * len(student_names))) % tuple(student_names)
-		return "1=0"
-	
-	return ""
+def get_permission_query_conditions_fees(user: str | None = None) -> str:
+	"""Restrict financial Desk records. Families receive a separate limited projection."""
+	return "" if {"School Administrator", "Accountant", "Principal"} & set(frappe.get_roles(user)) else "1=0"
 
 
-def has_permission_fees(doc, user, ptype):
-	"""Check if user has permission on specific Student Fee document"""
-	if not user:
-		user = frappe.session.user
-	
-	if "School Administrator" in frappe.get_roles(user):
-		return True
-	
-	if "Accountant" in frappe.get_roles(user):
-		return True
-	
-	if "Parent" in frappe.get_roles(user):
-		guardian = frappe.db.get_value("Guardian", {"user": user}, "name")
-		if guardian:
-			return frappe.db.exists("Student Guardian", {
-				"parent": doc.student,
-				"guardian": guardian,
-				"receives_notifications": 1
-			})
-		return False
-	
-	return True
+def has_permission_fees(doc: object, user: str | None = None, ptype: str | None = None, **kwargs: object) -> bool:
+	"""Leave standard role and user permissions in effect."""
+	return not get_permission_query_conditions_fees(user)
 
 
 def get_permission_query_conditions_transport(user):
@@ -364,7 +326,7 @@ def get_permission_query_conditions_academic_year(user):
 	if "School Administrator" in frappe.get_roles(user):
 		return ""
 	
-	if "Principal" in frappe.get_roles(user):
+	if {"Principal", "Accountant"} & set(frappe.get_roles(user)):
 		return ""
 	
 	return "1=0"
@@ -378,7 +340,7 @@ def has_permission_academic_year(doc, user, ptype):
 	if "School Administrator" in frappe.get_roles(user):
 		return True
 	
-	if "Principal" in frappe.get_roles(user):
+	if {"Principal", "Accountant"} & set(frappe.get_roles(user)):
 		return True
 	
 	return False
@@ -392,7 +354,7 @@ def get_permission_query_conditions_school_class(user):
 	if "School Administrator" in frappe.get_roles(user):
 		return ""
 	
-	if "Principal" in frappe.get_roles(user):
+	if {"Principal", "Accountant"} & set(frappe.get_roles(user)):
 		return ""
 	
 	return "1=0"
@@ -406,7 +368,7 @@ def has_permission_school_class(doc, user, ptype):
 	if "School Administrator" in frappe.get_roles(user):
 		return True
 	
-	if "Principal" in frappe.get_roles(user):
+	if {"Principal", "Accountant"} & set(frappe.get_roles(user)):
 		return True
 	
 	return False

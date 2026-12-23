@@ -1,0 +1,131 @@
+{
+	"doctype": "DocType",
+	"module": "School",
+	"name": "Concession",
+	"autoname": "format:CON-{YYYY}-{#####}",
+	"modified": "2026-12-23 15:30:00.000000",
+	"engine": "InnoDB",
+	"is_submittable": 1,
+	"fields": [
+		{
+			"fieldname": "student",
+			"label": "Student",
+			"fieldtype": "Link",
+			"options": "Student",
+			"reqd": 1,
+			"in_list_view": 1
+		},
+		{
+			"fieldname": "fee_structure",
+			"label": "Fee Structure",
+			"fieldtype": "Link",
+			"options": "Fee Structure",
+			"reqd": 1,
+			"in_list_view": 1
+		},
+		{
+			"fieldname": "instalment_no",
+			"label": "Instalment No",
+			"fieldtype": "Int",
+			"default": "1",
+			"reqd": 1
+		},
+		{
+			"fieldname": "currency",
+			"label": "Currency",
+			"fieldtype": "Link",
+			"read_only": 1,
+			"options": "Currency"
+		},
+		{
+			"fieldname": "concession_type",
+			"label": "Concession Type",
+			"fieldtype": "Select",
+			"options": "Scholarship\nSibling\nStaff child\nMerit\nOther",
+			"reqd": 1
+		},
+		{
+			"fieldname": "mode",
+			"label": "Mode",
+			"fieldtype": "Select",
+			"options": "Fixed\nPercentage",
+			"reqd": 1
+		},
+		{
+			"fieldname": "value",
+			"label": "Value",
+			"fieldtype": "Float",
+			"reqd": 1
+		},
+		{
+			"fieldname": "amount",
+			"label": "Amount",
+			"fieldtype": "Currency",
+			"read_only": 1,
+			"options": "currency",
+			"in_list_view": 1
+		},
+		{
+			"fieldname": "reason",
+			"label": "Reason",
+			"fieldtype": "Small Text",
+			"reqd": 1
+		},
+		{
+			"fieldname": "approved_by",
+			"label": "Approved By",
+			"fieldtype": "Link",
+			"read_only": 1,
+			"options": "User",
+			"in_list_view": 1
+		}
+	],
+	"field_order": [
+		"student",
+		"fee_structure",
+		"instalment_no",
+		"currency",
+		"concession_type",
+		"mode",
+		"value",
+		"amount",
+		"reason",
+		"approved_by"
+	],
+	"permissions": [
+		{
+			"role": "School Administrator",
+			"read": 1,
+			"report": 1,
+			"print": 1,
+			"export": 1,
+			"write": 1,
+			"create": 1,
+			"submit": 1,
+			"cancel": 1
+		},
+		{
+			"role": "Accountant",
+			"read": 1,
+			"report": 1,
+			"print": 1,
+			"export": 1,
+			"write": 1,
+			"create": 1
+		},
+		{
+			"role": "Principal",
+			"read": 1,
+			"report": 1,
+			"print": 1,
+			"export": 1,
+			"write": 1,
+			"create": 1,
+			"submit": 1,
+			"cancel": 1
+		}
+	],
+	"sort_field": "modified",
+	"sort_order": "DESC",
+	"track_changes": 1
+}

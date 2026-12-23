@@ -60,16 +60,6 @@ doc_events = {
 	"Uniform Order": {
 		"on_submit": "school.doctype.uniform_order.uniform_order.create_sales_order",
 	},
-	"Student Fee": {
-		"on_submit": "school.doctype.student_fee.student_fee.create_sales_invoice",
-		"on_cancel": "school.doctype.student_fee.student_fee.cancel_sales_invoice",
-	},
-	"Concession": {
-		"on_submit": "school.doctype.concession.concession.apply_to_student_fees",
-	},
-	"Refund": {
-		"on_submit": "school.doctype.refund.refund.process_refund",
-	},
 	"Transport Allocation": {
 		"on_submit": "school.doctype.transport_allocation.transport_allocation.create_transport_fee",
 	},

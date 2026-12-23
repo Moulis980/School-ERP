@@ -81,20 +81,14 @@ def get_dashboard_data() -> Dict[str, Any]:
 		ORDER BY sc.grade_level, s.section_name
 	""", as_dict=True)
 
-	# Fee collection today
-	today = nowdate()
-	collected_today = frappe.db.sql("""
-		SELECT COALESCE(SUM(paid_amount), 0)
-		FROM `tabPayment Entry`
-		WHERE posting_date = %s AND docstatus = 1
-	""", today)[0][0] or 0
+	from school.fee_ledger import company_totals, staff_can_read
 
-	# Pending dues
-	pending_dues = frappe.db.sql("""
-		SELECT COALESCE(SUM(balance_amount), 0)
-		FROM `tabStudent Fee`
-		WHERE status IN ('Pending', 'Partial', 'Overdue') AND docstatus = 1
-	""")[0][0] or 0
+	today = nowdate()
+	company = frappe.defaults.get_user_default("Company")
+	collected_today = pending_dues = 0
+	if company and staff_can_read():
+		received, returned, pending_dues = company_totals(company, today)
+		collected_today = received - returned
 
 	# Today's attendance stats
 	present_today = frappe.db.count("Student Attendance", {
@@ -144,7 +138,7 @@ def get_dashboard_data() -> Dict[str, Any]:
 	""", today)[0][0] or 0
 
 	# Low attendance students (below 75% in last 30 days)
-	low_attendance_count = frappe.db.sql("""
+	low_attendance_rows = frappe.db.sql("""
 		SELECT COUNT(DISTINCT st.name) as count
 		FROM `tabStudent` st
 		JOIN `tabStudent Attendance` sa ON sa.student = st.name
@@ -153,18 +147,15 @@ def get_dashboard_data() -> Dict[str, Any]:
 		AND sa.date >= DATE_SUB(%s, INTERVAL 30 DAY)
 		GROUP BY st.name
 		HAVING (SUM(CASE WHEN sa.status IN ('Present', 'Late', 'Half Day') THEN 1 ELSE 0 END) / COUNT(sa.name)) * 100 < 75
-	""", today)[0][0] or 0
+	""", today)
+	low_attendance_count = len(low_attendance_rows)
 
-	# Transport stats
-	transport_allocations = frappe.db.count("Transport Allocation", {"status": "Active"})
-	bus_capacity = frappe.db.sql("""
-		SELECT COALESCE(SUM(seating_capacity), 0)
-		FROM `tabVehicle`
-		WHERE is_bus = 1
-	""")[0][0] or 0
-
-	# Staff count
-	total_staff = frappe.db.count("Employee", {"status": "Active"})
+	transport_allocations = (frappe.db.count("Transport Allocation", {"status": "Active"})
+		if frappe.db.exists("DocType", "Transport Allocation") else 0)
+	bus_capacity = 0
+	if frappe.db.exists("DocType", "Vehicle") and frappe.get_meta("Vehicle").has_field("is_bus") and frappe.get_meta("Vehicle").has_field("seating_capacity"):
+		bus_capacity = frappe.db.sql("SELECT SUM(seating_capacity) FROM `tabVehicle` WHERE is_bus=1")[0][0] or 0
+	total_staff = frappe.db.count("Employee", {"status": "Active"}) if frappe.db.exists("DocType", "Employee") else 0
 
 	# Stationery stats
 	low_stock_count = frappe.db.sql("""
@@ -270,22 +261,17 @@ def get_needs_attention() -> List[Dict[str, Any]]:
 			"href": f"/students/{stu.name}"
 		})
 
-	# Fee overdue students
-	overdue_students = frappe.get_all(
-		"Student Fee",
-		filters={"status": "Overdue", "docstatus": 1},
-		fields=["student", "student_name", "balance_amount", "due_date"],
-		limit=10
-	)
+	from school.fee_ledger import ledger, staff_can_read
 
-	for fee in overdue_students:
-		items.append({
-			"level": "amber",
-			"label": "Fee Overdue",
-			"detail": f"{fee.student_name}",
-			"value": f"₹{fee.balance_amount:,.2f}",
-			"href": f"/fees/accounts?student={fee.student}"
-		})
+	company = frappe.defaults.get_user_default("Company")
+	if company and staff_can_read():
+		overdue = [f for f in ledger({"company": company}) if f.status == "Overdue"]
+		for fee in overdue[:10]:
+			items.append({
+				"level": "amber", "label": _("Fee Overdue"), "detail": fee.student,
+				"value": f"{fee.currency} {fee.balance_amount:,.2f}",
+				"href": f"/desk/student-fee/{fee.name}",
+			})
 
 	return items
 
@@ -354,17 +340,17 @@ def _get_fee_collection_chart_data(from_date: str = None, to_date: str = None) -
 	if not to_date:
 		to_date = nowdate()
 	
-	data = frappe.db.sql("""
-		SELECT DATE_FORMAT(posting_date, '%%Y-%%m') as month, COALESCE(SUM(paid_amount), 0) as total
-		FROM `tabPayment Entry`
-		WHERE posting_date BETWEEN %s AND %s AND docstatus = 1
-		GROUP BY DATE_FORMAT(posting_date, '%%Y-%%m')
-		ORDER BY month
-	""", (from_date, to_date), as_dict=True)
-	
-	labels = [d.month for d in data]
-	values = [float(d.total) for d in data]
-	
+	from collections import Counter
+	from school.fee_ledger import ledger, staff_can_read, transactions
+
+	company = frappe.defaults.get_user_default("Company")
+	totals = Counter()
+	if company and staff_can_read():
+		for row in transactions(ledger({"company": company}), from_date, to_date):
+			totals[str(row.posting_date)[:7]] += row.allocated_amount
+	labels = sorted(totals)
+	values = [round(totals[key], 2) for key in labels]
+
 	return {
 		"labels": labels,
 		"datasets": [{

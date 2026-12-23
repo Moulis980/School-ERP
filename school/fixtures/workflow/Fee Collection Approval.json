@@ -13,24 +13,21 @@
 			"doc_status": "0",
 			"next_action": "Approve",
 			"state": "Pending Approval",
-			"style": "Warning",
-			"update_field": "status"
+			"style": "Warning"
 		},
 		{
 			"allow_edit": "Accountant",
 			"doc_status": "1",
 			"next_action": "",
 			"state": "Approved",
-			"style": "Success",
-			"update_field": "status"
+			"style": "Success"
 		},
 		{
 			"allow_edit": "Accountant",
 			"doc_status": "0",
 			"next_action": "",
 			"state": "Rejected",
-			"style": "Danger",
-			"update_field": "status"
+			"style": "Danger"
 		}
 	],
 	"transitions": [
@@ -51,5 +48,5 @@
 			"state": "Pending Approval"
 		}
 	],
-	"workflow_state_field": "status"
+	"workflow_state_field": "approval_state"
 }

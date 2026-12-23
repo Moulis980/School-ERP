@@ -16,6 +16,7 @@
 			"enable_parent_portal",
 			"enable_driver_portal",
 			"attendance_marking_cutoff",
+			"enable_fee_reminders",
 			"fee_reminder_days",
 			"late_fee_enabled",
 			"library_fine_per_day",
@@ -23,6 +24,7 @@
 			"loan_period_days"
 		],
 	"fields": [
+		{"fieldname": "enable_fee_reminders", "label": "Enable Parent Fee Reminders", "fieldtype": "Check", "default": "0"},
 		{
 			"fieldname": "school_name",
 			"fieldtype": "Data",
@@ -124,7 +126,7 @@
 	"issingle": 1,
 	"istable": 0,
 	"links": [],
-	"modified": "2026-12-05 16:34:00.000000",
+	"modified": "2026-12-23 15:30:00.000000",
 	"modified_by": "Administrator",
 	"module": "School",
 	"name": "School Settings",

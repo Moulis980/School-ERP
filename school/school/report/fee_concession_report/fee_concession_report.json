@@ -1,0 +1,22 @@
+{
+	"doctype": "Report",
+	"name": "Fee Concession Report",
+	"report_name": "Fee Concession Report",
+	"ref_doctype": "Student Fee",
+	"module": "School",
+	"is_standard": "Yes",
+	"report_type": "Script Report",
+	"disabled": 0,
+	"modified": "2026-12-23 15:30:00.000000",
+	"roles": [
+		{
+			"role": "School Administrator"
+		},
+		{
+			"role": "Accountant"
+		},
+		{
+			"role": "Principal"
+		}
+	]
+}

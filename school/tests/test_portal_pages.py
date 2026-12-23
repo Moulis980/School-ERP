@@ -75,6 +75,7 @@ class TestPortalPages(TestCase):
 			get_all=self.select,
 		)
 		self.enterContext(patch.object(portal, "frappe", fake))
+		self.accounts = self.enterContext(patch.object(portal, "_family_fees", return_value={}))
 		self.enterContext(patch.object(portal, "nowdate", lambda: "2026-12-23"))
 		self.enterContext(patch.object(portal, "_", lambda s: s))
 
@@ -132,6 +133,7 @@ class TestPortalPages(TestCase):
 		children = self.page("school_portal").children_data
 		self.assertEqual([c["name"] for c in children], ["A"])
 		self.assertEqual(children[0]["rate"], "50.0%")
+		self.accounts.assert_called_once_with(["A"])
 		self.guardian = None
 		self.assertEqual(self.page("parent").children_data, [])
 		self.enabled = 0

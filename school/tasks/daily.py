@@ -3,135 +3,18 @@ from frappe import _
 from frappe.utils import nowdate, add_days, getdate, get_datetime
 
 
-def send_fee_reminders():
-	"""Send fee reminders 3 days before due, on due date, 7 days overdue"""
-	settings = frappe.get_single("School Settings")
-	reminder_days = settings.fee_reminder_days or 3
-	
-	today = getdate(nowdate())
-	
-	# Reminders for fees due in reminder_days
-	upcoming_due = add_days(today, reminder_days)
-	upcoming_fees = frappe.get_all("Student Fee",
-		filters={
-			"due_date": upcoming_due,
-			"status": ["in", ["Pending", "Partial"]],
-			"docstatus": 1
-		},
-		fields=["name", "student", "student_name", "due_date", "balance_amount"]
-	)
-	
-	for fee in upcoming_fees:
-		# Check if reminder already sent today
-		if not frappe.db.exists("Fee Reminder Log", {"student_fee": fee.name, "date": today}):
-			_send_fee_reminder(fee)
-			frappe.get_doc({
-				"doctype": "Fee Reminder Log",
-				"student_fee": fee.name,
-				"date": today,
-				"reminder_type": "Upcoming"
-			}).insert(ignore_permissions=True)
-	
-	# Reminders for fees due today
-	due_today = frappe.get_all("Student Fee",
-		filters={
-			"due_date": today,
-			"status": ["in", ["Pending", "Partial"]],
-			"docstatus": 1
-		},
-		fields=["name", "student", "student_name", "due_date", "balance_amount"]
-	)
-	
-	for fee in due_today:
-		if not frappe.db.exists("Fee Reminder Log", {"student_fee": fee.name, "date": today}):
-			_send_fee_reminder(fee)
-			frappe.get_doc({
-				"doctype": "Fee Reminder Log",
-				"student_fee": fee.name,
-				"date": today,
-				"reminder_type": "Due Today"
-			}).insert(ignore_permissions=True)
-	
-	# Reminders for overdue fees (7 days overdue)
-	overdue_date = add_days(today, -7)
-	overdue_fees = frappe.get_all("Student Fee",
-		filters={
-			"due_date": overdue_date,
-			"status": ["in", ["Pending", "Partial", "Overdue"]],
-			"docstatus": 1
-		},
-		fields=["name", "student", "student_name", "due_date", "balance_amount"]
-	)
-	
-	for fee in overdue_fees:
-		if not frappe.db.exists("Fee Reminder Log", {"student_fee": fee.name, "date": today}):
-			_send_fee_reminder(fee)
-			frappe.get_doc({
-				"doctype": "Fee Reminder Log",
-				"student_fee": fee.name,
-				"date": today,
-				"reminder_type": "Overdue"
-			}).insert(ignore_permissions=True)
+def send_fee_reminders() -> None:
+	"""Queue reminders for eligible families once per billing date."""
+	from school.fee_jobs import reminders
+
+	reminders()
 
 
-def _send_fee_reminder(fee):
-	"""Send fee reminder to guardians"""
-	guardians = frappe.get_all("Student Guardian",
-		filters={"parent": fee.student, "receives_notifications": 1},
-		fields=["guardian"]
-	)
-	
-	for g in guardians:
-		guardian = frappe.get_doc("Guardian", g.guardian)
-		if guardian.user:
-			frappe.enqueue(
-				"school.api.notifications.send_fee_reminder",
-				queue="short",
-				student=fee.student,
-				student_name=fee.student_name,
-				guardian_user=guardian.user,
-				due_date=fee.due_date,
-				amount=fee.balance_amount
-			)
+def process_late_fees() -> None:
+	"""Prepare late fee drafts for human review."""
+	from school.fee_jobs import late_drafts
 
-
-def process_late_fees():
-	"""Process late fees for overdue student fees"""
-	settings = frappe.get_single("School Settings")
-	if not settings.late_fee_enabled:
-		return
-	
-	today = getdate(nowdate())
-	
-	overdue_fees = frappe.get_all("Student Fee",
-		filters={
-			"due_date": ["<", today],
-			"status": ["in", ["Pending", "Partial"]],
-			"docstatus": 1
-		},
-		fields=["name", "student", "student_name", "due_date", "balance_amount", "fee_structure"]
-	)
-	
-	for fee in overdue_fees:
-		fee_doc = frappe.get_doc("Student Fee", fee.name)
-		fee_structure = frappe.get_doc("Fee Structure", fee_doc.fee_structure) if fee_doc.fee_structure else None
-		
-		if fee_structure and fee_structure.late_fee_applicable:
-			# Calculate late fee based on fee structure
-			late_fee = _calculate_late_fee(fee_structure, fee_doc, today)
-			if late_fee > 0:
-				fee_doc.db_set("late_fee", late_fee)
-				fee_doc.db_set("balance_amount", fee_doc.balance_amount + late_fee)
-				fee_doc.db_set("status", "Overdue")
-
-
-def _calculate_late_fee(fee_structure, fee_doc, today):
-	"""Calculate late fee amount"""
-	if fee_structure.late_fee_type == "Fixed":
-		return fee_structure.late_fee_value
-	elif fee_structure.late_fee_type == "Percentage":
-		return (fee_structure.late_fee_value / 100) * fee_doc.balance_amount
-	return 0
+	late_drafts()
 
 
 def check_transport_documents():
