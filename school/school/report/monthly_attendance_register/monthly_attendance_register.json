@@ -1,0 +1,24 @@
+{
+	"doctype": "Report",
+	"name": "Monthly Attendance Register",
+	"ref_doctype": "Student Attendance",
+	"report_type": "Script Report",
+	"is_standard": "Yes",
+	"disabled": 0,
+	"module": "School",
+	"roles": [
+		{
+			"role": "School Administrator"
+		},
+		{
+			"role": "Principal"
+		},
+		{
+			"role": "Teacher"
+		}
+	],
+	"report_name": "Monthly Attendance Register",
+	"add_total_row": 0,
+	"prepared_report": 0,
+	"modified": "2026-12-23 10:00:00.000000"
+}

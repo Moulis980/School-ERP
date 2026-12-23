@@ -224,7 +224,7 @@ class TestDashboardComponents(FrappeTestCase):
 		from frappe.utils import get_first_day, get_last_day
 		fd = get_first_day(today)
 		ld = get_last_day(today)
-		res = monthly_data({"month": today.month, "year": today.year, "school_class": self.class_5.name})
+		res = monthly_data({"month": getdate(today).month, "year": getdate(today).year, "school_class": self.class_5.name})
 		self.assertTrue(res["data"] or len(res["columns"]) > 0)
 
 		# Student attendance summary

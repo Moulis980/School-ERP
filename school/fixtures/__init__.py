@@ -101,18 +101,5 @@ fixtures = [
 		"filters": [
 			["name", "=", "School ERP"]
 		]
-	},
-	{
-		"dt": "Report",
-		"filters": [
-			["name", "in", [
-				"Student Enrolment Report",
-				"Daily Attendance Report",
-				"Monthly Attendance Register",
-				"Student Attendance Summary",
-				"Low Attendance Report",
-				"Unmarked Attendance Report"
-			]]
-		]
 	}
 ]
