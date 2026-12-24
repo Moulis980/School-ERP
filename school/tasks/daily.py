@@ -87,27 +87,10 @@ def send_library_overdue_notices():
 
 
 def send_low_stock_alerts():
-	"""Send low stock alerts for stationery/uniforms"""
-	# Stationery
-	low_stock_items = frappe.get_all("Bin",
-		filters={
-			"actual_qty": ["<=", 0],
-			"item_code": ["like", "STN-%"]
-		},
-		fields=["item_code", "actual_qty", "warehouse"]
-	)
-	
-	for item in low_stock_items:
-		managers = frappe.get_all("User", filters={"role": "Store Manager"}, pluck="name")
-		for manager in managers:
-			frappe.enqueue(
-				"school.api.notifications.send_low_stock_alert",
-				queue="short",
-				user=manager,
-				item_code=item.item_code,
-				qty=item.actual_qty,
-				warehouse=item.warehouse
-			)
+	"""Notify store managers about configured stationery, including missing bins."""
+	from school.stationery.overview import notify_low_stock
+
+	notify_low_stock()
 
 
 def check_asset_warranty():

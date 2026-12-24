@@ -40,7 +40,11 @@ export const useAuthStore = defineStore('auth', () => {
     if (isLoading.value) return
     isLoading.value = true
     try {
-      const data: any = await api.get('/method/frappe.auth.get_logged_user')
+      const session: any = await api.get('/method/frappe.auth.get_logged_user')
+      // Stock Frappe returns a username. Keep enriched session responses intact.
+      const data = typeof session === 'string' && session !== 'Guest'
+        ? { user: session, permissions: await api.get<string[]>('/method/school.api.stationery.navigation_permissions') }
+        : session === 'Guest' ? null : session
       if (data) {
         user.value = {
           name: data.user,

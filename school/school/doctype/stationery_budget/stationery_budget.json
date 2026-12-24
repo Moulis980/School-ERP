@@ -1,0 +1,154 @@
+{
+	"doctype": "DocType",
+	"name": "Stationery Budget",
+	"module": "School",
+	"engine": "InnoDB",
+	"modified": "2026-12-24 14:30:00.000000",
+	"creation": "2026-12-24 14:30:00.000000",
+	"owner": "Administrator",
+	"modified_by": "Administrator",
+	"istable": 0,
+	"is_submittable": 1,
+	"permissions": [
+		{
+			"role": "School Administrator",
+			"read": 1,
+			"report": 1,
+			"print": 1,
+			"create": 1,
+			"write": 1,
+			"delete": 1,
+			"submit": 1,
+			"cancel": 1,
+			"amend": 1
+		},
+		{
+			"role": "Principal",
+			"read": 1,
+			"report": 1,
+			"print": 1,
+			"create": 1,
+			"write": 1,
+			"delete": 1,
+			"submit": 1,
+			"cancel": 1,
+			"amend": 1
+		},
+		{
+			"role": "Store Manager",
+			"read": 1,
+			"report": 1,
+			"print": 1
+		},
+		{
+			"role": "Store Keeper",
+			"read": 1,
+			"report": 1,
+			"print": 1
+		}
+	],
+	"field_order": [
+		"company",
+		"academic_year",
+		"school_class",
+		"department",
+		"limits_column",
+		"budget_amount",
+		"reserved_amount",
+		"spent_amount",
+		"balance",
+		"scope_key",
+		"amended_from"
+	],
+	"fields": [
+		{
+			"fieldname": "company",
+			"fieldtype": "Link",
+			"label": "Company",
+			"options": "Company",
+			"reqd": 1
+		},
+		{
+			"fieldname": "academic_year",
+			"fieldtype": "Link",
+			"label": "Academic Year",
+			"options": "Academic Year",
+			"reqd": 1,
+			"in_list_view": 1
+		},
+		{
+			"fieldname": "school_class",
+			"fieldtype": "Link",
+			"label": "School Class",
+			"options": "School Class",
+			"in_list_view": 1
+		},
+		{
+			"fieldname": "department",
+			"fieldtype": "Link",
+			"label": "Department",
+			"options": "Department",
+			"in_list_view": 1
+		},
+		{
+			"fieldtype": "Column Break",
+			"fieldname": "limits_column"
+		},
+		{
+			"fieldname": "budget_amount",
+			"fieldtype": "Currency",
+			"label": "Annual budget",
+			"reqd": 1,
+			"in_list_view": 1,
+			"precision": "2"
+		},
+		{
+			"fieldname": "reserved_amount",
+			"fieldtype": "Currency",
+			"label": "Reserved Amount",
+			"read_only": 1,
+			"no_copy": 1,
+			"precision": "2"
+		},
+		{
+			"fieldname": "spent_amount",
+			"fieldtype": "Currency",
+			"label": "Spent Amount",
+			"read_only": 1,
+			"no_copy": 1,
+			"precision": "2"
+		},
+		{
+			"fieldname": "balance",
+			"fieldtype": "Currency",
+			"label": "Balance",
+			"read_only": 1,
+			"in_list_view": 1,
+			"no_copy": 1,
+			"precision": "2"
+		},
+		{
+			"fieldname": "scope_key",
+			"fieldtype": "Data",
+			"label": "Scope Key",
+			"read_only": 1,
+			"unique": 1,
+			"hidden": 1,
+			"no_copy": 1
+		},
+		{
+			"fieldname": "amended_from",
+			"fieldtype": "Link",
+			"label": "Amended From",
+			"print_hide": 1,
+			"options": "Stationery Budget",
+			"read_only": 1,
+			"no_copy": 1
+		}
+	],
+	"sort_field": "modified",
+	"sort_order": "DESC",
+	"autoname": "SBU-.YYYY.-.#####",
+	"naming_rule": "Expression",
+	"track_changes": 1
+}

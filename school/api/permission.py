@@ -14,6 +14,7 @@ def has_app_permission():
 		"Accountant",
 		"Teacher",
 		"Store Manager",
+		"Store Keeper",
 		"Transport Manager",
 		"Librarian",
 		"Hostel Warden",

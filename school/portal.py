@@ -34,6 +34,11 @@ def get_portal_context(context: dict, page: str) -> None:
 	context.update(
 		portal_pages=pages,
 		portal_page=page,
+		can_request_supplies=(
+			page == "teacher"
+			and frappe.db.get_value("User", user, "user_type") == "System User"
+			and frappe.has_permission("Stationery Request", "read")
+		),
 		title=pages.get(page, _("School portal")),
 		portal_date=today.strftime("%d %b %Y"),
 	)

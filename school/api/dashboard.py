@@ -157,12 +157,7 @@ def get_dashboard_data() -> Dict[str, Any]:
 		bus_capacity = frappe.db.sql("SELECT SUM(seating_capacity) FROM `tabVehicle` WHERE is_bus=1")[0][0] or 0
 	total_staff = frappe.db.count("Employee", {"status": "Active"}) if frappe.db.exists("DocType", "Employee") else 0
 
-	# Stationery stats
-	low_stock_count = frappe.db.sql("""
-		SELECT COUNT(*)
-		FROM `tabBin`
-		WHERE actual_qty <= ordered_qty AND actual_qty > 0
-	""")[0][0] or 0
+	from school.stationery.overview import low_stock_count
 
 	return {
 		"students": {
@@ -193,7 +188,7 @@ def get_dashboard_data() -> Dict[str, Any]:
 			"total": total_staff
 		},
 		"stationery": {
-			"low_stock_count": low_stock_count
+			"low_stock_count": low_stock_count()
 		}
 	}
 

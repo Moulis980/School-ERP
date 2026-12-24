@@ -1,0 +1,103 @@
+{
+	"doctype": "DocType",
+	"name": "Stationery Request Item",
+	"module": "School",
+	"engine": "InnoDB",
+	"modified": "2026-12-24 14:30:00.000000",
+	"creation": "2026-12-24 14:30:00.000000",
+	"owner": "Administrator",
+	"modified_by": "Administrator",
+	"istable": 1,
+	"is_submittable": 0,
+	"permissions": [],
+	"field_order": [
+		"supply",
+		"item",
+		"uom",
+		"qty_requested",
+		"qty_approved",
+		"qty_issued",
+		"qty_returned",
+		"rate",
+		"remarks"
+	],
+	"fields": [
+		{
+			"fieldname": "supply",
+			"fieldtype": "Link",
+			"label": "Supply",
+			"columns": 3,
+			"options": "Stationery Supply",
+			"reqd": 1,
+			"in_list_view": 1
+		},
+		{
+			"fieldname": "item",
+			"fieldtype": "Link",
+			"label": "Item",
+			"fetch_from": "supply.item",
+			"options": "Item",
+			"read_only": 1
+		},
+		{
+			"fieldname": "uom",
+			"fieldtype": "Link",
+			"label": "Stock UOM",
+			"fetch_from": "supply.uom",
+			"options": "UOM",
+			"read_only": 1
+		},
+		{
+			"fieldname": "qty_requested",
+			"fieldtype": "Float",
+			"label": "Requested",
+			"reqd": 1,
+			"in_list_view": 1,
+			"precision": "3"
+		},
+		{
+			"fieldname": "qty_approved",
+			"fieldtype": "Float",
+			"label": "Approved",
+			"read_only": 1,
+			"in_list_view": 1,
+			"no_copy": 1,
+			"precision": "3",
+			"default": "0"
+		},
+		{
+			"fieldname": "qty_issued",
+			"fieldtype": "Float",
+			"label": "Issued",
+			"read_only": 1,
+			"in_list_view": 1,
+			"no_copy": 1,
+			"precision": "3",
+			"default": "0"
+		},
+		{
+			"fieldname": "qty_returned",
+			"fieldtype": "Float",
+			"label": "Returned",
+			"read_only": 1,
+			"no_copy": 1,
+			"precision": "3",
+			"default": "0"
+		},
+		{
+			"fieldname": "rate",
+			"fieldtype": "Currency",
+			"label": "Budget rate",
+			"read_only": 1,
+			"precision": "2"
+		},
+		{
+			"fieldname": "remarks",
+			"fieldtype": "Small Text",
+			"label": "Remarks"
+		}
+	],
+	"sort_field": "modified",
+	"sort_order": "DESC",
+	"editable_grid": 1
+}

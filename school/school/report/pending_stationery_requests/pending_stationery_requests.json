@@ -1,0 +1,28 @@
+{
+	"doctype": "Report",
+	"name": "Pending Stationery Requests",
+	"report_name": "Pending Stationery Requests",
+	"ref_doctype": "Stationery Request",
+	"module": "School",
+	"is_standard": "Yes",
+	"report_type": "Script Report",
+	"disabled": 0,
+	"modified": "2026-12-24 14:30:00.000000",
+	"roles": [
+		{
+			"role": "School Administrator"
+		},
+		{
+			"role": "Store Manager"
+		},
+		{
+			"role": "Principal"
+		},
+		{
+			"role": "Store Keeper"
+		},
+		{
+			"role": "Teacher"
+		}
+	]
+}

@@ -83,6 +83,9 @@
     {% endfor %}
     {% if children_data %}<article><p>{{ _("Only submitted attendance counts. Late counts as one day and Half Day as half. Leave and Absent count as zero.") }}</p></article>{% endif %}
   {% elif portal_page in ("teacher", "school_overview") %}
+    {% if can_request_supplies %}
+    <nav><a href="/desk/stationery-request">{{ _("My stationery requests") }}</a></nav>
+    {% endif %}
     <div class="school-stats">
       <div>{{ _("Sections") }}<strong>{{ sections_data | length }}</strong></div>
       <div>{{ _("Students") }}<strong>{{ total_students }}</strong></div>

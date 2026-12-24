@@ -1,0 +1,112 @@
+{
+	"doctype": "DocType",
+	"name": "Stationery Return",
+	"module": "School",
+	"engine": "InnoDB",
+	"modified": "2026-12-24 14:30:00.000000",
+	"creation": "2026-12-24 14:30:00.000000",
+	"owner": "Administrator",
+	"modified_by": "Administrator",
+	"istable": 0,
+	"is_submittable": 1,
+	"permissions": [
+		{
+			"role": "School Administrator",
+			"read": 1,
+			"report": 1,
+			"print": 1,
+			"create": 1,
+			"write": 1,
+			"delete": 1,
+			"submit": 1
+		},
+		{
+			"role": "Store Manager",
+			"read": 1,
+			"report": 1,
+			"print": 1,
+			"create": 1,
+			"write": 1,
+			"delete": 1,
+			"submit": 1
+		},
+		{
+			"role": "Store Keeper",
+			"read": 1,
+			"report": 1,
+			"print": 1,
+			"create": 1,
+			"write": 1,
+			"delete": 1,
+			"submit": 1
+		},
+		{
+			"role": "Principal",
+			"read": 1,
+			"report": 1,
+			"print": 1
+		}
+	],
+	"field_order": [
+		"stationery_request",
+		"received_by",
+		"stock_entry",
+		"remarks",
+		"items",
+		"amended_from"
+	],
+	"fields": [
+		{
+			"fieldname": "stationery_request",
+			"fieldtype": "Link",
+			"label": "Stationery Request",
+			"options": "Stationery Request",
+			"reqd": 1,
+			"in_list_view": 1
+		},
+		{
+			"fieldname": "received_by",
+			"fieldtype": "Link",
+			"label": "Received By",
+			"options": "User",
+			"read_only": 1,
+			"in_list_view": 1,
+			"no_copy": 1
+		},
+		{
+			"fieldname": "stock_entry",
+			"fieldtype": "Link",
+			"label": "Stock Entry",
+			"options": "Stock Entry",
+			"read_only": 1,
+			"in_list_view": 1,
+			"no_copy": 1
+		},
+		{
+			"fieldname": "remarks",
+			"fieldtype": "Small Text",
+			"label": "Remarks"
+		},
+		{
+			"fieldname": "items",
+			"fieldtype": "Table",
+			"label": "Items",
+			"options": "Stationery Return Item",
+			"reqd": 1
+		},
+		{
+			"fieldname": "amended_from",
+			"fieldtype": "Link",
+			"label": "Amended From",
+			"print_hide": 1,
+			"options": "Stationery Return",
+			"read_only": 1,
+			"no_copy": 1
+		}
+	],
+	"sort_field": "modified",
+	"sort_order": "DESC",
+	"autoname": "SRT-.YYYY.-.#####",
+	"naming_rule": "Expression",
+	"track_changes": 1
+}

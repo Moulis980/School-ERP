@@ -29,6 +29,8 @@ const AttendanceReport = () => import('@/views/attendance/Report.vue')
 // Academic views
 const AcademicConfiguration = () => import('@/views/academic/Configuration.vue')
 
+const Stationery = () => import('@/views/stationery/Stationery.vue')
+
 // Placeholder views for routes that don't exist yet
 const Placeholder = () => import('@/views/Placeholder.vue')
 
@@ -69,12 +71,16 @@ const routes: RouteRecordRaw[] = [
       { path: 'attendance/mark', component: AttendanceMark, name: 'attendance-mark', meta: { permission: 'attendance.manage' } },
       { path: 'attendance/monthly', component: AttendanceMonthly, name: 'attendance-monthly', meta: { permission: 'attendance.view' } },
       { path: 'attendance/report', component: AttendanceReport, name: 'attendance-report', meta: { permission: 'attendance.manage' } },
+      ...['', 'items', 'requests', 'issue', 'purchases', 'suppliers', 'kits', 'budgets',
+        'audits', 'movements', 'scan', 'import'].map(page => ({
+        path: page ? 'stationery/' + page : 'stationery',
+        component: Stationery,
+        name: page ? 'stationery-' + page : 'stationery',
+        meta: { permission: ['issue', 'scan', 'import'].includes(page) ? 'stationery.manage'
+          : ['purchases', 'suppliers', 'budgets', 'audits', 'movements'].includes(page)
+            ? 'stationery.staff' : 'stationery.view' },
+      })),
       // Other modules (placeholders)
-      { path: 'stationery', component: Placeholder, name: 'stationery', meta: { permission: 'stationery.view' } },
-      { path: 'stationery/items', component: Placeholder, name: 'stationery-items', meta: { permission: 'stationery.view' } },
-      { path: 'stationery/requests', component: Placeholder, name: 'stationery-requests', meta: { permission: 'stationery.view' } },
-      { path: 'stationery/issue', component: Placeholder, name: 'stationery-issue', meta: { permission: 'stationery.manage' } },
-      { path: 'stationery/purchases', component: Placeholder, name: 'stationery-purchases', meta: { permission: 'stationery.view' } },
       { path: 'uniforms', component: Placeholder, name: 'uniforms', meta: { permission: 'uniforms.view' } },
       { path: 'uniforms/stock', component: Placeholder, name: 'uniforms-stock', meta: { permission: 'uniforms.view' } },
       { path: 'uniforms/items', component: Placeholder, name: 'uniforms-items', meta: { permission: 'uniforms.view' } },

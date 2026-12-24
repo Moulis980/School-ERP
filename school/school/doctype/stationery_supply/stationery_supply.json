@@ -1,0 +1,171 @@
+{
+	"doctype": "DocType",
+	"name": "Stationery Supply",
+	"module": "School",
+	"engine": "InnoDB",
+	"modified": "2026-12-24 14:30:00.000000",
+	"creation": "2026-12-24 14:30:00.000000",
+	"owner": "Administrator",
+	"modified_by": "Administrator",
+	"istable": 0,
+	"is_submittable": 0,
+	"permissions": [
+		{
+			"role": "School Administrator",
+			"read": 1,
+			"report": 1,
+			"print": 1,
+			"create": 1,
+			"write": 1,
+			"delete": 1
+		},
+		{
+			"role": "Store Manager",
+			"read": 1,
+			"report": 1,
+			"print": 1,
+			"create": 1,
+			"write": 1,
+			"delete": 1
+		},
+		{
+			"role": "Principal",
+			"read": 1,
+			"report": 1,
+			"print": 1
+		},
+		{
+			"role": "Store Keeper",
+			"read": 1,
+			"report": 1,
+			"print": 1
+		},
+		{
+			"role": "Teacher",
+			"read": 1,
+			"report": 1,
+			"print": 1
+		}
+	],
+	"field_order": [
+		"item",
+		"supply_label",
+		"uom",
+		"scan_code",
+		"is_active",
+		"store_column",
+		"warehouse",
+		"company",
+		"rate",
+		"reorder_level",
+		"reorder_qty",
+		"scope_key",
+		"last_material_request"
+	],
+	"fields": [
+		{
+			"fieldname": "item",
+			"fieldtype": "Link",
+			"label": "Item",
+			"set_only_once": 1,
+			"options": "Item",
+			"reqd": 1,
+			"in_list_view": 1
+		},
+		{
+			"fieldname": "supply_label",
+			"fieldtype": "Data",
+			"label": "Catalogue label",
+			"read_only": 1
+		},
+		{
+			"fieldname": "uom",
+			"fieldtype": "Link",
+			"label": "Stock UOM",
+			"options": "UOM",
+			"read_only": 1
+		},
+		{
+			"fieldname": "scan_code",
+			"fieldtype": "Data",
+			"label": "Scan Code",
+			"description": "Optional unique barcode or QR text for this supply.",
+			"unique": 1
+		},
+		{
+			"fieldname": "is_active",
+			"fieldtype": "Check",
+			"label": "Is Active",
+			"default": "1",
+			"in_list_view": 1
+		},
+		{
+			"fieldtype": "Column Break",
+			"fieldname": "store_column"
+		},
+		{
+			"fieldname": "warehouse",
+			"fieldtype": "Link",
+			"label": "Warehouse",
+			"options": "Warehouse",
+			"reqd": 1,
+			"in_list_view": 1,
+			"set_only_once": 1
+		},
+		{
+			"fieldname": "company",
+			"fieldtype": "Link",
+			"label": "Company",
+			"options": "Company",
+			"read_only": 1
+		},
+		{
+			"fieldname": "rate",
+			"fieldtype": "Currency",
+			"label": "Budget rate per stock unit",
+			"description": "In company currency. Stock entries use ERPNext valuation.",
+			"reqd": 1,
+			"in_list_view": 1,
+			"precision": "2"
+		},
+		{
+			"fieldname": "reorder_level",
+			"fieldtype": "Float",
+			"label": "Reorder Level",
+			"in_list_view": 1,
+			"precision": "3",
+			"default": "0"
+		},
+		{
+			"fieldname": "reorder_qty",
+			"fieldtype": "Float",
+			"label": "Reorder Qty",
+			"precision": "3",
+			"default": "0"
+		},
+		{
+			"fieldname": "scope_key",
+			"fieldtype": "Data",
+			"label": "Scope Key",
+			"read_only": 1,
+			"unique": 1,
+			"hidden": 1,
+			"no_copy": 1
+		},
+		{
+			"fieldname": "last_material_request",
+			"fieldtype": "Data",
+			"label": "Last Material Request",
+			"read_only": 1,
+			"no_copy": 1
+		}
+	],
+	"sort_field": "modified",
+	"sort_order": "DESC",
+	"search_fields": "item,warehouse,scan_code",
+	"title_field": "supply_label",
+	"show_title_field_in_link": 1,
+	"autoname": "SUP-.YYYY.-.#####",
+	"naming_rule": "Expression",
+	"track_changes": 1
+}

@@ -326,7 +326,7 @@ def get_permission_query_conditions_academic_year(user):
 	if "School Administrator" in frappe.get_roles(user):
 		return ""
 	
-	if {"Principal", "Accountant"} & set(frappe.get_roles(user)):
+	if {"Principal", "Accountant", "Store Manager", "Store Keeper", "Teacher"} & set(frappe.get_roles(user)):
 		return ""
 	
 	return "1=0"
@@ -340,7 +340,7 @@ def has_permission_academic_year(doc, user, ptype):
 	if "School Administrator" in frappe.get_roles(user):
 		return True
 	
-	if {"Principal", "Accountant"} & set(frappe.get_roles(user)):
+	if {"Principal", "Accountant", "Store Manager", "Store Keeper", "Teacher"} & set(frappe.get_roles(user)):
 		return True
 	
 	return False
@@ -354,7 +354,7 @@ def get_permission_query_conditions_school_class(user):
 	if "School Administrator" in frappe.get_roles(user):
 		return ""
 	
-	if {"Principal", "Accountant"} & set(frappe.get_roles(user)):
+	if {"Principal", "Accountant", "Store Manager", "Store Keeper"} & set(frappe.get_roles(user)):
 		return ""
 	
 	return "1=0"
@@ -368,7 +368,7 @@ def has_permission_school_class(doc, user, ptype):
 	if "School Administrator" in frappe.get_roles(user):
 		return True
 	
-	if {"Principal", "Accountant"} & set(frappe.get_roles(user)):
+	if {"Principal", "Accountant", "Store Manager", "Store Keeper"} & set(frappe.get_roles(user)):
 		return True
 	
 	return False
@@ -382,7 +382,7 @@ def get_permission_query_conditions_section(user):
 	if "School Administrator" in frappe.get_roles(user):
 		return ""
 	
-	if "Principal" in frappe.get_roles(user):
+	if {"Principal", "Store Manager", "Store Keeper"} & set(frappe.get_roles(user)):
 		return ""
 	
 	if "Teacher" in frappe.get_roles(user):
@@ -403,7 +403,7 @@ def has_permission_section(doc, user, ptype):
 	if "School Administrator" in frappe.get_roles(user):
 		return True
 	
-	if "Principal" in frappe.get_roles(user):
+	if {"Principal", "Store Manager", "Store Keeper"} & set(frappe.get_roles(user)):
 		return True
 	
 	if "Teacher" in frappe.get_roles(user):

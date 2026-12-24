@@ -18,7 +18,7 @@ add_to_apps_screen = [
 ]
 
 app_include_css = "/assets/school/css/app.css"
-app_include_js = "/assets/school/js/app.js"
+app_include_js = ["/assets/school/js/app.js", "/assets/school/js/stationery_scan.js"]
 
 web_include_css = "/assets/school/css/app.css"
 web_include_js = "/assets/school/js/app.js"
@@ -30,6 +30,7 @@ website_route_rules = [
 ]
 
 permission_query_conditions = {
+	"Stationery Request": "school.stationery.rules.request_query",
 	"Student": "school.permissions.get_permission_query_conditions",
 	"Student Attendance": "school.permissions.get_permission_query_conditions_attendance",
 	"Student Fee": "school.permissions.get_permission_query_conditions_fees",
@@ -42,6 +43,7 @@ permission_query_conditions = {
 }
 
 has_permission = {
+	"Stationery Request": "school.stationery.rules.request_permission",
 	"Student": "school.permissions.has_permission",
 	"Student Attendance": "school.permissions.has_permission_attendance",
 	"Student Fee": "school.permissions.has_permission_fees",
@@ -54,9 +56,6 @@ has_permission = {
 }
 
 doc_events = {
-	"Stationery Request": {
-		"on_submit": "school.doctype.stationery_request.stationery_request.create_stock_entry",
-	},
 	"Uniform Order": {
 		"on_submit": "school.doctype.uniform_order.uniform_order.create_sales_order",
 	},
