@@ -10,12 +10,11 @@ from frappe.utils import now_datetime
 
 from school.stationery.rules import (
 	APPROVED,
-	MANAGERS,
 	REVIEWERS,
 	STORES,
 	authorize,
 	budget_key,
-	catalogue,
+	check_snapshot,
 	locked_budget,
 	locked_request,
 	money,
@@ -25,10 +24,6 @@ from school.stationery.rules import (
 	update_budget,
 )
 from school.stationery.stock import (
-	available,
-	bin_values,
-	draft_purchase,
-	pending_purchase,
 	post_stock,
 	shortages,
 )
@@ -59,11 +54,7 @@ def approve_request(request_no: str, approved_items: str) -> str:
 	total = Decimal(0)
 	partial = False
 	for row in request.items:
-		supply = catalogue(row.supply)
-		require(
-			(supply.item, supply.warehouse, supply.uom) == (row.item, request.warehouse, row.uom),
-			"Item details have changed. Review this request.",
-		)
+		check_snapshot(row, request.warehouse)
 		qty = quantity(values[row.name], row.uom, zero=True)
 		requested = quantity(row.qty_requested, row.uom)
 		require(qty <= requested, "Approved quantity cannot exceed requested quantity.")
@@ -121,7 +112,9 @@ def issue_stock(request_no: str) -> str:
 	missing = shortages(request)
 	if missing:
 		frappe.throw(
-			_("Insufficient stock for {0} item(s). Receive the shortage before issuing.").format(len(missing))
+			_(
+				"Insufficient stock for {0} item(s). Check Stock Projected Qty and open Material Requests before buying."
+			).format(len(missing))
 		)
 	rows = [
 		{"item_code": row.item, "uom": row.uom, "qty": row.qty_approved}
@@ -146,38 +139,6 @@ def issue_stock(request_no: str) -> str:
 	return voucher
 
 
-@frappe.whitelist(methods=["POST"])
-@rate_limit(limit=20, seconds=60, user_based=True)
-def purchase_shortage(request_no: str) -> str:
-	"""Create a single draft purchase requisition for missing approved units."""
-	authorize(STORES, "Stationery Request")
-	authorize(STORES, "Material Request", "create")
-	request = locked_request(request_no, APPROVED)
-	require(not pending_purchase(request.material_request), "A purchase request is already open.")
-	name = draft_purchase(request, shortages(request), request.expected_date)
-	request.db_set("material_request", name, notify=True)
-	return name
-
-
-@frappe.whitelist(methods=["POST"])
-@rate_limit(limit=20, seconds=60, user_based=True)
-def reorder_supply(supply_name: str) -> str:
-	"""Prepare a low-stock draft after an explicit store manager action."""
-	authorize(MANAGERS, "Stationery Supply", "write")
-	authorize(MANAGERS, "Material Request", "create")
-	supply = frappe.get_doc("Stationery Supply", supply_name, for_update=True)
-	supply.check_permission("write")
-	catalogue(supply.name)
-	require(not pending_purchase(supply.last_material_request), "A purchase request is already open.")
-	free = available(bin_values(supply.item, supply.warehouse))
-	require(
-		free <= supply.reorder_level and supply.reorder_qty > 0, "Check available stock and reorder quantity."
-	)
-	name = draft_purchase(supply, [{"item_code": supply.item, "qty": supply.reorder_qty, "uom": supply.uom}])
-	supply.db_set("last_material_request", name, notify=True)
-	return name
-
-
 @frappe.whitelist(methods=["GET"])
 @rate_limit(limit=60, seconds=60, user_based=True)
 def get_overview() -> dict:
@@ -186,7 +147,6 @@ def get_overview() -> dict:
 	from school.stationery.rules import STAFF
 
 	authorize(STAFF | {"Teacher"}, "Stationery Request")
-	authorize(STAFF | {"Teacher"}, "Stationery Supply")
 	return overview()
 
 
@@ -206,3 +166,88 @@ def navigation_permissions() -> list[str]:
 	if has_role(STAFF):
 		permissions.append("stationery.staff")
 	return permissions
+
+
+def _eligible(warehouse: str, request: str) -> list[str]:
+	"""Restrict returns to outstanding lines, including items retired after issue."""
+	from school.stationery.overview import visible_rules
+	from school.stationery.rules import STAFF, store_company
+
+	authorize(STAFF | {"Teacher"}, "Stationery Request")
+	authorize(STAFF | {"Teacher"}, "Item", "select")
+	if request:
+		authorize(STORES, "Stationery Return", "create")
+		issued = frappe.get_doc("Stationery Request", request)
+		issued.check_permission("read")
+		require(
+			issued.docstatus == 1 and issued.status in ("Issued", "Partially Returned"),
+			"Choose an issued request.",
+		)
+		remaining = [r.item for r in issued.items if r.qty_issued > r.qty_returned]
+		return (
+			frappe.get_list("Item", filters={"name": ["in", remaining]}, pluck="name", limit_page_length=0)
+			if remaining
+			else []
+		)
+	if not warehouse:
+		return []
+	store_company(warehouse)
+	return [r.parent for r in visible_rules({"warehouse": warehouse})]
+
+
+@frappe.whitelist()
+@rate_limit(limit=120, seconds=60, user_based=True)
+@frappe.validate_and_sanitize_search_inputs
+def item_query(
+	doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict | str | None = None
+) -> list:
+	"""Desk Link search with a fixed Item target and permission-scoped store."""
+	require(doctype == "Item", "Choose an Item.")
+	args = frappe.parse_json(filters) or {}
+	require(
+		isinstance(args, dict) and all(isinstance(args.get(k, ""), str) for k in ("warehouse", "request")),
+		"Invalid store filters.",
+	)
+	names = _eligible(args.get("warehouse", ""), args.get("request", ""))
+	if not names:
+		return []
+	items = frappe.get_all(
+		"Item", filters={"name": ["in", names]}, fields=["name", "item_name"], order_by="name"
+	)
+	needle = (txt or "").casefold()
+	matches = [
+		(i.name, i.item_name)
+		for i in items
+		if needle in i.name.casefold() or needle in i.item_name.casefold()
+	]
+	matches.sort(key=lambda pair: pair[0].casefold() != needle)
+	start = max(start, 0)
+	return matches[start : start + min(max(page_len, 1), 100)]
+
+
+@frappe.whitelist(methods=["POST"])
+@rate_limit(limit=120, seconds=60, user_based=True)
+def scan_item(code: str, warehouse: str = "", request: str = "") -> dict:
+	"""Resolve only a stock-unit barcode on an eligible native Item."""
+	require(0 < len(code.strip()) <= 140, "Enter a barcode.")
+	allowed = _eligible(warehouse, request)
+	matches = (
+		frappe.get_all(
+			"Item Barcode",
+			filters={
+				"parenttype": "Item",
+				"parentfield": "barcodes",
+				"barcode": code.strip(),
+				"parent": ["in", allowed],
+			},
+			fields=["parent", "uom"],
+		)
+		if allowed
+		else []
+	)
+	require(len(matches) == 1, "No matching stock barcode for this warehouse or return.")
+	barcode = matches[0]
+	item = frappe.get_doc("Item", barcode.parent)
+	item.check_permission("select")
+	require(not barcode.uom or barcode.uom == item.stock_uom, "Scan a barcode for a single stock unit.")
+	return {"item": item.name, "uom": item.stock_uom}

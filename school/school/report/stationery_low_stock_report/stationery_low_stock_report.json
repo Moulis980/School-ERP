@@ -2,12 +2,12 @@
 	"doctype": "Report",
 	"name": "Stationery Low Stock Report",
 	"report_name": "Stationery Low Stock Report",
-	"ref_doctype": "Stationery Supply",
+	"ref_doctype": "Item",
 	"module": "School",
 	"is_standard": "Yes",
 	"report_type": "Script Report",
 	"disabled": 0,
-	"modified": "2026-12-24 14:30:00.000000",
+	"modified": "2026-12-24 20:30:00.000000",
 	"roles": [
 		{
 			"role": "School Administrator"

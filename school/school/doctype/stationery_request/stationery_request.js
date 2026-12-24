@@ -1,10 +1,13 @@
 frappe.ui.form.on("Stationery Request", {
 	setup(frm) {
 		frm.set_query("section", () => ({ filters: { is_active: 1 } }));
-		frm.set_query("kit", () => ({
-			filters: { is_active: 1, school_class: frm.doc.school_class, academic_year: frm.doc.academic_year },
+		frm.set_query("product_bundle", () => ({
+			filters: { disabled: 0, custom_is_stationery_kit: 1, custom_school_class: frm.doc.school_class, custom_academic_year: frm.doc.academic_year },
 		}));
-		frm.set_query("supply", "items", () => ({ filters: { is_active: 1 } }));
+		frm.set_query("warehouse", () => ({ filters: { disabled: 0, is_group: 0 } }));
+		frm.set_query("item", "items", () => ({
+			query: "school.api.stationery.item_query", filters: { warehouse: frm.doc.warehouse || "" },
+		}));
 	},
 	refresh(frm) {
 		window.schoolStationeryScan?.(frm, "qty_requested");
@@ -22,7 +25,7 @@ frappe.ui.form.on("Stationery Request", {
 			if (message && target) frappe.set_route("Form", target, message);
 		};
 		if (doc.docstatus === 0) {
-			frm.set_intro(__("Choose supplies from one store, or select a kit and save to expand its contents. Submit for review."), "blue");
+			frm.set_intro(__("Choose a warehouse and items, or select a Product Bundle and save to expand the kit. Submit for review."), "blue");
 			return;
 		}
 		if (doc.docstatus !== 1) return;
@@ -51,11 +54,8 @@ frappe.ui.form.on("Stationery Request", {
 					() => call("issue_stock", {}, "Stock Entry")
 				)).addClass("btn-primary");
 			}
-			if (frappe.model.can_create("Material Request")) {
-				frm.add_custom_button(__("Purchase shortage"), () => frappe.confirm(
-					__("Create a draft Material Request for missing units?"),
-					() => call("purchase_shortage", {}, "Material Request")
-				));
+			if (frappe.model.can_read("Material Request")) {
+				frm.add_custom_button(__("Material Requests"), () => frappe.set_route("List", "Material Request"));
 			}
 		}
 		if (doc.material_request && frappe.model.can_read("Material Request")) {
@@ -68,7 +68,7 @@ frappe.ui.form.on("Stationery Request", {
 					for (const row of doc.items) {
 						const qty = flt(row.qty_issued - row.qty_returned, 3);
 						if (qty > 0) Object.assign(frappe.model.add_child(draft, "Stationery Return Item", "items"),
-							{ supply: row.supply, item: row.item, uom: row.uom, qty });
+							{ item: row.item, uom: row.uom, qty });
 					}
 				}
 			));

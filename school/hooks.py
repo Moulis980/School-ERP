@@ -56,6 +56,8 @@ has_permission = {
 }
 
 doc_events = {
+	"Item": {"validate": "school.stationery.setup.validate_item"},
+	"Product Bundle": {"validate": "school.stationery.setup.validate_bundle"},
 	"Uniform Order": {
 		"on_submit": "school.doctype.uniform_order.uniform_order.create_sales_order",
 	},
@@ -77,7 +79,6 @@ scheduler_events = {
 		"school.tasks.daily.process_late_fees",
 		"school.tasks.daily.check_transport_documents",
 		"school.tasks.daily.send_library_overdue_notices",
-		"school.tasks.daily.send_low_stock_alerts",
 		"school.tasks.daily.check_asset_warranty",
 		"school.tasks.daily.send_unmarked_attendance_reminders",
 	],
@@ -107,5 +108,7 @@ from school.fixtures import fixtures as fixtures  # noqa: E402
 
 before_install = "school.install.before_install"
 after_install = "school.install.after_install"
+after_sync = "school.stationery.setup.ensure_fields"
+after_migrate = "school.stationery.setup.ensure_fields"
 
 before_tests = "school.install.before_tests"

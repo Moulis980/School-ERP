@@ -86,13 +86,6 @@ def send_library_overdue_notices():
 				)
 
 
-def send_low_stock_alerts():
-	"""Notify store managers about configured stationery, including missing bins."""
-	from school.stationery.overview import notify_low_stock
-
-	notify_low_stock()
-
-
 def check_asset_warranty():
 	"""Check assets with warranty expiring in 30 days"""
 	expiry_threshold = add_days(nowdate(), 30)

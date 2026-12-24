@@ -1,14 +1,18 @@
+from decimal import Decimal
+
 import frappe
 from frappe.model.document import Document
 
 from school.stationery.rules import (
 	APPROVED,
-	lines,
 	locked_budget,
 	locked_request,
 	money,
 	open_year,
+	prepare_lines,
+	quantity,
 	require,
+	stock_item,
 	update_budget,
 )
 
@@ -17,7 +21,7 @@ class StationeryRequest(Document):
 	"""Submitting a request only queues it for review."""
 
 	section: str | None
-	kit: str | None
+	product_bundle: str | None
 	student_count: int
 	department: str | None
 
@@ -25,6 +29,7 @@ class StationeryRequest(Document):
 		previous = self.get_doc_before_save()
 		self.requested_by = previous.owner if previous else frappe.session.user
 		self.owner = self.requested_by
+		self.kit = previous.get("kit") if previous else None
 		require(self.requested_by == frappe.session.user, "Only the requester can change or submit a draft.")
 		self.status = "Draft"
 		for field in (
@@ -48,42 +53,49 @@ class StationeryRequest(Document):
 			section.check_permission("read")
 			require(section.is_active, "Choose an active section.")
 			self.school_class = section.school_class
-			if self.kit:
+			if self.product_bundle:
 				self.expand_kit()
 			else:
 				self.student_count = 0
 		else:
 			require(self.department, "Select the department funding this request.")
-			self.section = self.school_class = self.kit = None
+			self.section = self.school_class = self.product_bundle = None
 			self.student_count = 0
-		supplies = lines(self, "qty_requested")
-		self.company, self.warehouse = supplies[0].company, supplies[0].warehouse
+		prepare_lines(self)
 		if self.department:
 			department = frappe.get_doc("Department", self.department)
 			department.check_permission("read")
 			require(
 				department.company == self.company, "Your department and supplies must use the same company."
 			)
-		for row, supply in zip(self.items, supplies, strict=True):
-			row.rate = supply.rate
-			row.qty_approved = row.qty_issued = row.qty_returned = 0
 
 	def expand_kit(self) -> None:
-		kit = frappe.get_doc("Stationery Kit", self.kit)
-		kit.check_permission("read")
+		"""Expand a non-stock Product Bundle into physical request rows per student."""
+		bundle = frappe.get_doc("Product Bundle", self.product_bundle)
+		bundle.check_permission("select")
 		require(
-			kit.is_active
-			and (kit.school_class, kit.academic_year) == (self.school_class, self.academic_year),
-			"Choose an active kit for this class and year.",
+			bundle.get("custom_is_stationery_kit")
+			and not bundle.disabled
+			and (bundle.custom_school_class, bundle.custom_academic_year)
+			== (self.school_class, self.academic_year),
+			"Choose an enabled stationery Product Bundle for this class and year.",
+		)
+		parent = frappe.get_doc("Item", bundle.new_item_code)
+		require(
+			not parent.disabled and not parent.is_stock_item, "Choose an active, non-stock bundle parent."
 		)
 		require(
-			self.student_count and self.student_count > 0, "Enter the number of students receiving a kit."
+			isinstance(self.student_count, int) and self.student_count > 0, "Enter a positive student count."
 		)
+		totals: dict[str, Decimal] = {}
+		for row in bundle.items:
+			item = stock_item(row.item_code)
+			require(not row.uom or row.uom == item.stock_uom, "Use the component stock UOM in school kits.")
+			qty = quantity(row.qty, item.stock_uom)
+			totals[item.name] = totals.get(item.name, Decimal(0)) + qty * self.student_count
 		self.set("items", [])
-		for row in kit.items:
-			self.append(
-				"items", {"supply": row.supply, "qty_requested": round(row.qty * self.student_count, 3)}
-			)
+		for item_code, qty in totals.items():
+			self.append("items", {"item": item_code, "qty_requested": float(qty)})
 
 	def before_submit(self) -> None:
 		self.status = "Pending"

@@ -1,79 +1,102 @@
-# School Stationery
+# School stationery with ERPNext v16
 
-Use the **School Stationery** workspace on Frappe Desk. Teachers request materials for their own sections, another user reviews the quantities, and store staff issue the approved units. Stock and purchasing use ERPNext documents. A request is for consumables from a single warehouse. Use ERPNext Material Transfer when moving inventory between stores.
+Use **School Stationery** in Desk. ERPNext owns the item catalogue, barcodes, reorder rules, purchasing, physical counts and stock ledger. The school app handles who can request supplies, which class can use a bundle, approvals, annual budgets and returns against an issue.
 
-## Install on a development site
+| Task | Where to do it |
+| --- | --- |
+| Register pens, paper and other stock | Item and Item Group |
+| Authorize an item for a store and set a school rate | Item → Inventory → Auto re-order → expand the warehouse row |
+| Reorder from projected stock | Stock Settings and Item Reorder |
+| Define a kit | Non-stock Item and Product Bundle |
+| Set an annual limit | Stationery Budget |
+| Request, approve and issue | Stationery Request and the generated Stock Entry |
+| Return unused items | Stationery Return and the generated Stock Entry |
+| Enter physical counts | Stock Reconciliation |
+| Review buying | Material Request → Purchase Order → Purchase Receipt → Purchase Invoice |
 
-Check that your app working tree is clean and that `origin` points to the School-ERP repository. If the branch has already been merged, update your local main branch instead of switching to the feature branch.
+## Update an existing bench
+
+Test on a development site first. Check that the working tree is clean and origin is the School-ERP repository. The commands use the original feature branch for PR #4. If you already merged the older PR locally, use the updated feature branch for the demo or merge the updated remote branch into your local integration branch. Pulling main alone will not include an open PR.
 
 ```bash
-cd ~/frappe3-bench/apps/school
+cd ~/frappe3-bench
+bench --site schoolerp.local backup --with-files
+cd apps/school
 git status --short
 git fetch origin
-git switch --track origin/feature/stationery-management
-cd ~/frappe3-bench
-bench --site schoolerp.local backup
+git switch feature/stationery-management
+git merge --ff-only origin/feature/stationery-management
+cd ../..
 bench --site schoolerp.local migrate
 bench build --app school
 bench --site schoolerp.local clear-cache
 ```
 
-If you already have the local branch, use `git switch feature/stationery-management` and `git pull --ff-only`. Restart the development processes with your normal bench startup procedure. Sign in again after changing roles. Search the Desk command bar for **School Stationery**, **Stationery Supply** or **Stationery Request**. The standard JSON definitions sync through migrate. Do not create duplicate custom DocTypes.
+Restart development processes, sign in again and refresh Desk. The optional Vue app in `frontend` has its own Vite build. Deploy that build separately if you use it. The Desk demo runs without Vue.
 
-The separate Vue frontend uses the existing Vite deployment under `/school`. Rebuild it with `npm run build` from `apps/school/frontend` in an environment with its dependencies installed if you deploy that application. Desk functions independently of the Vue frontend.
+### What changes on upgrade
+
+The school app calls Frappe's Custom Field API on install and migration. Do not add the fields manually or edit ERPNext core.
+
+| ERPNext record | New fields |
+| --- | --- |
+| Item | School Stationery |
+| Item Reorder | Stationery Budget Rate |
+| Product Bundle | Stationery Kit, School Class, Academic Year |
+
+The migration reads existing school records before Frappe removes obsolete DocType metadata. It saves the full old Stationery Supply, Stationery Kit and Stock Audit data, including their child rows, in a private JSON archive on the site.
+
+- Find the JSON snapshot under `sites/schoolerp.local/private/school-migrations/stationery-*.json`. Keep it with the pre-upgrade backup. Old physical counts are historical records. Existing Stock Reconciliations remain in ERPNext. The migration never reposts counts.
+- Active supplies become Item settings. An existing reorder row keeps its type, threshold and quantity. Existing barcode assignments and positive budget rates take precedence. When automatic ordering is already enabled, the patch gives newly added warehouse rows zero reorder level and quantity to prevent unexpected orders. Review these rows before enabling them. With automatic ordering off, valid previous thresholds are copied to new rows.
+- Active kits with eligible components become Product Bundles with new non-stock parents. Review their names, Item Group and UOM. The parent uses the first component's group and the Nos unit when available, otherwise the first component's stock unit. An existing Item code collision or unsupported kit requires manual review. Draft requests link to the new bundle when matched. Submitted requests retain the previous kit ID, original items, quantities and prices. Existing stock postings, returns and budgets are not recalculated.
+- Check the migration output and **Error Log** for **Review school stationery migration**. Compare all migrated items, barcodes, rates and kit quantities with the backup. Resolve flagged rows before using them. Existing purchase drafts are still valid. Check them before enabling automatic purchasing.
+- The patch does not enable the global Stock Settings switch, grant stock access, submit a purchase request, or change Bin quantities. For rollback restore both the pre-upgrade backup and matching app code.
 
 ## Set up access
 
-Use System Users for Desk. Assign only the ERPNext rights needed for each user and the relevant company, warehouse, item and department. A school role alone does not grant stock posting or purchasing rights.
+Use Desk System Users. Add only the permissions required through **Role Permission Manager** and scope User Permissions to the relevant companies, warehouses and items. School roles do not grant broad access to ERPNext masters.
 
-| Role | School actions | Related access |
-| --- | --- | --- |
-| Teacher | Create, submit and track own requests. Read supplies and kits. | Set the user's ID as Class Teacher on the active Section. Department-funded requests need Department read access. |
-| Principal | Manage class kits and budgets, review requests, see reports. | Company and Department access as applicable. Stock figures require Bin read. |
-| Store Manager | Maintain supplies and kits, review, issue, return, create replenishment drafts and audit. | Item, Warehouse and Bin read. Stock Entry create, read and submit. Material Request and Stock Reconciliation create and read as needed. |
-| Store Keeper | Issue and return supplies, request missing units and conduct counts. | The same ERPNext rights for the actions performed. |
-| School Administrator | Manage the school workflow and budgets. | Native permissions still apply. |
-| Purchasing staff | Process approved purchase requisitions and receive goods. | Standard Material Request, Purchase Order, Purchase Receipt and Purchase Invoice permissions. |
+| User | Permissions and responsibility |
+| --- | --- |
+| Teacher | Assign as Class Teacher on the active Section. Give Select access to Item, Warehouse and Product Bundle for Link fields. Department-funded requests also require Department read. Teachers see their own requests. |
+| Principal | Manage Stationery Budget and review other users' requests. Give Select access to Item and read access to the applicable Company and Department. |
+| Store Manager | Review requests, maintain catalogue and process issues and returns. Grant Item and Product Bundle editing rights only to staff managing those records. |
+| Store Keeper | Issue and return stock with Item, Warehouse, Bin and Stock Entry read plus Stock Entry create and submit rights. Store Managers who post stock need these rights too. |
+| Stock Manager and purchasing staff | Manage stock settings, counts, and the normal ERPNext purchasing cycle under company policy. |
 
-A reviewer cannot approve or reject their own request, including as Administrator. Use separate logins. The parent portal does not expose inventory. Desk-enabled teachers can reach their requests from My classes. For the monthly purchase report, grant Purchase Receipt read access to a member of the school staff roles above.
+Stock figures require read access to Item, Warehouse and Bin. Stock reports also require the relevant report rights. The purchase summary requires Purchase Receipt read. Use a different login to approve requests, even if the requester is Administrator.
 
-## Five-minute demonstration
+## Five-minute Desk demonstration
 
-Use test records and a development company with stock accounts, cost centre and valuation configured. Stock postings are real ERPNext transactions.
+Use an open academic year and an active Class 5 section with a teacher. Use an INR test company, a non-group warehouse, a cost centre and configured stock accounts. Posting stock creates real ERPNext transactions.
 
-1. Choose an open **Academic Year**, active **School Class** and **Section** assigned to a teacher. Create a stock Item called Blue Pen with stock UOM Nos. Use an active, non-group Warehouse. Record 20 pens at ₹7 each through a submitted ERPNext Material Receipt.
-2. As Store Manager, create **Stationery Supply** for that item and warehouse. Set a budget rate of ₹10, reorder level 12, reorder quantity 20 and an optional unique scan code. The company and unit come from ERPNext. Serial and batch items are excluded.
-3. As Principal, submit **Stationery Budget** for the same company, academic year and class with ₹1,000. Choose exactly one class or department per budget. The budget must exist before approval.
-4. Create a **Stationery Kit** for that year and class with two pens per student. As the assigned teacher, create a **Stationery Request**, select Class, the section, a date inside the year, purpose, kit and five students. Save to expand ten pens, then submit. A kit replaces manual rows. Alternatively, leave Kit blank and choose supplies directly. Department, Personal and Event requests charge a department budget.
-5. Sign in as Principal or Store Manager. Open **Pending Stationery Requests**, choose the request and click **Review quantities**. Approve eight of the ten pens. A reviewer can also reject the request with a reason. An approval reserves funds only.
-6. As Store Manager or Store Keeper, click **Issue stock** and confirm. ERPNext submits one Material Issue for the approved quantity. Open **Stationery Low Stock Report** to see 12 pens available, assuming no other stock reservations.
-7. Open the issued request and select **Return supplies**. Change the suggested quantity from eight to two. Remove any rows that were not returned. Submit the return to create a Material Receipt at the original issue rate. More returns are allowed up to the outstanding quantity.
+1. **Item.** Create Blue Pen with Maintain Stock enabled, stock UOM Nos, and an optional standard Item barcode for one unit. Use a stationery Item Group if desired. Tick **School Stationery**. Serialized, batched and template items are excluded.
+2. **Auto re-order.** On that same Item add a row for Main Store. Select Purchase, reorder level 12, reorder quantity 20 and check availability in Main Store. Expand the row and set **Stationery Budget Rate** to ₹10. A single positive rate per Item and Warehouse makes that pair available to teachers. Additional stores can use different rates. For a manual store set both reorder numbers to zero. Save the Item.
+3. **Stock Entry.** Submit a Material Receipt for 20 pens into Main Store at ₹7 each. Leave site-wide auto ordering off for a controlled demo unless it is already part of your site's process.
+4. **Product Bundle.** Create a second Item called Class 5 Examination Kit with Maintain Stock cleared. Choose it as the parent on Product Bundle, tick **Stationery Kit**, select Class 5 and the academic year, and add Blue Pen with quantity 2 and UOM Nos. Save. Use each component's stock UOM. Ordinary sales bundles are unaffected.
+5. **Stationery Budget.** As Principal submit ₹1,000 for the same company, academic year and class. Select one class or department. A submitted budget is required for approval.
+6. **Stationery Request.** As the assigned teacher choose Class, the section, academic year, expected date inside the year, purpose, Main Store, Product Bundle and student count 5. Save. The bundle replaces manual lines with ten pens. Submit for review. You can also leave Product Bundle blank and enter items directly.
+7. **Approval.** Sign in as Principal or Store Manager. Open Pending Stationery Requests, choose the request and click **Review quantities**. Approve eight. Show the reserved amount. No stock has moved.
+8. **Issue.** As authorized store staff click **Issue stock** and confirm. Open the submitted Material Issue. With no other reservations or incoming orders, the projected quantity is 12. Open Stationery Low Stock Report.
+9. **Return.** Reopen the request, click **Return supplies**, change the suggested eight to two, then submit. The generated Material Receipt uses the original issue rate. Further returns cannot exceed the outstanding quantity.
 
-| Step | On hand | Reserved budget | Net spending | Available budget |
+| Step | Pens on hand | Reserved budget | Net budget spend | Budget available |
 | --- | ---: | ---: | ---: | ---: |
-| Submit request | 20 | ₹0 | ₹0 | ₹1,000 |
-| Approve 8 | 20 | ₹80 | ₹0 | ₹920 |
-| Issue 8 | 12 | ₹0 | ₹80 | ₹920 |
-| Return 2 | 14 | ₹0 | ₹60 | ₹940 |
+| Submit | 20 | ₹0 | ₹0 | ₹1,000 |
+| Approve eight | 20 | ₹80 | ₹0 | ₹920 |
+| Issue eight | 12 | ₹0 | ₹80 | ₹920 |
+| Return two | 14 | ₹0 | ₹60 | ₹940 |
 
-Check **Stationery Budget vs Actual** and **Stationery Consumption Report**. Six pens at the saved ₹10 budget rate cost ₹60 against the class budget. At a constant ₹7 valuation, ERPNext records ₹42 of net stock consumption. The budget rate is a planning rate. ERPNext controls ledger valuation. Budgets use two decimals, quantities support up to three, and whole-number UOMs disallow fractions.
+Open **Stationery Budget vs Actual** and **Stationery Consumption Report**. Six pens at the saved ₹10 budget rate cost ₹60 against the class budget. At constant ₹7 valuation the ledger records ₹42 of consumption. The school rate is a planning rate. ERPNext controls stock valuation.
 
-## Purchasing, counts and reports
+## Replenishment and physical counts
 
-- For a shortage, approve 18 pens with 14 available. **Issue stock** must fail. **Purchase shortage** prepares a draft Purchase Material Request for four pens. For routine replenishment, open a low supply and click **Reorder** to draft the configured reorder quantity. Review outstanding orders across all requests before placing another order. Duplicate draft protection is per source record.
-- Submit the Material Request under your purchasing process. Create a Purchase Order with the selected supplier, submit it, receive the units using Purchase Receipt, then record the supplier invoice. Return to the approved request and issue once sufficient units are available. The system never selects a vendor or posts an order automatically.
-- **Monthly Stationery Purchase Summary** uses submitted Purchase Receipt lines for registered item and warehouse pairs, net of returns in company currency. **Department-wise Stationery Consumption** excludes class requests. Consumption reports select by issue date and deduct returns recorded to date.
-- **Stock Audit** loads active supplies for one store. Count, save and verify every line, including a true zero. Submit to create a draft Stock Reconciliation for differences. Review the valuation, posting time and adjustment account before submitting it separately. No differences means no draft. Confirm inventory has not moved between counting and posting. Use batches of up to 200 lines.
-- **Scan** on a draft request, return or audit adds one unit per matching code. A keyboard scanner or manual entry works with Enter scan code. The camera option requires the Frappe scanner and browser camera access. When scanning a return from scratch, start with an empty table instead of the suggested full return.
-- The daily scheduler alerts Store Managers when available units are at or below the reorder level. Availability is on-hand quantity less reserved stock, floored at zero. Missing bins count as zero. Confirm the site scheduler and workers are running.
-- Cancel unissued requests to release reservations. Resolve any linked purchase draft first. Once issued, use returns. Do not edit Bin, posted vouchers, request statuses or budget counters directly.
+**Stock Settings → Raise Material Request when stock reaches re-order level** is a site-wide switch. Review all Item reorder rules first. With the scheduler enabled ERPNext uses projected stock, including incoming supply, and can automatically submit Material Requests. A school approval reserves funds only. It does not reduce ERPNext projected stock. If an issue is blocked, check **Stock Projected Qty**, outstanding Material Requests and orders before manually raising any urgent shortage. There is no second school reorder job or order button.
 
-## Checks before merging
+The school low-stock report compares local projected stock with the priced warehouse row. Group warehouse rules remain in ERPNext and are excluded from this local comparison. Department-wise Stationery Consumption groups department issues at saved rates. Monthly Stationery Purchase Summary uses submitted Purchase Receipt lines, net of returns, for currently registered item and warehouse pairs. Pending Stationery Requests shows the review queue.
 
-Run the isolated rules and metadata tests on a Frappe test site with the school app installed.
+For a physical count, use **Stock Reconciliation**. Select the company, warehouse and items, enter the actual counted quantities, review the posting date, valuation and difference account, then submit only after checking the adjustment. Use native barcode scanning for counts. On a manual school request or return, **Scan** adds one unit via the Item barcode. When scanning a return from scratch, start with an empty table.
 
-```bash
-bench --site test_schoolerp.local run-tests --app school --module school.tests.test_stationery
-```
+## Before merging
 
-On a disposable site, repeat the demonstration and verify the stock ledger and accounting entries. Try another teacher's request URL, self-approval, a quantity over the budget, two simultaneous issue clicks, a second return above the remaining quantity, an unverified count, and an issue by a user without Stock Entry submit rights. Each invalid action must leave stock and budget unchanged. Check that an audit with a variance creates only a draft. Confirm all six reports open and filter as expected.
+Run `bench --site test_schoolerp.local run-tests --app school --module school.tests.test_stationery` on an isolated test site. Rehearse both a fresh install and an upgrade from the earlier version. Verify real role permissions, repeated migration, concurrent issue, partial returns, projected stock with incoming orders, the scheduler and Stock Ledger. Check that standard Items and sales Product Bundles with the school flags cleared continue to work.

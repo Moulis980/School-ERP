@@ -7,7 +7,7 @@
 	"module": "School",
 	"standard": 1,
 	"public": 1,
-	"modified": "2026-12-24 14:30:00.000000",
+	"modified": "2026-12-24 20:30:00.000000",
 	"roles": [
 		{
 			"role": "School Administrator"
@@ -25,7 +25,7 @@
 			"role": "Teacher"
 		}
 	],
-	"content": "[{\"id\": \"stat0\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Requests and returns</span>\", \"col\": 12}}, {\"id\": \"stat1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Stationery Request\", \"col\": 4}}, {\"id\": \"stat2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Stationery Return\", \"col\": 4}}, {\"id\": \"stat3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Stationery Kit\", \"col\": 4}}, {\"id\": \"stat4\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Store setup and counts</span>\", \"col\": 12}}, {\"id\": \"stat5\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Stationery Supply\", \"col\": 4}}, {\"id\": \"stat6\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Stationery Budget\", \"col\": 4}}, {\"id\": \"stat7\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Stock Audit\", \"col\": 4}}, {\"id\": \"stat8\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Item\", \"col\": 4}}, {\"id\": \"stat9\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Warehouse\", \"col\": 4}}, {\"id\": \"stat10\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Stock Reconciliation\", \"col\": 4}}, {\"id\": \"stat11\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Purchasing and stock</span>\", \"col\": 12}}, {\"id\": \"stat12\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Material Request\", \"col\": 4}}, {\"id\": \"stat13\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Purchase Order\", \"col\": 4}}, {\"id\": \"stat14\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Purchase Receipt\", \"col\": 4}}, {\"id\": \"stat15\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Supplier\", \"col\": 4}}, {\"id\": \"stat16\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Purchase Invoice\", \"col\": 4}}, {\"id\": \"stat17\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Stock Entry\", \"col\": 4}}, {\"id\": \"stat18\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Reports</span>\", \"col\": 12}}, {\"id\": \"stat19\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Pending Stationery Requests\", \"col\": 4}}, {\"id\": \"stat20\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Stationery Consumption Report\", \"col\": 4}}, {\"id\": \"stat21\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Department-wise Stationery Consumption\", \"col\": 4}}, {\"id\": \"stat22\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Stationery Low Stock Report\", \"col\": 4}}, {\"id\": \"stat23\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Stationery Budget vs Actual\", \"col\": 4}}, {\"id\": \"stat24\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Monthly Stationery Purchase Summary\", \"col\": 4}}]",
+	"content": "[{\"id\": \"stat0\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Requests and returns</span>\", \"col\": 12}}, {\"id\": \"stat1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Stationery Request\", \"col\": 4}}, {\"id\": \"stat2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Stationery Return\", \"col\": 4}}, {\"id\": \"stat3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Stationery Budget\", \"col\": 4}}, {\"id\": \"stat4\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">ERPNext inventory and kits</span>\", \"col\": 12}}, {\"id\": \"stat5\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Item\", \"col\": 4}}, {\"id\": \"stat6\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Item Group\", \"col\": 4}}, {\"id\": \"stat7\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Product Bundle\", \"col\": 4}}, {\"id\": \"stat8\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Warehouse\", \"col\": 4}}, {\"id\": \"stat9\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Stock Settings\", \"col\": 4}}, {\"id\": \"stat10\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Stock Reconciliation\", \"col\": 4}}, {\"id\": \"stat11\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Purchasing and stock</span>\", \"col\": 12}}, {\"id\": \"stat12\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Material Request\", \"col\": 4}}, {\"id\": \"stat13\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Purchase Order\", \"col\": 4}}, {\"id\": \"stat14\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Purchase Receipt\", \"col\": 4}}, {\"id\": \"stat15\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Purchase Invoice\", \"col\": 4}}, {\"id\": \"stat16\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Stock Entry\", \"col\": 4}}, {\"id\": \"stat17\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Supplier\", \"col\": 4}}, {\"id\": \"stat18\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Reports</span>\", \"col\": 12}}, {\"id\": \"stat19\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Department-wise Stationery Consumption\", \"col\": 4}}, {\"id\": \"stat20\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Monthly Stationery Purchase Summary\", \"col\": 4}}, {\"id\": \"stat21\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Pending Stationery Requests\", \"col\": 4}}, {\"id\": \"stat22\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Stationery Budget vs Actual\", \"col\": 4}}, {\"id\": \"stat23\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Stationery Consumption Report\", \"col\": 4}}, {\"id\": \"stat24\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Stationery Low Stock Report\", \"col\": 4}}]",
 	"shortcuts": [
 		{
 			"label": "Stationery Request",
@@ -40,26 +40,8 @@
 			"doc_view": "List"
 		},
 		{
-			"label": "Stationery Kit",
-			"link_to": "Stationery Kit",
-			"type": "DocType",
-			"doc_view": "List"
-		},
-		{
-			"label": "Stationery Supply",
-			"link_to": "Stationery Supply",
-			"type": "DocType",
-			"doc_view": "List"
-		},
-		{
 			"label": "Stationery Budget",
 			"link_to": "Stationery Budget",
-			"type": "DocType",
-			"doc_view": "List"
-		},
-		{
-			"label": "Stock Audit",
-			"link_to": "Stock Audit",
 			"type": "DocType",
 			"doc_view": "List"
 		},
@@ -70,8 +52,26 @@
 			"doc_view": "List"
 		},
 		{
+			"label": "Item Group",
+			"link_to": "Item Group",
+			"type": "DocType",
+			"doc_view": "List"
+		},
+		{
+			"label": "Product Bundle",
+			"link_to": "Product Bundle",
+			"type": "DocType",
+			"doc_view": "List"
+		},
+		{
 			"label": "Warehouse",
 			"link_to": "Warehouse",
+			"type": "DocType",
+			"doc_view": "List"
+		},
+		{
+			"label": "Stock Settings",
+			"link_to": "Stock Settings",
 			"type": "DocType",
 			"doc_view": "List"
 		},
@@ -100,12 +100,6 @@
 			"doc_view": "List"
 		},
 		{
-			"label": "Supplier",
-			"link_to": "Supplier",
-			"type": "DocType",
-			"doc_view": "List"
-		},
-		{
 			"label": "Purchase Invoice",
 			"link_to": "Purchase Invoice",
 			"type": "DocType",
@@ -118,16 +112,10 @@
 			"doc_view": "List"
 		},
 		{
-			"label": "Pending Stationery Requests",
-			"link_to": "Pending Stationery Requests",
-			"type": "Report",
-			"report_ref_doctype": "Stationery Request"
-		},
-		{
-			"label": "Stationery Consumption Report",
-			"link_to": "Stationery Consumption Report",
-			"type": "Report",
-			"report_ref_doctype": "Stationery Request"
+			"label": "Supplier",
+			"link_to": "Supplier",
+			"type": "DocType",
+			"doc_view": "List"
 		},
 		{
 			"label": "Department-wise Stationery Consumption",
@@ -136,10 +124,16 @@
 			"report_ref_doctype": "Stationery Request"
 		},
 		{
-			"label": "Stationery Low Stock Report",
-			"link_to": "Stationery Low Stock Report",
+			"label": "Monthly Stationery Purchase Summary",
+			"link_to": "Monthly Stationery Purchase Summary",
 			"type": "Report",
-			"report_ref_doctype": "Stationery Supply"
+			"report_ref_doctype": "Item"
+		},
+		{
+			"label": "Pending Stationery Requests",
+			"link_to": "Pending Stationery Requests",
+			"type": "Report",
+			"report_ref_doctype": "Stationery Request"
 		},
 		{
 			"label": "Stationery Budget vs Actual",
@@ -148,10 +142,16 @@
 			"report_ref_doctype": "Stationery Budget"
 		},
 		{
-			"label": "Monthly Stationery Purchase Summary",
-			"link_to": "Monthly Stationery Purchase Summary",
+			"label": "Stationery Consumption Report",
+			"link_to": "Stationery Consumption Report",
 			"type": "Report",
-			"report_ref_doctype": "Stationery Supply"
+			"report_ref_doctype": "Stationery Request"
+		},
+		{
+			"label": "Stationery Low Stock Report",
+			"link_to": "Stationery Low Stock Report",
+			"type": "Report",
+			"report_ref_doctype": "Item"
 		}
 	]
 }

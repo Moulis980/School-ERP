@@ -27,11 +27,11 @@ class StationeryReturn(Document):
 		self.received_by = frappe.session.user
 		self.stock_entry = None
 		request = locked_request(self.stationery_request, ("Issued", "Partially Returned"))
-		issued = {row.supply: row for row in request.items}
+		issued = {row.item: row for row in request.items}
 		require(self.items, "Enter quantities to return.")
 		for row in self.items:
-			original = issued.pop(row.supply, None)
-			require(original, "Each supply must occur once and belong to the original request.")
+			original = issued.pop(row.item, None)
+			require(original, "Each item must occur once and belong to the original request.")
 			row.item, row.uom = original.item, original.uom
 			qty = quantity(row.qty, row.uom)
 			require(
@@ -49,11 +49,11 @@ class StationeryReturn(Document):
 		require(entry.docstatus == 1 and entry.purpose == "Material Issue", "Check the original stock entry.")
 		rates = {line.item_code: line.basic_rate for line in entry.items}
 		rows = []
-		amounts = {line.supply: number(line.qty) for line in self.items}
+		amounts = {line.item: number(line.qty) for line in self.items}
 		net = Decimal(0)
 		remaining = False
 		for row in request.items:
-			qty = amounts.get(row.supply, Decimal(0))
+			qty = amounts.get(row.item, Decimal(0))
 			if qty:
 				rows.append(
 					{

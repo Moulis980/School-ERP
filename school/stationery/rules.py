@@ -95,6 +95,7 @@ def open_year(name: str, date: str | None = None) -> None:
 
 def store_company(warehouse: str) -> str:
 	store = frappe.get_doc("Warehouse", warehouse)
+	store.check_permission("select")
 	require(
 		not store.disabled and not store.is_group and store.company, "Choose an active, non-group warehouse."
 	)
@@ -111,29 +112,44 @@ def stock_item(name: str) -> Document:
 	return item
 
 
-def catalogue(name: str, *, active: bool = True) -> Document:
-	supply = frappe.get_doc("Stationery Supply", name)
-	supply.check_permission("read")
-	require(not active or supply.is_active, "A supply has been deactivated.")
-	require(supply.company == store_company(supply.warehouse), "Check the supply warehouse company.")
-	require(supply.uom == stock_item(supply.item).stock_uom, "Stock UOM changed. Review the supply first.")
-	return supply
+def catalogue(item_code: str, warehouse: str) -> tuple[Document, Decimal]:
+	"""Use the rate on the native Item Reorder row for this store."""
+	item = stock_item(item_code)
+	item.check_permission("select")
+	require(item.get("custom_is_stationery"), "Choose an Item marked School Stationery.")
+	rates = [
+		money(row.get("custom_stationery_budget_rate") or 0)
+		for row in item.reorder_levels
+		if row.warehouse == warehouse and row.get("custom_stationery_budget_rate")
+	]
+	require(
+		len(rates) == 1 and rates[0] > 0,
+		"Set one positive Stationery Budget Rate for this Item and Warehouse.",
+	)
+	return item, rates[0]
 
 
-def lines(doc: Document, field: str) -> list:
-	"""Resolve every row from the catalogue, never from client-provided stock fields."""
-	require(0 < len(doc.items) <= 200, "Choose between 1 and 200 supplies.")
+def prepare_lines(doc: Document) -> None:
+	"""Resolve UOM, company and rates from ERPNext, including for API submissions."""
+	require(doc.warehouse, "Choose a warehouse.")
+	doc.company = store_company(doc.warehouse)
+	require(0 < len(doc.items) <= 200, "Choose between 1 and 200 items.")
 	seen = set()
-	supplies: list[Document] = []
 	for row in doc.items:
-		supply = catalogue(row.supply)
-		require(supply.item not in seen, "Combine duplicate items into one row.")
-		require(not supplies or supplies[0].warehouse == supply.warehouse, "Use one warehouse per document.")
-		seen.add(supply.item)
-		row.item, row.uom = supply.item, supply.uom
-		quantity(row.get(field), row.uom, zero=field == "counted_qty")
-		supplies.append(supply)
-	return supplies
+		item, rate = catalogue(row.item, doc.warehouse)
+		require(item.name not in seen, "Combine duplicate items into one row.")
+		seen.add(item.name)
+		row.item = item.name
+		row.uom = item.stock_uom
+		row.rate = float(rate)
+		quantity(row.qty_requested, row.uom)
+		row.qty_approved = row.qty_issued = row.qty_returned = 0
+
+
+def check_snapshot(row: Document, warehouse: str) -> None:
+	"""Keep submitted prices even if the catalogue changes later."""
+	item, _ = catalogue(row.item, warehouse)
+	require(item.stock_uom == row.uom, "Stock UOM changed. Review this request.")
 
 
 def locked_request(name: str, statuses: tuple, *, write: bool = False) -> Document:

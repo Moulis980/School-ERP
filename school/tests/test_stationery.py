@@ -11,10 +11,10 @@ from unittest.mock import Mock, patch
 import frappe
 
 from school.api import stationery as api
+from school.patches import use_erpnext_stationery as migration
 from school.school.doctype.stationery_request.stationery_request import StationeryRequest
 from school.school.doctype.stationery_return.stationery_return import StationeryReturn
-from school.school.doctype.stock_audit.stock_audit import StockAudit
-from school.stationery import overview, reports, rules, stock
+from school.stationery import overview, reports, rules, setup, stock
 
 
 class Record(SimpleNamespace):
@@ -56,7 +56,6 @@ class TestStationery(TestCase):
 		)
 		self.line = Record(
 			name="line",
-			supply="SUP-1",
 			item="PEN",
 			uom="Nos",
 			rate=10,
@@ -81,24 +80,33 @@ class TestStationery(TestCase):
 			material_request=None,
 			stock_entry=None,
 		)
-		self.supply = Record(
-			doctype="Stationery Supply",
-			name="SUP-1",
-			is_active=1,
-			item="PEN",
+		self.rule = Record(
+			parent="PEN",
 			warehouse="Store",
-			uom="Nos",
-			company="School",
-			rate=10,
-			reorder_level=2,
+			warehouse_group="Store",
+			material_request_type="Purchase",
+			warehouse_reorder_level=2,
+			warehouse_reorder_qty=20,
+			custom_stationery_budget_rate=10,
 		)
+		self.parent = Record(name="KIT", is_stock_item=0, disabled=0)
 		self.docs = {
 			"Stationery Request": self.request,
 			"Stationery Budget": self.budget,
-			"Stationery Supply": self.supply,
 			"Warehouse": Record(disabled=0, is_group=0, company="School"),
 			"Item": Record(
-				is_stock_item=1, disabled=0, has_variants=0, has_batch_no=0, has_serial_no=0, stock_uom="Nos"
+				name="PEN",
+				item_name="Pen",
+				is_stock_item=1,
+				disabled=0,
+				has_variants=0,
+				has_batch_no=0,
+				has_serial_no=0,
+				stock_uom="Nos",
+				custom_is_stationery=1,
+				reorder_levels=[self.rule],
+				barcodes=[],
+				item_group="General",
 			),
 			"Academic Year": Record(closed_on=None, year_start_date="2026-06-01", year_end_date="2027-03-31"),
 		}
@@ -111,7 +119,11 @@ class TestStationery(TestCase):
 			self.entries.append(entry)
 			return entry
 
-		self.mock_get = Mock(side_effect=lambda dt, name, **kw: self.docs[dt])
+		self.mock_get = Mock(
+			side_effect=lambda dt, name, **kw: (
+				self.parent if dt == "Item" and name == "KIT" else self.docs[dt]
+			)
+		)
 		context = patch.multiple(
 			frappe,
 			session=self.user,
@@ -210,19 +222,16 @@ class TestStationery(TestCase):
 		self.assertNotEqual(key, rules.budget_key(self.request))
 		self.assertEqual(rules.money("1.005"), Decimal("1.01"))
 
-	def test_shortage_creates_only_draft_for_missing_units(self):
+	def test_shortage_leaves_procurement_to_erpnext(self):
 		self.approve(10)
-		with patch.object(stock, "bin_values", return_value={"actual_qty": 7, "reserved_stock": 2}):
-			with self.assertRaises(frappe.ValidationError):
-				unwrap(api.issue_stock)("SRQ-1")
-			self.assertFalse(self.entries)
-			unwrap(api.purchase_shortage)("SRQ-1")
-			self.db.get_value.return_value = Record(docstatus=0, status="Draft")
-			with self.assertRaises(frappe.ValidationError):
-				unwrap(api.purchase_shortage)("SRQ-1")
-		entry = self.entries[0]
-		self.assertEqual((entry.material_request_type, entry.items[0].qty), ("Purchase", 5))
-		entry.submit.assert_not_called()
+		with (
+			patch.object(stock, "bin_values", return_value={"actual_qty": 7, "reserved_stock": 2}),
+			self.assertRaises(frappe.ValidationError),
+		):
+			unwrap(api.issue_stock)("SRQ-1")
+		self.assertFalse(self.entries)
+		self.assertFalse(hasattr(api, "purchase_shortage"))
+		self.assertFalse(hasattr(api, "reorder_supply"))
 		self.assertEqual(self.budget.reserved_amount, 100)
 
 	def test_multiple_returns_at_original_rate(self):
@@ -231,7 +240,7 @@ class TestStationery(TestCase):
 		self.docs["Stock Entry"] = Record(
 			docstatus=1, purpose="Material Issue", items=[Record(item_code="PEN", basic_rate=7)]
 		)
-		doc = Record(flags=Record(), stationery_request="SRQ-1", items=[Record(supply="SUP-1", qty=3)])
+		doc = Record(flags=Record(), stationery_request="SRQ-1", items=[Record(item="PEN", qty=3)])
 		StationeryReturn.validate(doc)
 		StationeryReturn.before_submit(doc)
 		self.assertEqual(self.request.status, "Partially Returned")
@@ -251,41 +260,75 @@ class TestStationery(TestCase):
 			(self.request.status, self.budget.balance, self.line.qty_returned), ("Returned", 100, 8)
 		)
 
-	def test_kit_multiplier_and_scope(self):
-		self.docs["Stationery Kit"] = Record(
-			is_active=1, school_class="Class 5", academic_year="2026", items=[Record(supply="SUP-1", qty=2)]
+	def bundle(self):
+		self.docs["Product Bundle"] = Record(
+			disabled=0,
+			new_item_code="KIT",
+			custom_is_stationery_kit=1,
+			custom_school_class="Class 5",
+			custom_academic_year="2026",
+			items=[Record(item_code="PEN", qty=2, uom="Nos")],
 		)
-		self.request.kit = "KIT"
+		self.request.product_bundle = "KIT"
 		self.request.student_count = 15
+		return self.docs["Product Bundle"]
+
+	def test_kit_multiplier_and_scope(self):
+		bundle = self.bundle()
 		StationeryRequest.expand_kit(self.request)
-		self.assertEqual(self.request.items[0].qty_requested, 30)
-		self.request.school_class = "Other"
+		self.assertEqual((self.request.items[0].item, self.request.items[0].qty_requested), ("PEN", 30))
+		for field, value in [
+			("custom_school_class", "Other"),
+			("custom_academic_year", "2027"),
+			("disabled", 1),
+			("custom_is_stationery_kit", 0),
+		]:
+			with (
+				self.subTest(field=field),
+				patch.object(bundle, field, value),
+				self.assertRaises(frappe.ValidationError),
+			):
+				StationeryRequest.expand_kit(self.request)
+
+	def test_parent_and_component_constraints(self):
+		bundle = self.bundle()
+		self.parent.is_stock_item = 1
 		with self.assertRaises(frappe.ValidationError):
 			StationeryRequest.expand_kit(self.request)
-
-	def test_audit_zero_must_be_verified(self):
-		doc = Record(
-			items=[Record(item="PEN", counted_qty=0, counted=0, difference=-3, valuation_rate=2)],
-			company="School",
-			warehouse="Store",
-			audit_date="2026-12-24",
-		)
+		self.parent.is_stock_item = 0
+		bundle.items[0].uom = "Box"
 		with self.assertRaises(frappe.ValidationError):
-			StockAudit.before_submit(doc)
-		doc.items[0].counted = 1
-		StockAudit.before_submit(doc)
-		StockAudit.on_submit(doc)
-		self.assertEqual(self.entries[0].items[0].qty, 0)
-		self.entries[0].submit.assert_not_called()
-		doc.items[0].difference = 0
-		StockAudit.on_submit(doc)
-		self.assertEqual(len(self.entries), 1)
+			StationeryRequest.expand_kit(self.request)
+		with self.assertRaises(frappe.ValidationError):
+			setup.validate_bundle(bundle)
 
-	def test_missing_bin_is_low_and_unrelated_inventory_excluded(self):
-		other = Record(item_code="PEN", warehouse="Other", actual_qty=100)
-		with patch.object(frappe, "get_list", side_effect=[[self.supply], [other]]):
-			self.assertEqual(overview.low_stock_count(), 1)
-		self.assertEqual(self.supply.available, 0)
+	def test_ordinary_erpnext_masters_unaffected(self):
+		setup.validate_item(Record())
+		setup.validate_bundle(Record())
+		setup.validate_item(self.docs["Item"])
+		self.docs["Item"].reorder_levels.append(self.rule)
+		with self.assertRaises(frappe.ValidationError):
+			setup.validate_item(self.docs["Item"])
+
+	def stock_rows(self, bins):
+		with (
+			patch.object(overview, "visible_rules", return_value=[self.rule]),
+			patch.object(frappe, "get_all", return_value=[self.docs["Item"]]),
+			patch.object(frappe, "get_list", side_effect=[[Record(name="Store", company="School")], bins]),
+		):
+			return overview.catalogue_rows(stock=True)[0]
+
+	def test_projected_stock_and_group_rules(self):
+		self.assertTrue(self.stock_rows([]).low)
+		row = frappe._dict(item_code="PEN", warehouse="Store", actual_qty=1, projected_qty=9)
+		self.assertFalse(self.stock_rows([row]).low)
+		row.projected_qty = 2
+		self.assertTrue(self.stock_rows([row]).low)
+		self.rule.warehouse_group = "All Stores"
+		self.assertFalse(self.stock_rows([row]).low)
+		self.rule.warehouse_group = "Store"
+		self.rule.warehouse_reorder_level = self.rule.warehouse_reorder_qty = 0
+		self.assertFalse(self.stock_rows([]).low)
 
 	def test_consumption_counts_net_only(self):
 		self.line.qty_issued = 8
@@ -312,30 +355,85 @@ class TestStationery(TestCase):
 			self.assertIn("def execute(", (folder / (stub + ".py")).read_text())
 
 	def test_catalogue_is_authoritative_and_rejects_duplicates(self):
-		self.line.item = "OTHER"
+		self.line.rate = 99
 		self.line.uom = "Box"
-		rules.lines(self.request, "qty_requested")
-		self.assertEqual((self.line.item, self.line.uom), ("PEN", "Nos"))
-		self.request.items.append(Record(supply="SUP-1", qty_requested=1))
+		rules.prepare_lines(self.request)
+		self.assertEqual((self.line.rate, self.line.uom), (10, "Nos"))
+		self.request.items.append(Record(item="PEN", qty_requested=1))
 		with self.assertRaises(frappe.ValidationError):
-			rules.lines(self.request, "qty_requested")
+			rules.prepare_lines(self.request)
 		self.docs["Item"].has_batch_no = 1
 		with self.assertRaises(frappe.ValidationError):
-			rules.catalogue("SUP-1")
+			rules.catalogue("PEN", "Store")
 
-	def test_warehouse_reorder_threshold(self):
-		self.supply.reorder_qty = 12
-		self.supply.last_material_request = None
+	def test_unregistered_store_and_retired_item(self):
+		with self.assertRaises(frappe.ValidationError):
+			rules.catalogue("PEN", "Other")
+		self.docs["Item"].custom_is_stationery = 0
+		with self.assertRaises(frappe.ValidationError):
+			self.approve()
+
+	def test_rate_changes_do_not_reprice_submitted_requests(self):
+		self.rule.custom_stationery_budget_rate = 20
+		self.approve(5)
+		self.assertEqual(self.budget.reserved_amount, 50)
+
+	def test_scan_rejects_alternate_units_and_returns_stock_uom(self):
+		code = Record(parent="PEN", uom="Box")
 		with (
-			patch.object(api, "bin_values", return_value={"actual_qty": 3}),
-			self.assertRaises(frappe.ValidationError),
+			patch.object(api, "_eligible", return_value=["PEN"]),
+			patch.object(frappe, "get_all", return_value=[code]),
 		):
-			unwrap(api.reorder_supply)("SUP-1")
-		with patch.object(api, "bin_values", return_value={"actual_qty": 2}):
-			unwrap(api.reorder_supply)("SUP-1")
-		self.assertEqual(self.entries[0].items[0].qty, 12)
-		self.assertEqual(self.entries[0].items[0].warehouse, "Store")
-		self.entries[0].submit.assert_not_called()
+			with self.assertRaises(frappe.ValidationError):
+				unwrap(api.scan_item)("PN1", "Store")
+			code.uom = "Nos"
+			self.assertEqual(unwrap(api.scan_item)("PN1", "Store"), {"item": "PEN", "uom": "Nos"})
+
+	def test_link_search_never_queries_item_outside_permission_scope(self):
+		with patch.object(api, "_eligible", return_value=[]), patch.object(frappe, "get_all") as lookup:
+			self.assertEqual(unwrap(api.item_query)("Item", "P", "name", 0, 10, {"warehouse": "Store"}), [])
+			lookup.assert_not_called()
+
+	def test_migration_preserves_native_reorders_and_barcode(self):
+		item = self.docs["Item"]
+		self.rule.custom_stationery_budget_rate = 0
+		self.db.exists.return_value = False
+		old = Record(name="SUP", warehouse="Store", rate=7, scan_code="ABC", reorder_level=11, reorder_qty=70)
+		self.assertTrue(migration._configure_row(item, old, True, []))
+		self.assertFalse(migration._configure_row(item, old, True, []))
+		self.assertEqual(len(item.barcodes), 1)
+		self.assertEqual(
+			(
+				len(item.reorder_levels),
+				self.rule.warehouse_reorder_level,
+				self.rule.warehouse_reorder_qty,
+				self.rule.custom_stationery_budget_rate,
+			),
+			(1, 2, 20, 7),
+		)
+
+	def test_migration_never_activates_new_automatic_orders(self):
+		item = self.docs["Item"]
+		old = Record(name="SUP", warehouse="Second", rate=7, scan_code="", reorder_level=11, reorder_qty=70)
+		review = []
+		migration._configure_row(item, old, True, review)
+		new = item.reorder_levels[-1]
+		self.assertEqual((new.warehouse_reorder_level, new.warehouse_reorder_qty), (0, 0))
+		self.assertTrue(review)
+		old.warehouse = "Third"
+		migration._configure_row(item, old, False, review)
+		self.assertEqual(item.reorder_levels[-1].warehouse_reorder_qty, 70)
+
+	def test_kit_import_does_not_post_stock(self):
+		self.db.get_value.return_value = None
+		self.db.exists.return_value = False
+		kit = Record(name="KIT-1", kit_name="Test", is_active=1, academic_year="2026", school_class="Class 5")
+		with patch.object(frappe, "get_all", return_value=[]):
+			migration._move_kit(kit, [Record(item="PEN", qty=2, uom="Nos", idx=1)], [])
+		self.assertEqual([d.doctype for d in self.entries], ["Item", "Product Bundle"])
+		self.assertEqual(self.entries[0].is_stock_item, 0)
+		self.assertEqual(self.entries[1].items[0]["item_code"], "PEN")
+		self.db.set_value.assert_not_called()
 
 	def test_purchase_summary_excludes_other_pairs_and_nets_returns(self):
 		receipt = Record(name="PR-1", posting_date="2026-12-24", company="School", supplier="Dealer")
@@ -344,7 +442,8 @@ class TestStationery(TestCase):
 			for warehouse, value in (("Other", 500), ("Store", 100), ("Store", -10))
 		]
 		with (
-			patch.object(frappe, "get_list", side_effect=[[self.supply], [receipt]]),
+			patch.object(reports, "visible_rules", return_value=[self.rule]),
+			patch.object(frappe, "get_list", return_value=[receipt]),
 			patch.object(frappe, "get_all", return_value=items),
 		):
 			rows = reports.purchases({"from_date": "2026-12-01", "to_date": "2026-12-31"})[1]
@@ -354,7 +453,7 @@ class TestStationery(TestCase):
 	def test_doctype_metadata_matches_controller_paths(self):
 		base = Path(__file__).resolve().parents[1] / "school" / "doctype"
 		items = [*base.glob("stationery*/*.json"), *base.glob("stock_audit*/*.json")]
-		self.assertGreaterEqual(len(items), 10)
+		self.assertEqual(len(items), 5)
 		for path in items:
 			meta = json.loads(path.read_text())
 			self.assertEqual(meta["module"], "School")
@@ -367,3 +466,61 @@ class TestStationery(TestCase):
 				if field["fieldtype"] == "Table":
 					slug = field["options"].lower().replace(" ", "_")
 					self.assertTrue(json.loads((base / slug / (slug + ".json")).read_text())["istable"])
+
+	def test_upgrade_archives_old_counts_once(self):
+		from tempfile import TemporaryDirectory
+
+		self.db.exists.side_effect = lambda doctype, filters: filters["name"] == "Stock Audit"
+		self.db.table_exists.return_value = True
+		rows = [{"name": "COUNT-1", "warehouse": "Store", "reconciliation": "REC-1"}]
+		with (
+			TemporaryDirectory() as directory,
+			patch.object(frappe, "get_site_path", return_value=directory),
+			patch.object(frappe, "get_all", return_value=rows),
+		):
+			records = migration._snapshot()
+			self.assertEqual(records, {"Stock Audit": rows})
+			migration._snapshot()
+			files = list(Path(directory).glob("*.json"))
+			self.assertEqual(len(files), 1)
+			self.assertEqual(json.loads(files[0].read_text()), records)
+			self.assertEqual(files[0].stat().st_mode & 0o077, 0)
+		self.assertFalse(self.entries)
+
+	def test_clean_install_creates_only_custom_fields(self):
+		self.db.exists.return_value = False
+		with patch.object(setup, "create_custom_fields") as create:
+			migration.execute()
+		fields = create.call_args.args[0]
+		self.assertEqual(set(fields), {"Item", "Item Reorder", "Product Bundle"})
+		self.assertTrue(
+			all(row["fieldname"].startswith("custom_") for group in fields.values() for row in group)
+		)
+		self.assertFalse(self.entries)
+		self.db.set_value.assert_not_called()
+
+	def test_no_retired_links_in_workspace_or_reports(self):
+		root = Path(__file__).resolve().parents[1] / "school"
+		workspace = json.loads((root / "workspace/school_stationery/school_stationery.json").read_text())
+		links = {row["link_to"] for row in workspace["shortcuts"]}
+		self.assertTrue({"Item", "Product Bundle", "Stock Reconciliation", "Stock Settings"} <= links)
+		self.assertFalse(set(migration.LEGACY) & links)
+		for path in [*root.glob("report/*stationery*/*.json"), *root.glob("doctype/stationery*/*.json")]:
+			meta = json.loads(path.read_text())
+			self.assertNotIn(meta.get("ref_doctype"), migration.LEGACY)
+			for field in meta.get("fields", []):
+				self.assertNotIn(field.get("options"), migration.LEGACY)
+
+	def test_repeated_upgrade_links_only_unmapped_drafts(self):
+		kit = Record(name="KIT-1", kit_name="Test", is_active=1, academic_year="2026", school_class="Class 5")
+		self.db.get_value.return_value = "BUNDLE-1"
+		with patch.object(frappe, "get_all", return_value=["DRAFT-1"]) as fetch:
+			migration._move_kit(kit, [], [])
+		self.assertFalse(self.entries)
+		self.assertEqual(
+			fetch.call_args.kwargs["filters"],
+			{"docstatus": 0, "kit": "KIT-1", "product_bundle": ["is", "not set"]},
+		)
+		self.db.set_value.assert_called_once_with(
+			"Stationery Request", "DRAFT-1", "product_bundle", "BUNDLE-1", update_modified=False
+		)

@@ -3,7 +3,7 @@
 	"name": "Stationery Request Item",
 	"module": "School",
 	"engine": "InnoDB",
-	"modified": "2026-12-24 14:30:00.000000",
+	"modified": "2026-12-24 20:30:00.000000",
 	"creation": "2026-12-24 14:30:00.000000",
 	"owner": "Administrator",
 	"modified_by": "Administrator",
@@ -11,7 +11,6 @@
 	"is_submittable": 0,
 	"permissions": [],
 	"field_order": [
-		"supply",
 		"item",
 		"uom",
 		"qty_requested",
@@ -23,27 +22,18 @@
 	],
 	"fields": [
 		{
-			"fieldname": "supply",
-			"fieldtype": "Link",
-			"label": "Supply",
-			"columns": 3,
-			"options": "Stationery Supply",
-			"reqd": 1,
-			"in_list_view": 1
-		},
-		{
 			"fieldname": "item",
 			"fieldtype": "Link",
 			"label": "Item",
-			"fetch_from": "supply.item",
 			"options": "Item",
-			"read_only": 1
+			"columns": 3,
+			"reqd": 1,
+			"in_list_view": 1
 		},
 		{
 			"fieldname": "uom",
 			"fieldtype": "Link",
 			"label": "Stock UOM",
-			"fetch_from": "supply.uom",
 			"options": "UOM",
 			"read_only": 1
 		},

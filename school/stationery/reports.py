@@ -6,7 +6,7 @@ import frappe
 from frappe import _
 from frappe.utils import getdate
 
-from school.stationery.overview import catalogue_rows
+from school.stationery.overview import catalogue_rows, visible_rules
 from school.stationery.rules import STAFF, authorize, money, number, require
 
 
@@ -116,14 +116,19 @@ def budgets(filters: dict) -> tuple:
 
 
 def low_stock(filters: dict) -> tuple:
-	authorize(STAFF, "Stationery Supply")
+	authorize(STAFF, "Item")
 	rows = [r for r in catalogue_rows(select(filters, "company", "warehouse"), stock=True) if r.low]
 	fields = (
-		"name:Supply:@Stationery Supply|"
-		+ STOCK
-		+ "on_hand:On hand:Float|available:Available:Float|reorder_level:Reorder level:Float|reorder_qty:Order quantity:Float"
+		STOCK
+		+ "on_hand:On hand:Float|available:Available:Float|projected_qty:Projected:Float|material_request_type:Request type:Data|reorder_level:Reorder level:Float|reorder_qty:Order quantity:Float"
 	)
-	return columns(fields), rows, None, None, summary(rows, "Low stock lines")
+	return (
+		columns(fields),
+		rows,
+		_("Local reorder rules use ERPNext projected quantity. Check group rules in ERPNext."),
+		None,
+		summary(rows, "Low stock lines"),
+	)
 
 
 def _children(parents: dict, doctype: str, fields: list) -> list:
@@ -201,16 +206,11 @@ def by_department(filters: dict) -> tuple:
 
 
 def purchases(filters: dict) -> tuple:
-	authorize(STAFF, "Stationery Supply")
+	authorize(STAFF, "Item")
 	authorize(STAFF, "Purchase Receipt")
 	pairs = {
-		(s.item, s.warehouse)
-		for s in frappe.get_list(
-			"Stationery Supply",
-			filters=select(filters, "company", "warehouse"),
-			fields=["item", "warehouse"],
-			limit_page_length=0,
-		)
+		(r.parent, r.warehouse)
+		for r in visible_rules(select(filters, "company", "warehouse"), historical=True)
 	}
 	receipts = {
 		r.name: r

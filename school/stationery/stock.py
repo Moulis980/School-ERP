@@ -2,9 +2,8 @@
 
 import frappe
 from frappe.model.document import Document
-from frappe.utils import getdate, nowdate
 
-from school.stationery.rules import STORES, authorize, catalogue, number, require
+from school.stationery.rules import STORES, authorize, check_snapshot, number, require
 
 
 def bin_values(item: str, warehouse: str) -> dict:
@@ -34,11 +33,7 @@ def shortages(request: Document) -> list[dict]:
 	for row in sorted(request.items, key=lambda line: line.item):
 		if not row.qty_approved:
 			continue
-		supply = catalogue(row.supply)
-		require(
-			(row.item, row.uom, request.warehouse) == (supply.item, supply.uom, supply.warehouse),
-			"Supply changed after approval. Review this request.",
-		)
+		check_snapshot(row, request.warehouse)
 		free = available(bin_values(row.item, request.warehouse))
 		missing = number(row.qty_approved) - number(free)
 		if missing > 0:
@@ -68,39 +63,3 @@ def post_stock(request: Document, rows: list[dict], *, receipt: bool = False) ->
 	entry.insert()
 	entry.submit()
 	return entry.name
-
-
-def draft_purchase(source: Document, rows: list[dict], due: str | None = None) -> str:
-	"""Route procurement through ERPNext's purchase approvals and supplier selection."""
-	require(rows, "No shortage to purchase.")
-	date = max(getdate(due or nowdate()), getdate(nowdate()))
-	draft = frappe.new_doc("Material Request")
-	draft.update(
-		{
-			"company": source.company,
-			"material_request_type": "Purchase",
-			"schedule_date": date,
-			"set_warehouse": source.warehouse,
-			"title": f"{source.doctype} {source.name}",
-		}
-	)
-	for row in rows:
-		draft.append(
-			"items",
-			{
-				**row,
-				"stock_uom": row["uom"],
-				"conversion_factor": 1,
-				"schedule_date": date,
-				"warehouse": source.warehouse,
-			},
-		)
-	draft.insert()
-	return draft.name
-
-
-def pending_purchase(name: str | None) -> bool:
-	if not name:
-		return False
-	state = frappe.db.get_value("Material Request", name, ["docstatus", "status"], as_dict=True)
-	return bool(state and state.docstatus != 2 and state.status not in ("Stopped", "Received", "Completed"))

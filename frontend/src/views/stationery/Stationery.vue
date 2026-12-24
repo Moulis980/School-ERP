@@ -9,6 +9,8 @@ interface Supply {
   uom: string
   warehouse: string
   available?: number
+  projected_qty?: number
+  check_warehouse?: string
   on_hand?: number
   low?: boolean
   reorder_level: number
@@ -20,7 +22,6 @@ interface RequestRow {
   expected_date: string
   warehouse: string
   stock_entry?: string
-  material_request?: string
 }
 interface Summary {
   supplies: Supply[]
@@ -29,6 +30,8 @@ interface Summary {
   approved: number
   low_stock: number | null
   company_totals: Record<string, { stock_value: number; consumption: number }>
+  read_item: boolean
+  read_bundle: boolean
   stock_visible: boolean
   staff: boolean
   store: boolean
@@ -47,12 +50,16 @@ const titles: Record<string, string> = {
 }
 const destinations: Record<string, string[]> = {
   purchases: ['Material Request', 'Purchase Order', 'Purchase Receipt', 'Purchase Invoice'],
-  suppliers: ['Supplier'], kits: ['Stationery Kit'], budgets: ['Stationery Budget'],
-  audits: ['Stock Audit', 'Stock Reconciliation'], movements: ['Stock Entry', 'Stationery Return'],
-  scan: ['Stationery Request', 'Stationery Return', 'Stock Audit'], import: ['Data Import', 'Stock Reconciliation'],
+  suppliers: ['Supplier'], kits: ['Product Bundle'], budgets: ['Stationery Budget'],
+  audits: ['Stock Reconciliation'], movements: ['Stock Entry', 'Stationery Return'],
+  scan: ['Stationery Request', 'Stationery Return', 'Stock Reconciliation'], import: ['Data Import', 'Stock Reconciliation'],
   issue: ['Stationery Return', 'Stock Entry'],
 }
-const entries = computed(() => destinations[page.value] || [])
+const entries = computed(() => {
+  if (page.value === 'kits' && !data.value?.read_bundle) return ['Stationery Request']
+  if (page.value === 'items' && data.value?.read_item) return ['Item']
+  return destinations[page.value] || []
+})
 const desk = (type: string, name?: string) => '/desk/' + type.toLowerCase().replaceAll(' ', '-') +
   (name ? '/' + encodeURIComponent(name) : '')
 const matches = (text: string) => text.toLowerCase().includes(query.value.trim().toLowerCase())
@@ -60,11 +67,10 @@ const supplies = computed(() => (data.value?.supplies || []).filter(row =>
   (!lowOnly.value || row.low) && matches(row.supply_label + ' ' + row.warehouse)))
 const requests = computed(() => (data.value?.requests || []).filter(row => {
   if (page.value === 'issue' && !['Approved', 'Partially Approved', 'Issued', 'Partially Returned'].includes(row.status)) return false
-  if (page.value === 'purchases' && !row.material_request) return false
   if (page.value === 'movements' && !row.stock_entry) return false
   return matches([row.name, row.requested_by, row.status, row.warehouse].join(' '))
 }))
-const showRequests = computed(() => ['overview', 'requests', 'issue', 'movements', 'purchases'].includes(page.value))
+const showRequests = computed(() => ['overview', 'requests', 'issue', 'movements'].includes(page.value))
 const showItems = computed(() => ['overview', 'items'].includes(page.value))
 const amount = (value: number) => value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 async function refresh() {
@@ -105,8 +111,11 @@ watch(page, () => { query.value = ''; lowOnly.value = false; void refresh() })
           {{ amount(values.consumption) }} at budget rates, in company currency
         </p>
       </section>
-      <p v-if="page === 'scan'">Open a draft below. Use Scan to add a single unit by barcode or camera.</p>
-      <p v-if="page === 'import'">Import the catalogue using Stationery Supply. Use Stock Reconciliation for opening balances.</p>
+      <p v-if="page === 'scan'">Use an Item barcode on a draft request or return. For counts use the scanner in Stock Reconciliation.</p>
+      <p v-if="page === 'import'">Import stationery through ERPNext Item and its Auto re-order rows. Use Stock Reconciliation for opening balances.</p>
+      <p v-if="page === 'kits'">Select a Product Bundle for the class and academic year on a request. Enter the student count to calculate quantities.</p>
+      <p v-if="page === 'purchases'">Check existing Material Requests and incoming orders. ERPNext uses projected stock for automatic replenishment.</p>
+      <p v-if="page === 'audits'">Enter physical counts and review differences in ERPNext Stock Reconciliation before submitting.</p>
       <nav v-if="entries.length" aria-label="Desk actions" class="flex flex-wrap gap-2">
         <a v-for="type in entries" :key="type" :href="desk(type)"
           class="rounded-lg border border-teal-700 bg-white px-4 py-3 text-sm font-medium text-teal-800">Open {{ type }} ↗</a>
@@ -128,18 +137,18 @@ watch(page, () => { query.value = ''; lowOnly.value = false; void refresh() })
       <section v-if="showItems" class="overflow-x-auto rounded-xl border bg-white p-4">
         <div class="mb-3 flex justify-between">
           <h2 class="font-semibold">Supplies</h2>
-          <label v-if="data.stock_visible" class="text-sm"><input v-model="lowOnly" type="checkbox"> Low stock only</label>
+          <label v-if="data.stock_visible" class="text-sm"><input v-model="lowOnly" type="checkbox"> Low local stock only</label>
         </div>
         <table class="w-full whitespace-nowrap text-left text-sm">
           <thead class="text-slate-500"><tr><th>Item and warehouse</th><th>Unit</th>
-            <template v-if="data.stock_visible"><th>On hand</th><th>Available</th><th>Reorder at</th></template>
+            <template v-if="data.stock_visible"><th>On hand</th><th>Available</th><th>Projected</th><th>Reorder at</th></template>
           </tr></thead>
-          <tbody><tr v-for="row in supplies" :key="row.name" class="border-t">
-            <td class="py-3 pr-6"><a class="text-teal-800 underline" :href="desk('Stationery Supply', row.name)">{{ row.supply_label }}</a></td>
+          <tbody><tr v-for="row in supplies" :key="JSON.stringify([row.name, row.warehouse])" class="border-t">
+            <td class="py-3 pr-6"><a v-if="data.read_item" class="text-teal-800 underline" :href="desk('Item', row.name)">{{ row.supply_label }}</a><span v-else>{{ row.supply_label }}</span></td>
             <td class="pr-6">{{ row.uom }}</td>
             <template v-if="data.stock_visible">
-              <td>{{ row.on_hand }}</td><td :class="row.low ? 'font-semibold text-amber-800' : ''">{{ row.available }} {{ row.low ? ' · Low' : '' }}</td>
-              <td>{{ row.reorder_level }}</td>
+              <td>{{ row.on_hand }}</td><td>{{ row.available }}</td><td :class="row.low ? 'font-semibold text-amber-800' : ''">{{ row.projected_qty }} {{ row.low ? ' · Low' : '' }}</td>
+              <td>{{ row.reorder_level }}<span v-if="row.check_warehouse !== row.warehouse"> · {{ row.check_warehouse }}</span></td>
             </template>
           </tr></tbody>
         </table>
