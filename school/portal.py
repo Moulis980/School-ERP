@@ -17,7 +17,7 @@ PAGES = {
 def get_portal_context(context: dict, page: str) -> None:
 	"""Resolve access before reading any school records, including on direct visits."""
 	context.no_cache = 1
-	context.show_sidebar = False
+	context.show_sidebar = True
 	user = frappe.session.user
 	if user == "Guest":
 		frappe.local.flags.redirect_location = "/login?redirect-to=/" + page
