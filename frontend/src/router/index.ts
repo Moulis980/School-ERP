@@ -4,7 +4,7 @@ import { useAuthStore } from '@/stores/auth'
 // Layouts
 const MainLayout = () => import('@/layouts/MainLayout.vue')
 const AuthLayout = () => import('@/layouts/AuthLayout.vue')
-const PortalLayout = () => import('@/layouts/PortalLayout.vue')
+import { NAV } from '@/components/layout/nav'
 
 // Auth pages
 const Login = () => import('@/views/auth/Login.vue')
@@ -31,15 +31,7 @@ const AcademicConfiguration = () => import('@/views/academic/Configuration.vue')
 
 const Stationery = () => import('@/views/stationery/Stationery.vue')
 
-// Placeholder views for routes that don't exist yet
-const Placeholder = () => import('@/views/Placeholder.vue')
-
-interface RouteMeta {
-  public?: boolean
-  requiresAuth?: boolean
-  role?: string | string[]
-  permission?: string | string[]
-}
+const Campus = () => import('@/views/Campus.vue')
 
 const routes: RouteRecordRaw[] = [
   {
@@ -80,39 +72,12 @@ const routes: RouteRecordRaw[] = [
           : ['purchases', 'suppliers', 'budgets', 'audits', 'movements'].includes(page)
             ? 'stationery.staff' : 'stationery.view' },
       })),
-      // Other modules (placeholders)
-      { path: 'uniforms', component: Placeholder, name: 'uniforms', meta: { permission: 'uniforms.view' } },
-      { path: 'uniforms/stock', component: Placeholder, name: 'uniforms-stock', meta: { permission: 'uniforms.view' } },
-      { path: 'uniforms/items', component: Placeholder, name: 'uniforms-items', meta: { permission: 'uniforms.view' } },
-      { path: 'uniforms/orders', component: Placeholder, name: 'uniforms-orders', meta: { permission: 'uniforms.view' } },
-      { path: 'fees', component: Placeholder, name: 'fees', meta: { permission: ['fees.view', 'transport.fees.view'] } },
-      { path: 'fees/collect', component: Placeholder, name: 'fees-collect', meta: { permission: 'fees.collect' } },
-      { path: 'fees/accounts', component: Placeholder, name: 'fees-accounts', meta: { permission: ['fees.view', 'transport.fees.view'] } },
-      { path: 'fees/payments', component: Placeholder, name: 'fees-payments', meta: { permission: 'fees.view' } },
-      { path: 'fees/defaulters', component: Placeholder, name: 'fees-defaulters', meta: { permission: 'fees.view' } },
-      { path: 'transport', component: Placeholder, name: 'transport', meta: { permission: 'transport.view' } },
-      { path: 'library', component: Placeholder, name: 'library', meta: { permission: 'library.view' } },
-      { path: 'hostel', component: Placeholder, name: 'hostel', meta: { permission: 'hostel.view' } },
-      { path: 'assets', component: Placeholder, name: 'assets', meta: { permission: 'assets.view' } },
-      { path: 'hr', component: Placeholder, name: 'hr', meta: { permission: 'hr.view' } },
-      { path: 'reports', component: Placeholder, name: 'reports', meta: { permission: 'reports.view' } },
-      { path: 'settings', component: Placeholder, name: 'settings', meta: { permission: 'settings.manage' } },
-    ],
-  },
-  {
-    path: '/parent',
-    component: PortalLayout,
-    meta: { requiresAuth: true, role: 'Parent' },
-    children: [
-      { path: '', component: Placeholder, name: 'parent-dashboard' },
-    ],
-  },
-  {
-    path: '/driver',
-    component: PortalLayout,
-    meta: { requiresAuth: true, role: 'Driver' },
-    children: [
-      { path: '', component: Placeholder, name: 'driver-dashboard' },
+      ...['uniforms','fees','office','teaching','transport','library','hostel','assets','hr','reports','circulars','settings'].map(name => ({
+        path: name + '/:subpath(.*)*', name, component: Campus, meta: { permission: name + '.view' },
+      })),
+      ...['parent','driver','teacher'].map(name => ({
+        path: name, component: Campus, beforeEnter: () => { window.location.replace('/' + name); return false },
+      })),
     ],
   },
   {
@@ -151,6 +116,14 @@ router.beforeEach(async (to, from, next) => {
       return next({ name: 'login', query: { redirect: to.fullPath } })
     }
     
+    if (to.name === 'dashboard' && !authStore.hasPermission('dashboard.view')) {
+      const first = NAV.find(item => authStore.hasPermission(item.perm))
+      if (first) return next(first.href)
+      if (authStore.hasRole(['Parent','Teacher','Driver'])) {
+        window.location.replace(authStore.hasRole('Driver') ? '/driver' : '/school_portal')
+        return next(false)
+      }
+    }
     if (to.meta.role) {
       const role = to.meta.role as string | string[]
       const hasRole = authStore.hasRole(role)

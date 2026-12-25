@@ -49,22 +49,33 @@ const stats = computed(() => {
   if (!dashboardData.value) return []
   const d = dashboardData.value
   return [
-    d.fees && { label: 'Collected Today', value: d.fees.collected_today, icon: IndianRupee, color: 'green', href: '/fees/payments' },
-    d.fees && { label: 'Pending Dues', value: d.fees.pending_dues, icon: IndianRupee, color: 'red', href: '/fees/defaulters' },
-    d.students && { label: 'Active Students', value: d.students.total_active, icon: GraduationCap, color: 'blue', href: '/students' },
-    d.transport && { label: 'Bus Seats Filled', value: `${d.transport.seats_filled} / ${d.transport.seats_total}`, icon: Bus, color: 'indigo', href: '/transport/buses' },
-    d.staff && { label: 'Total Staff', value: d.staff.total, icon: Users, color: 'purple', href: '/hr/staff' },
-    d.stationery && { label: 'Low Stock Items', value: d.stationery.low_stock_count, icon: AlertTriangle, color: 'amber', href: '/stationery/items?stock=low' },
+    d.fees && { label: 'Collected Today', value: d.fees.collected_today, icon: IndianRupee, color: 'green', href: '/school/fees?record=Payment%20Entry' },
+    d.fees && { label: 'Pending Dues', value: d.fees.pending_dues, icon: IndianRupee, color: 'red', href: '/desk/query-report/Outstanding%20Fee%20Report' },
+    d.students && { label: 'Active Students', value: d.students.total_active, icon: GraduationCap, color: 'blue', href: '/school/students' },
+    d.transport && { label: 'Bus Seats Filled', value: `${d.transport.seats_filled} / ${d.transport.seats_total}`, icon: Bus, color: 'indigo', href: '/school/transport' },
+    d.staff && { label: 'Total Staff', value: d.staff.total, icon: Users, color: 'purple', href: '/school/hr' },
+    d.stationery && { label: 'Low Stock Items', value: d.stationery.low_stock_count, icon: AlertTriangle, color: 'amber', href: '/school/stationery/items?stock=low' },
   ].filter(Boolean)
 })
 
+const campusStats = computed(() => {
+  const data = dashboardData.value?.campus || {}
+  return [
+    { label: 'Admissions', value: data.pending_applications, hint: 'Awaiting review', href: '/school/office' },
+    { label: 'Uniform requests', value: data.pending_uniforms, hint: 'Awaiting review', href: '/school/uniforms' },
+    { label: 'Transport documents', value: data.transport_expiry, hint: 'Expiring within 30 days', href: '/school/transport?record=Transport%20Document' },
+    { label: 'Library loans', value: data.overdue_books, hint: 'Past due', href: '/desk/query-report/School%20Overdue%20Books' },
+    { label: 'Hostel returns', value: data.late_returns, hint: 'Overdue outpasses', href: '/school/hostel?record=Hostel%20Outpass' },
+  ].filter(item => item.value != null)
+})
+
 const quickActions = [
-  { label: 'Add Student', icon: Plus, href: '/students/new', perm: 'students.manage' },
-  { label: 'Collect Fee', icon: HandCoins, href: '/fees/collect', perm: 'fees.collect' },
-  { label: 'Mark Attendance', icon: ClipboardCheck, href: '/attendance/mark', perm: 'attendance.manage' },
-  { label: 'Stationery Request', icon: PencilRuler, href: '/stationery/requests', perm: 'stationery.request' },
-  { label: 'Uniform Order', icon: Shirt, href: '/uniforms/orders/new', perm: 'uniforms.orders' },
-  { label: 'Issue Book', icon: BookOpen, href: '/library/issue', perm: 'library.circulate' },
+  { label: 'Add Student', icon: Plus, href: '/school/students/new', perm: 'students.manage' },
+  { label: 'Student fees', icon: HandCoins, href: '/school/fees', perm: 'fees.view' },
+  { label: 'Mark Attendance', icon: ClipboardCheck, href: '/school/attendance/mark', perm: 'attendance.manage' },
+  { label: 'Stationery Request', icon: PencilRuler, href: '/school/stationery/requests', perm: 'stationery.request' },
+  { label: 'Uniform requests', icon: Shirt, href: '/school/uniforms', perm: 'uniforms.view' },
+  { label: 'Library loans', icon: BookOpen, href: '/school/library', perm: 'library.view' },
 ]
 
 const permittedQuickActions = computed(() => {
@@ -79,7 +90,7 @@ const permittedQuickActions = computed(() => {
         <h1 class="text-2xl font-bold text-ink dark:text-white">Dashboard</h1>
         <p class="text-sm text-muted mt-1">School status overview</p>
       </div>
-      <div class="flex gap-2">
+      <div class="flex flex-wrap gap-2">
         <a v-for="qa in permittedQuickActions" :key="qa.label" :href="qa.href" class="btn-primary flex items-center gap-2">
           <component :is="qa.icon" class="w-4 h-4" />
           {{ qa.label }}
@@ -108,16 +119,7 @@ const permittedQuickActions = computed(() => {
         />
       </div>
       
-      <StatStrip 
-        :items="[
-          { label: 'Stationery Stock Value', value: dashboardData?.stationery?.stock_value || '₹0', hint: `${dashboardData?.stationery?.total_items || 0} items`, href: '/stationery/items' },
-          { label: 'Low Stock Alerts', value: dashboardData?.stationery?.low_stock_count || 0, hint: `${dashboardData?.stationery?.pending_requests || 0} pending requests`, href: '/stationery/items?stock=low' },
-          { label: 'Uniform Orders', value: dashboardData?.uniforms?.open_orders || 0, hint: `${dashboardData?.uniforms?.ready_for_pickup || 0} ready for pickup`, href: '/uniforms/orders' },
-          { label: 'Transport Alerts', value: (dashboardData?.transport?.docs_expiring || 0) + (dashboardData?.transport?.buses_due_service || 0), hint: 'Documents & maintenance', href: '/transport/documents' },
-          { label: 'Library Overdue', value: dashboardData?.library?.overdue || 0, hint: 'Books overdue', href: '/library/loans?tab=overdue' },
-          { label: 'Hostel Alerts', value: dashboardData?.hostel?.overdue_outpasses || 0, hint: 'Overdue outpasses', href: '/hostel/outpasses' },
-        ]" 
-      />
+      <StatStrip v-if="campusStats.length" :items="campusStats" />
     </div>
   </div>
 </template>

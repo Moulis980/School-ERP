@@ -27,6 +27,12 @@ def _generate_drafts(structure: str, student: str | None, instalment_no: int) ->
 		"status": "Active",
 		"docstatus": ["!=", 2],
 	}
+	if plan.get("custom_school_service"):
+		service = plan.custom_school_service
+		_require(service in ("Transport", "Hostel"), "Unknown service.")
+		allocated = frappe.get_list(service + " Allocation", filters={"fee_structure":structure,"docstatus":1}, pluck="student",limit=0)
+		_require(allocated and (not student or student in allocated),"No submitted allocation for this service.")
+		filters["name"] = ["in", allocated]
 	if student:
 		filters["name"] = student
 	roster = frappe.get_list("Student", filters=filters, fields=["name", "customer"], limit=0)

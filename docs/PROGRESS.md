@@ -1,6 +1,10 @@
 # School ERP Implementation Progress
 
-## Project Status: Phase 0 Complete
+## Campus implementation, 25 December 2026
+
+The current implementation includes the academic core, attendance, fees and stationery plus the School Campus workspace, admissions, teaching, uniforms, transport, library, residence, asset checks, native HR links, reports and portal actions. See [Campus setup and acceptance](CAMPUS.md) for configuration, limits and remaining site checks. The initial planning record below predates implementation.
+
+## Historical planning baseline
 
 **Last Updated**: 2026-12-05  
 **Current Phase**: Phase 0 - Environment & Requirement Analysis  

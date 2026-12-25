@@ -1,5 +1,7 @@
 # School ERP Deployment Guide
 
+Use [Campus setup and acceptance](CAMPUS.md) for the current Vue output directory, site migration, controller checks and role tests.
+
 ## Overview
 
 This guide covers production deployment of the School ERP application on a Frappe Bench environment.

@@ -1,0 +1,2 @@
+<details><summary>{{ _("Upcoming timetable") }} ({{ lessons | length }})</summary>
+{% for slot in lessons %}<p>{{ slot.starts_at | e }} · {{ slot.session_type | e }} · {{ slot.subject | e }} · {{ slot.room | e }}</p>{% endfor %}</details>

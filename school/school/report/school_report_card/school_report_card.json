@@ -1,0 +1,22 @@
+{
+	"doctype": "Report",
+	"report_type": "Script Report",
+	"name": "School Report Card",
+	"report_name": "School Report Card",
+	"ref_doctype": "School Result",
+	"module": "School",
+	"is_standard": "Yes",
+	"disabled": 0,
+	"modified": "2026-12-25 19:35:00.000000",
+	"roles": [
+		{
+			"role": "School Administrator"
+		},
+		{
+			"role": "Principal"
+		},
+		{
+			"role": "Teacher"
+		}
+	]
+}

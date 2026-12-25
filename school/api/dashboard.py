@@ -49,7 +49,7 @@ def _permission_name_filter(doctype: str, alias: str, user: str = None):
 @frappe.whitelist()
 def get_dashboard_data() -> Dict[str, Any]:
 	"""Get dashboard KPIs"""
-	if not frappe.has_permission("Student", "read"):
+	if not (frappe.has_permission("Student", "read") and {"School Administrator","Principal"} & set(frappe.get_roles())):
 		frappe.throw(_("Not permitted"), frappe.PermissionError)
 
 	# Total active students
@@ -150,14 +150,16 @@ def get_dashboard_data() -> Dict[str, Any]:
 	""", today)
 	low_attendance_count = len(low_attendance_rows)
 
-	transport_allocations = (frappe.db.count("Transport Allocation", {"status": "Active"})
-		if frappe.db.exists("DocType", "Transport Allocation") else 0)
-	bus_capacity = 0
-	if frappe.db.exists("DocType", "Vehicle") and frappe.get_meta("Vehicle").has_field("is_bus") and frappe.get_meta("Vehicle").has_field("seating_capacity"):
-		bus_capacity = frappe.db.sql("SELECT SUM(seating_capacity) FROM `tabVehicle` WHERE is_bus=1")[0][0] or 0
-	total_staff = frappe.db.count("Employee", {"status": "Active"}) if frappe.db.exists("DocType", "Employee") else 0
+	transport_allocations = bus_capacity = 0
+	if frappe.has_permission("Transport Allocation","read"):
+		transport_allocations = len(frappe.get_list("Transport Allocation",filters={"docstatus":1,"start_date":["<=",today],"end_date":[">=",today]},pluck="name",limit=0))
+		buses = frappe.get_list("School Bus Route",pluck="vehicle",limit=0)
+		if buses:
+			bus_capacity = sum(c or 0 for c in frappe.get_all("Vehicle", filters={"name": ["in", buses]}, pluck="custom_school_seats"))
+	from school.campus.dashboard import summary
+	campus = summary(today)
 
-	from school.stationery.overview import low_stock_count
+	from school.stationery.overview import low_stock_count, stock_visible
 
 	return {
 		"students": {
@@ -179,24 +181,23 @@ def get_dashboard_data() -> Dict[str, Any]:
 		"fees": {
 			"collected_today": collected_today,
 			"pending_dues": pending_dues
-		},
+		} if company and staff_can_read() else None,
 		"transport": {
 			"seats_filled": transport_allocations,
 			"seats_total": bus_capacity
 		},
-		"staff": {
-			"total": total_staff
-		},
+		"campus": campus,
+		"staff": {"total":campus["active_staff"]} if "active_staff" in campus else None,
 		"stationery": {
 			"low_stock_count": low_stock_count()
-		}
+		} if stock_visible() else None
 	}
 
 
 @frappe.whitelist()
 def get_needs_attention() -> List[Dict[str, Any]]:
 	"""Get items needing attention"""
-	if not frappe.has_permission("Student", "read"):
+	if not (frappe.has_permission("Student", "read") and {"School Administrator","Principal"} & set(frappe.get_roles())):
 		frappe.throw(_("Not permitted"), frappe.PermissionError)
 
 	items = []
@@ -226,7 +227,7 @@ def get_needs_attention() -> List[Dict[str, Any]]:
 			"label": "Unmarked Attendance",
 			"detail": f"{sec.class_name} - {sec.section_name}",
 			"value": "Today",
-			"href": f"/attendance/mark?class={sec.class_name}&section={sec.section_name}"
+			"href": "/school/attendance/mark"
 		})
 
 	# Low attendance students (below 75%)
@@ -253,7 +254,7 @@ def get_needs_attention() -> List[Dict[str, Any]]:
 			"label": "Low Attendance",
 			"detail": f"{stu.student_name} ({stu.admission_no})",
 			"value": f"{stu.pct}%",
-			"href": f"/students/{stu.name}"
+			"href": f"/school/students/{stu.name}"
 		})
 
 	from school.fee_ledger import ledger, staff_can_read

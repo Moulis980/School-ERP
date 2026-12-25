@@ -29,11 +29,6 @@ const uiStore = useUIStore(pinia)
 // Initialize theme from localStorage or system preference
 themeStore.init()
 
-// Check for existing session on app mount
-authStore.fetchSession().catch(() => {
-  // Session fetch failed, user will be redirected to login by route guards
-})
-
 // Global error handler
 app.config.errorHandler = (err, instance, info) => {
   console.error('Global error:', err, info)

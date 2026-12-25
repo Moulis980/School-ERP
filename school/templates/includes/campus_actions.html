@@ -1,0 +1,41 @@
+<p role="status" id="school-action-status"></p>
+<script>
+(() => {
+  const status = document.getElementById('school-action-status');
+  async function send(button, method, body) {
+    button.disabled = true;
+    try {
+      if (body.action === 'locate') {
+        const {coords} = await new Promise((ok,fail) => navigator.geolocation.getCurrentPosition(ok,fail,{timeout:15000}));
+        body.latitude = coords.latitude;
+        body.longitude = coords.longitude;
+      }
+      const result = await fetch('/api/method/school.api.campus.' + method, {
+        method:'POST', credentials:'same-origin',
+        headers:{'Content-Type':'application/json','X-Frappe-CSRF-Token':frappe.csrf_token},
+        body:JSON.stringify(body)
+      });
+      const data = await result.json();
+      if (!result.ok || data.exc) {
+        let message = 'Unable to save. Refresh and check your access and entries.';
+        if (data._server_messages) message = JSON.parse(JSON.parse(data._server_messages)[0]).message;
+        throw new Error(message);
+      }
+      if (method === 'apply') {
+        button.form.reset();
+        status.textContent = 'Application received. Reference ' + data.message;
+      } else window.location.reload();
+    } catch (error) {
+      status.textContent = error.message;
+      status.scrollIntoView({block:'center'});
+    } finally { button.disabled = false; }
+  }
+  document.querySelectorAll('button[data-trip]').forEach(button => button.addEventListener('click', () => send(button, 'trip_action', {...button.dataset})));
+  document.querySelectorAll('form[data-campus]').forEach(form => form.addEventListener('submit', event => {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(form));
+    if (data.quantity) data.quantity = Number(data.quantity);
+    send(form.querySelector('button'), form.dataset.campus, data);
+  }));
+})();
+</script>

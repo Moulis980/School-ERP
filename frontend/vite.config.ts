@@ -4,9 +4,10 @@ import path from 'path'
 
 export default defineConfig({
   plugins: [vue()],
-  base: '/assets/school/',
+  base: '/assets/school/campus/',
   build: {
-    outDir: '../public',
+    outDir: '../school/public/campus',
+    emptyOutDir: true,
     manifest: true,
     rollupOptions: {
       input: 'src/main.ts',
@@ -17,7 +18,7 @@ export default defineConfig({
       }
     },
     minify: 'esbuild',
-    sourcemap: true
+    sourcemap: false
   },
   resolve: {
     alias: {

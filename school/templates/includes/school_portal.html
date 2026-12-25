@@ -38,6 +38,7 @@
       <p>{{ _("Today’s attendance for active students. Expand a section to see its roster.") }}</p>
     {% endif %}
   </header>
+  {% for note in circulars %}<article><h3>{{ note.subject | e }}</h3><p>{{ note.message | e }}</p></article>{% endfor %}
   {% if portal_pages | length > 1 %}
   <nav aria-label="{{ _('School pages') }}">
     {% for key, label in portal_pages.items() %}
@@ -70,6 +71,7 @@
         </article>
         {% else %}<p>{{ _("No posted fees.") }}</p>{% endfor %}
       </details>
+      {% include "templates/includes/campus_family.html" %}
       {% if child.recent %}
       <details open>
         <summary>{{ _("Attendance history") }}</summary>
@@ -93,6 +95,7 @@
       <div>{{ _("Unmarked") }}<strong>{{ total_pending }}</strong></div>
     </div>
     {% for group in sections_data %}
+      {% set lessons = group.lessons %}{% include "templates/includes/school_week.html" %}
     <article>
       <h2>{{ (group.class_label or _("Class")) | e }} · {{ group.section_name | e }}</h2>
       <p>{{ _("Present") }} {{ group.present }} · {{ _("Absent") }} {{ group.absent }}{% for status, count in group.other_marks.items() %} · {{ _(status) | e }} {{ count }}{% endfor %} · {{ _("Unmarked") }} {{ group.pending }}</p>
@@ -107,3 +110,5 @@
     {% else %}<article><p>{{ _("No active sections are available for this account.") }}</p></article>{% endfor %}
   {% endif %}
 </section>
+
+{% if portal_page == "parent" %}{% include "templates/includes/campus_actions.html" %}{% endif %}

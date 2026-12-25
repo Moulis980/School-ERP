@@ -49,19 +49,12 @@ export function useApi() {
     try {
       const response = await fetch(url, options)
       
-      if (response.status === 401 || response.status === 403) {
+      if (response.status === 401 && !endpoint.endsWith('/method/login') && !endpoint.endsWith('navigation.session')) {
         await authStore.fetchSession()
         if (!authStore.isAuthenticated) {
           window.location.href = `/school/login?redirect=${encodeURIComponent(window.location.pathname)}`
           throw new Error('Session expired')
         }
-        // Retry once after session refresh
-        options.headers = {
-          ...options.headers,
-          'X-Frappe-CSRF-Token': authStore.csrfToken,
-        }
-        const retryResponse = await fetch(url, options)
-        return handleResponse<T>(retryResponse)
       }
       
       return handleResponse<T>(response)
@@ -99,7 +92,7 @@ export function useApi() {
       throw apiError
     }
     
-    return result?.message ?? result
+    return response.url.includes('/api/resource/') ? (result?.data ?? result) : (result?.message ?? result)
   }
 
   function resourceList<T>(doctype: string, options?: {

@@ -1,0 +1,22 @@
+{
+	"doctype": "Report",
+	"report_type": "Script Report",
+	"name": "School Asset Discrepancies",
+	"report_name": "School Asset Discrepancies",
+	"ref_doctype": "Campus Asset Check",
+	"module": "School",
+	"is_standard": "Yes",
+	"disabled": 0,
+	"modified": "2026-12-25 17:00:00.000000",
+	"roles": [
+		{
+			"role": "School Administrator"
+		},
+		{
+			"role": "Principal"
+		},
+		{
+			"role": "Asset Manager"
+		}
+	]
+}

@@ -40,11 +40,7 @@ export const useAuthStore = defineStore('auth', () => {
     if (isLoading.value) return
     isLoading.value = true
     try {
-      const session: any = await api.get('/method/frappe.auth.get_logged_user')
-      // Stock Frappe returns a username. Keep enriched session responses intact.
-      const data = typeof session === 'string' && session !== 'Guest'
-        ? { user: session, permissions: await api.get<string[]>('/method/school.api.stationery.navigation_permissions') }
-        : session === 'Guest' ? null : session
+      const data: any = await api.get('/method/school.api.navigation.session')
       if (data) {
         user.value = {
           name: data.user,
@@ -76,20 +72,9 @@ export const useAuthStore = defineStore('auth', () => {
     isLoading.value = true
     loginError.value = null
     try {
-      const data: any = await api.post('/api/method/login', { usr, pwd })
-      user.value = {
-        name: data.user,
-        full_name: data.full_name || data.user,
-        email: data.email || '',
-        roles: data.roles || [],
-        permissions: data.permissions || [],
-        branch: data.branch,
-        language: data.language || 'en',
-        idle_minutes: data.idle_minutes || 30,
-        user_image: data.user_image,
-      }
-      csrfToken.value = data.csrf_token || ''
-      loginError.value = null
+      await api.post('/method/login', { usr, pwd })
+      isLoading.value = false
+      await fetchSession()
     } catch (error: any) {
       loginError.value = error.message || 'Login failed'
       throw error
@@ -100,7 +85,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function logout(): Promise<void> {
     try {
-      await api.post('/api/method/logout', {})
+      await api.post('/method/logout', {})
     } catch {
       // Ignore logout errors
     } finally {

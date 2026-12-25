@@ -3,7 +3,7 @@
 	"module": "School",
 	"name": "Fee Structure",
 	"autoname": "format:FS-{YYYY}-{#####}",
-	"modified": "2026-12-23 15:30:00.000000",
+	"modified": "2026-12-25 19:30:00.000000",
 	"engine": "InnoDB",
 	"is_submittable": 1,
 	"fields": [
@@ -103,6 +103,8 @@
 		"structure_key"
 	],
 	"permissions": [
+		{"role": "Transport Manager", "select": 1},
+		{"role": "Hostel Warden", "select": 1},
 		{
 			"role": "School Administrator",
 			"read": 1,

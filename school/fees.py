@@ -149,6 +149,11 @@ class StudentFee(Document):
 	def validate(self) -> None:
 		"""Derive all monetary fields server-side, including on submission."""
 		plan, student, amount = _schedule(self)
+		if plan.get("custom_school_service"):
+			service = plan.custom_school_service
+			_require(service in ("Transport","Hostel"),"Unknown school service.")
+			frappe.db.get_value("Fee Structure", self.fee_structure,"name",for_update=True)
+			_require(frappe.db.get_value(service+" Allocation",{"student":self.student,"fee_structure":self.fee_structure,"docstatus":1},"name",for_update=True),"A submitted service allocation is required.")
 		head = _read("Fee Head", plan.fee_head)
 		_require(
 			student.customer and head.is_active and head.company == plan.company,

@@ -124,6 +124,22 @@ function getStatusLabel(status: string) {
   return labels[status] || ''
 }
 
+const summaries = computed(() => {
+  const values: Record<string,Record<string,number>> = {}
+  for (const [key,status] of Object.entries(register.value?.attendance || {})) {
+    const id = key.slice(0,-11)
+    const row = values[id] ??= {total:0}
+    row[status] = (row[status] || 0) + 1
+    row.total++
+  }
+  return values
+})
+function percent(id:string) {
+  const row = summaries.value[id]
+  if (!row?.total) return '—'
+  return (100 * ((row.Present || 0) + (row.Late || 0) + (row['Half Day'] || 0) / 2) / row.total).toFixed(1) + '%'
+}
+
 function prevMonth() {
   if (selectedMonth.value === 1) {
     selectedMonth.value = 12
@@ -282,19 +298,19 @@ onMounted(async () => {
               <template v-for="day in getDaysInMonth()" :key="day">
                 <td class="px-1 py-1 text-center border-l border-line">
                   <span 
-                    :class="['inline-flex items-center justify-center w-full h-6 text-[10px] font-medium rounded', getStatusColor(register.attendance[`${student.name}-${selectedYear.value}-${String(selectedMonth.value).padStart(2, '0')}-${String(day).padStart(2, '0')}`] || '')]"
+                    :class="['inline-flex items-center justify-center w-full h-6 text-[10px] font-medium rounded', getStatusColor(register.attendance[`${student.name}-${selectedYear}-${String(selectedMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`] || '')]"
                   >
-                    {{ getStatusLabel(register.attendance[`${student.name}-${selectedYear.value}-${String(selectedMonth.value).padStart(2, '0')}-${String(day).padStart(2, '0')}`] || '') }}
+                    {{ getStatusLabel(register.attendance[`${student.name}-${selectedYear}-${String(selectedMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`] || '') }}
                   </span>
                 </td>
               </template>
               <td class="px-2 py-1 text-center border-l border-line">
-                <div class="text-xs text-green-600">{{ Object.values(register.attendance).filter((v: string, k: string) => k.startsWith(student.name) && v === 'Present').length }}</div>
-                <div class="text-xs text-red-600">{{ Object.values(register.attendance).filter((v: string, k: string) => k.startsWith(student.name) && v === 'Absent').length }}</div>
-                <div class="text-xs text-blue-600">{{ Object.values(register.attendance).filter((v: string, k: string) => k.startsWith(student.name) && v === 'Leave').length }}</div>
+                <div class="text-xs text-green-600">{{ summaries[student.name]?.Present || 0 }}</div>
+                <div class="text-xs text-red-600">{{ summaries[student.name]?.Absent || 0 }}</div>
+                <div class="text-xs text-blue-600">{{ summaries[student.name]?.Leave || 0 }}</div>
               </td>
               <td class="px-2 py-1 text-center border-l border-line">
-                <span class="text-sm font-medium" :class="getPercentageColor(student_percentage(student))">{{ student_percentage(student).toFixed(1) }}%</span>
+                <span class="text-sm font-medium" >{{ percent(student.name) }}</span>
               </td>
             </tr>
           </tbody>
@@ -307,15 +323,6 @@ onMounted(async () => {
     </div>
   </div>
 </template>
-
-<script lang="ts">
-import { computed } from 'vue'
-
-function student_percentage(student: { name: string; attendance: Record<string, string> }) {
-  // This is a helper for the template
-  return 0
-}
-</script>
 
 <style scoped>
 .input-field {

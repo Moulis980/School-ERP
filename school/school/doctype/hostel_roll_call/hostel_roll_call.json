@@ -1,0 +1,94 @@
+{
+	"doctype": "DocType",
+	"module": "School",
+	"name": "Hostel Roll Call",
+	"modified": "2026-12-25 16:10:00.000000",
+	"engine": "InnoDB",
+	"fields": [
+		{
+			"label": "Allocation",
+			"fieldname": "allocation",
+			"fieldtype": "Link",
+			"reqd": 1,
+			"in_list_view": 1,
+			"options": "Hostel Allocation"
+		},
+		{
+			"label": "Student",
+			"fieldname": "student",
+			"fieldtype": "Link",
+			"in_list_view": 1,
+			"read_only": 1,
+			"options": "Student"
+		},
+		{
+			"label": "Roll Date",
+			"fieldname": "roll_date",
+			"fieldtype": "Date",
+			"reqd": 1,
+			"in_list_view": 1,
+			"default": "Today"
+		},
+		{
+			"label": "Period",
+			"fieldname": "period",
+			"fieldtype": "Select",
+			"reqd": 1,
+			"in_list_view": 1,
+			"options": "Morning\nEvening"
+		},
+		{
+			"label": "Status",
+			"fieldname": "status",
+			"fieldtype": "Select",
+			"reqd": 1,
+			"in_list_view": 1,
+			"options": "Present\nAbsent\nOn Leave"
+		},
+		{
+			"label": "Roll Key",
+			"fieldname": "roll_key",
+			"fieldtype": "Data",
+			"read_only": 1,
+			"unique": 1
+		}
+	],
+	"field_order": [
+		"allocation",
+		"student",
+		"roll_date",
+		"period",
+		"status",
+		"roll_key"
+	],
+	"permissions": [
+		{
+			"role": "School Administrator",
+			"read": 1,
+			"report": 1,
+			"print": 1,
+			"write": 1,
+			"create": 1
+		},
+		{
+			"role": "Hostel Warden",
+			"read": 1,
+			"report": 1,
+			"print": 1,
+			"write": 1,
+			"create": 1
+		},
+		{
+			"role": "Principal",
+			"read": 1,
+			"report": 1,
+			"print": 1
+		}
+	],
+	"is_submittable": 0,
+	"istable": 0,
+	"track_changes": 1,
+	"sort_field": "modified",
+	"sort_order": "DESC",
+	"autoname": "format:ROLL-{YYYY}-{#####}"
+}
