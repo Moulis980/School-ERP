@@ -57,7 +57,10 @@ async function load(record = '') {
     if (id === serial) loading.value = false
   }
 }
-watch(moduleKey, () => { result.value = undefined; load() }, {immediate:true})
+watch(() => route.fullPath, () => {
+  result.value = undefined
+  load(typeof route.query.record === 'string' ? route.query.record : '')
+}, {immediate:true})
 </script>
 
 <template>

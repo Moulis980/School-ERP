@@ -156,9 +156,10 @@ def get_dashboard_data() -> Dict[str, Any]:
 		buses = frappe.get_list("School Bus Route",pluck="vehicle",limit=0)
 		if buses:
 			bus_capacity = sum(c or 0 for c in frappe.get_all("Vehicle", filters={"name": ["in", buses]}, pluck="custom_school_seats"))
-	total_staff = frappe.db.count("Employee", {"status": "Active"}) if frappe.db.exists("DocType", "Employee") else 0
+	from school.campus.dashboard import summary
+	campus = summary(today)
 
-	from school.stationery.overview import low_stock_count
+	from school.stationery.overview import low_stock_count, stock_visible
 
 	return {
 		"students": {
@@ -180,17 +181,16 @@ def get_dashboard_data() -> Dict[str, Any]:
 		"fees": {
 			"collected_today": collected_today,
 			"pending_dues": pending_dues
-		},
+		} if company and staff_can_read() else None,
 		"transport": {
 			"seats_filled": transport_allocations,
 			"seats_total": bus_capacity
 		},
-		"staff": {
-			"total": total_staff
-		},
+		"campus": campus,
+		"staff": {"total":campus["active_staff"]} if "active_staff" in campus else None,
 		"stationery": {
 			"low_stock_count": low_stock_count()
-		}
+		} if stock_visible() else None
 	}
 
 
@@ -227,7 +227,7 @@ def get_needs_attention() -> List[Dict[str, Any]]:
 			"label": "Unmarked Attendance",
 			"detail": f"{sec.class_name} - {sec.section_name}",
 			"value": "Today",
-			"href": f"/attendance/mark?class={sec.class_name}&section={sec.section_name}"
+			"href": "/school/attendance/mark"
 		})
 
 	# Low attendance students (below 75%)
@@ -254,7 +254,7 @@ def get_needs_attention() -> List[Dict[str, Any]]:
 			"label": "Low Attendance",
 			"detail": f"{stu.student_name} ({stu.admission_no})",
 			"value": f"{stu.pct}%",
-			"href": f"/students/{stu.name}"
+			"href": f"/school/students/{stu.name}"
 		})
 
 	from school.fee_ledger import ledger, staff_can_read
