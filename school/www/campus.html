@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ _("School ERP") }}</title>
+{% if entry %}
+{% for css in entry.get('css', []) %}<link rel="stylesheet" href="/assets/school/campus/{{ css | e }}">{% endfor %}
+<script type="module" src="/assets/school/campus/{{ entry.file | e }}"></script>
+{% endif %}
+</head>
+<body>
+{% if entry %}<div id="app"></div>
+{% else %}<main><h1>{{ _("School ERP") }}</h1><p>{{ _("Frontend assets have not been built.") }} <a href="/desk">{{ _("Open Desk") }}</a></p></main>{% endif %}
+</body></html>

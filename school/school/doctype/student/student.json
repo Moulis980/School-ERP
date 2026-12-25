@@ -1,7 +1,7 @@
 {
  "actions": [],
  "allow_rename": 1,
- "creation": "2026-12-05 16:34:00.000000",
+ "creation": "2026-12-25 19:30:00.000000",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -214,6 +214,7 @@
  "naming_rule": "By \"Naming Series\" field",
  "owner": "Administrator",
  "permissions": [
+  {"role": "Store Manager", "select": 1},
   {
    "create": 1,
    "delete": 1,

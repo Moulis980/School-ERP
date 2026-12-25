@@ -1,0 +1,22 @@
+{
+	"doctype": "Report",
+	"report_type": "Script Report",
+	"name": "School Transport Occupancy",
+	"report_name": "School Transport Occupancy",
+	"ref_doctype": "Transport Allocation",
+	"module": "School",
+	"is_standard": "Yes",
+	"disabled": 0,
+	"modified": "2026-12-25 17:00:00.000000",
+	"roles": [
+		{
+			"role": "School Administrator"
+		},
+		{
+			"role": "Principal"
+		},
+		{
+			"role": "Transport Manager"
+		}
+	]
+}

@@ -1,0 +1,107 @@
+{
+	"doctype": "DocType",
+	"module": "School",
+	"name": "School Certificate",
+	"modified": "2026-12-25 16:10:00.000000",
+	"engine": "InnoDB",
+	"fields": [
+		{
+			"label": "Student",
+			"fieldname": "student",
+			"fieldtype": "Link",
+			"reqd": 1,
+			"in_list_view": 1,
+			"options": "Student"
+		},
+		{
+			"label": "Certificate Type",
+			"fieldname": "certificate_type",
+			"fieldtype": "Select",
+			"reqd": 1,
+			"in_list_view": 1,
+			"options": "Bonafide\nConduct\nTransfer"
+		},
+		{
+			"label": "Issued On",
+			"fieldname": "issued_on",
+			"fieldtype": "Date",
+			"reqd": 1,
+			"in_list_view": 1,
+			"default": "Today"
+		},
+		{
+			"label": "Statement",
+			"fieldname": "statement",
+			"fieldtype": "Text",
+			"reqd": 1
+		},
+		{
+			"label": "Issued By",
+			"fieldname": "issued_by",
+			"fieldtype": "Link",
+			"read_only": 1,
+			"options": "User"
+		},
+		{
+			"label": "Amended From",
+			"fieldname": "amended_from",
+			"fieldtype": "Link",
+			"options": "School Certificate",
+			"no_copy": 1,
+			"print_hide": 1,
+			"read_only": 1
+		},
+		{
+			"label": "Student name",
+			"fieldname": "student_name",
+			"fieldtype": "Data",
+			"read_only": 1
+		},
+		{
+			"label": "Admission number",
+			"fieldname": "admission_number",
+			"fieldtype": "Data",
+			"read_only": 1
+		}
+	],
+	"field_order": [
+		"student",
+		"certificate_type",
+		"issued_on",
+		"statement",
+		"issued_by",
+		"amended_from",
+		"student_name",
+		"admission_number"
+	],
+	"permissions": [
+		{
+			"role": "School Administrator",
+			"read": 1,
+			"report": 1,
+			"print": 1,
+			"write": 1,
+			"create": 1,
+			"submit": 1,
+			"cancel": 1,
+			"amend": 1
+		},
+		{
+			"role": "Principal",
+			"read": 1,
+			"report": 1,
+			"print": 1,
+			"write": 1,
+			"create": 1,
+			"submit": 1,
+			"cancel": 1,
+			"amend": 1
+		}
+	],
+	"is_submittable": 1,
+	"istable": 0,
+	"track_changes": 1,
+	"sort_field": "modified",
+	"sort_order": "DESC",
+	"autoname": "format:CERT-{YYYY}-{#####}"
+}

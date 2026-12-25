@@ -1,0 +1,12 @@
+{
+	"doctype": "Print Format",
+	"doc_type": "School Visitor",
+	"module": "School",
+	"standard": "Yes",
+	"name": "School Gate Pass",
+	"print_format_type": "Jinja",
+	"custom_format": 1,
+	"disabled": 0,
+	"modified": "2026-12-25 19:35:00.000000",
+	"html": "<div style=\"padding:20px;border:2px solid #264455\">\n<h3>{{ _(\"Visitor pass\") }} · {{ doc.name | e }}</h3>\n<h2>{{ doc.visitor_name | e }}</h2>\n<p>{{ _(\"Host\") }} · {{ doc.visiting | e }}</p>\n<p>{{ _(\"Entered\") }} · {{ doc.get_formatted(\"check_in\") }}</p>\n{% if doc.check_out %}<p>{{ _(\"Checked out\") }} · {{ doc.get_formatted(\"check_out\") }}</p>{% endif %}\n<p>{{ _(\"Return this pass when you leave.\") }}</p></div>"
+}

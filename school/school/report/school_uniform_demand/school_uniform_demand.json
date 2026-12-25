@@ -1,0 +1,22 @@
+{
+	"doctype": "Report",
+	"report_type": "Script Report",
+	"name": "School Uniform Demand",
+	"report_name": "School Uniform Demand",
+	"ref_doctype": "Uniform Request",
+	"module": "School",
+	"is_standard": "Yes",
+	"disabled": 0,
+	"modified": "2026-12-25 17:00:00.000000",
+	"roles": [
+		{
+			"role": "School Administrator"
+		},
+		{
+			"role": "Principal"
+		},
+		{
+			"role": "Store Manager"
+		}
+	]
+}

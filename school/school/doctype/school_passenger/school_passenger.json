@@ -1,0 +1,51 @@
+{
+	"doctype": "DocType",
+	"module": "School",
+	"name": "School Passenger",
+	"modified": "2026-12-25 16:10:00.000000",
+	"engine": "InnoDB",
+	"fields": [
+		{
+			"label": "Student",
+			"fieldname": "student",
+			"fieldtype": "Link",
+			"in_list_view": 1,
+			"read_only": 1,
+			"options": "Student"
+		},
+		{
+			"label": "Student Name",
+			"fieldname": "student_name",
+			"fieldtype": "Data",
+			"in_list_view": 1,
+			"read_only": 1
+		},
+		{
+			"label": "Stop Name",
+			"fieldname": "stop_name",
+			"fieldtype": "Data",
+			"in_list_view": 1,
+			"read_only": 1
+		},
+		{
+			"label": "Boarding",
+			"fieldname": "boarding",
+			"fieldtype": "Select",
+			"in_list_view": 1,
+			"options": "Pending\nBoarded\nAbsent\nDropped",
+			"default": "Pending"
+		}
+	],
+	"field_order": [
+		"student",
+		"student_name",
+		"stop_name",
+		"boarding"
+	],
+	"permissions": [],
+	"is_submittable": 0,
+	"istable": 1,
+	"track_changes": 0,
+	"sort_field": "modified",
+	"sort_order": "DESC"
+}

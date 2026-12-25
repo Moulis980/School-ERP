@@ -1,0 +1,30 @@
+{% for trip in child.trips %}
+<p><strong>{{ trip.bus_route | e }}</strong> · {{ trip.vehicle | e }} · {{ trip.direction | e }} · {{ trip.boarding | e }}
+{% if trip.located_at %}<a rel="noreferrer" target="_blank" href="https://www.openstreetmap.org/?mlat={{ trip.latitude | e }}&amp;mlon={{ trip.longitude | e }}">{{ _("Last location") }} · {{ trip.located_at | e }}</a>{% endif %}</p>
+{% endfor %}
+{% for p in child.passes %}<p>{{ _("Outpass") }} · {{ p.status | e }} · {{ _("Expected back") }} {{ p.expected_return | e }}</p>{% endfor %}
+{% for m in child.meals %}<p>{{ _("Today’s meals") }} · {{ m.breakfast | e }} · {{ m.lunch | e }} · {{ m.dinner | e }}</p>{% endfor %}
+<details><summary>{{ _("My library loans") }} ({{ child.library | length }})</summary>
+{% for loan in child.library %}<p>{{ loan.library_copy | e }} · {{ _("Due") }} {{ loan.due_date | e }} · {{ _("Accrued fine") }} {{ loan.fine_amount | e }}</p>{% endfor %}</details>
+<details><summary>{{ _("Uniforms") }}</summary>
+{% for order in child.uniforms %}<p>{{ order.item_code | e }} × {{ order.quantity }} · {{ order.order_status | e }}</p>{% endfor %}
+{% if child.catalogue %}
+<form data-campus="preorder">
+<input type="hidden" name="student" value="{{ child.name | e }}">
+<label>{{ _("Uniform") }}<select class="form-control" name="item_code" required>{% for item in child.catalogue %}<option value="{{ item.name | e }}">{{ item.item_name | e }} · {{ item.name | e }}</option>{% endfor %}</select></label>
+<label>{{ _("Qty") }}<input class="form-control" name="quantity" min="1" type="number" value="1" required></label>
+<button class="btn btn-primary">{{ _("Request preorder") }}</button>
+</form>
+{% else %}<p>{{ _("No uniforms available for preorder.") }}</p>{% endif %}</details>
+<details><summary>{{ _("Exam results") }} ({{ child.results | length }})</summary>
+{% for r in child.results if r.details %}<p>{{ r.details.subject | e }} · {{ r.details.starts_at | e }} · {{ r.marks }} / {{ r.details.maximum_marks }} · {{ r.percentage }}% {{ (r.grade or "") | e }} · {{ r.outcome | e }} · {{ (r.feedback or "") | e }}</p>{% endfor %}</details>
+{% set lessons = child.lessons %}{% include "templates/includes/school_week.html" %}
+<details><summary>{{ _("Homework") }} ({{ child.homework | length }})</summary>
+{% for task in child.homework %}
+<h4>{{ task.subject | e }} · {{ task.assignment | e }}</h4><p>{{ task.instructions | e }} · {{ _("Due") }} {{ task.due_date | e }}</p>
+{% if task.response %}<p>{{ _("Submitted") }} · {{ (task.response.feedback or "") | e }}</p>
+{% elif task.open %}<form data-campus="answer">
+<input type="hidden" name="student" value="{{ child.name | e }}"><input type="hidden" name="homework" value="{{ task.name | e }}">
+<label>{{ _("Answer") }}<textarea class="form-control" name="answer" maxlength="8000" required></textarea></label>
+<button class="btn btn-primary">{{ _("Submit answer") }}</button></form>{% endif %}
+{% endfor %}</details>

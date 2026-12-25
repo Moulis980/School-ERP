@@ -1,0 +1,11 @@
+{% extends "templates/web.html" %}
+{% block page_content %}
+<h1>{{ _("Apply for admission") }}</h1>
+<form data-campus="apply" class="card p-4">
+{% for name,label,kind in [('applicant_name','Applicant name','text'),('date_of_birth','Date of birth','date'),('requested_class','Requested class','text'),('guardian_name','Guardian','text'),('contact_email','Email','email'),('phone','Phone','tel')] %}
+<label>{{ _(label) }}<input class="form-control" type="{{ kind }}" name="{{ name }}" required maxlength="140"></label>
+{% endfor %}
+<button class="btn btn-primary mt-3">{{ _("Submit application") }}</button>
+</form>
+{% include "templates/includes/campus_actions.html" %}
+{% endblock %}

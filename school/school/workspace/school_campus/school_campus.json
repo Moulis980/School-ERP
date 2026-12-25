@@ -1,0 +1,364 @@
+{
+	"doctype": "Workspace",
+	"type": "Workspace",
+	"name": "School Campus",
+	"modified": "2026-12-25 17:00:00.000000",
+	"module": "School",
+	"label": "School Campus",
+	"title": "School Campus",
+	"standard": 1,
+	"public": 1,
+	"roles": [
+		{
+			"role": "School Administrator"
+		},
+		{
+			"role": "Principal"
+		},
+		{
+			"role": "Teacher"
+		},
+		{
+			"role": "Store Manager"
+		},
+		{
+			"role": "Librarian"
+		},
+		{
+			"role": "Transport Manager"
+		},
+		{
+			"role": "Hostel Warden"
+		},
+		{
+			"role": "Asset Manager"
+		},
+		{
+			"role": "Accountant"
+		},
+		{
+			"role": "HR Manager"
+		}
+	],
+	"shortcuts": [
+		{
+			"type": "DocType",
+			"link_to": "School Application",
+			"label": "School Application",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Student",
+			"label": "Student",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "School Visitor",
+			"label": "School Visitor",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "School Certificate",
+			"label": "School Certificate",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Issue",
+			"label": "Issue",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "School Session",
+			"label": "School Session",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "School Result",
+			"label": "School Result",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "School Homework",
+			"label": "School Homework",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Homework Submission",
+			"label": "Homework Submission",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "School Circular",
+			"label": "School Circular",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Event",
+			"label": "Event",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Holiday List",
+			"label": "Holiday List",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Student Uniform Size",
+			"label": "Student Uniform Size",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Uniform Request",
+			"label": "Uniform Request",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Item",
+			"label": "Item",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Product Bundle",
+			"label": "Product Bundle",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Sales Order",
+			"label": "Sales Order",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Delivery Note",
+			"label": "Delivery Note",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Sales Invoice",
+			"label": "Sales Invoice",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Payment Entry",
+			"label": "Payment Entry",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Material Request",
+			"label": "Material Request",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Vehicle",
+			"label": "Vehicle",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Driver",
+			"label": "Driver",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "School Bus Route",
+			"label": "School Bus Route",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Transport Allocation",
+			"label": "Transport Allocation",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Bus Trip",
+			"label": "Bus Trip",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Transport Document",
+			"label": "Transport Document",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Library Book",
+			"label": "Library Book",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Library Copy",
+			"label": "Library Copy",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Library Loan",
+			"label": "Library Loan",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "School Settings",
+			"label": "School Settings",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Hostel",
+			"label": "Hostel",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Hostel Room",
+			"label": "Hostel Room",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Hostel Allocation",
+			"label": "Hostel Allocation",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Hostel Roll Call",
+			"label": "Hostel Roll Call",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Hostel Outpass",
+			"label": "Hostel Outpass",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Mess Menu",
+			"label": "Mess Menu",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Fee Structure",
+			"label": "Fee Structure",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Student Fee",
+			"label": "Student Fee",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Asset",
+			"label": "Asset",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Asset Movement",
+			"label": "Asset Movement",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Asset Maintenance",
+			"label": "Asset Maintenance",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Asset Repair",
+			"label": "Asset Repair",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Campus Asset Check",
+			"label": "Campus Asset Check",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Employee",
+			"label": "Employee",
+			"doc_view": "List"
+		},
+		{
+			"type": "DocType",
+			"link_to": "Department",
+			"label": "Department",
+			"doc_view": "List"
+		},
+		{
+			"type": "Report",
+			"link_to": "School Transport Occupancy",
+			"label": "School Transport Occupancy",
+			"doc_view": "List"
+		},
+		{
+			"type": "Report",
+			"link_to": "School Hostel Occupancy",
+			"label": "School Hostel Occupancy",
+			"doc_view": "List"
+		},
+		{
+			"type": "Report",
+			"link_to": "School Uniform Demand",
+			"label": "School Uniform Demand",
+			"doc_view": "List"
+		},
+		{
+			"type": "Report",
+			"link_to": "School Exam Rankings",
+			"label": "School Exam Rankings",
+			"doc_view": "List"
+		},
+		{
+			"type": "Report",
+			"link_to": "School Overdue Books",
+			"label": "School Overdue Books",
+			"doc_view": "List"
+		},
+		{
+			"type": "Report",
+			"link_to": "School Asset Discrepancies",
+			"label": "School Asset Discrepancies",
+			"doc_view": "List"
+		},
+		{
+			"type": "Report",
+			"label": "School Report Card",
+			"link_to": "School Report Card",
+			"doc_view": "List"
+		}
+	],
+	"content": "[{\"id\": \"c0\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Admissions and front office</span>\", \"col\": 12}}, {\"id\": \"c1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"School Application\", \"col\": 4}}, {\"id\": \"c2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Student\", \"col\": 4}}, {\"id\": \"c3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"School Visitor\", \"col\": 4}}, {\"id\": \"c4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"School Certificate\", \"col\": 4}}, {\"id\": \"c5\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Issue\", \"col\": 4}}, {\"id\": \"c6\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Teaching and communication</span>\", \"col\": 12}}, {\"id\": \"c7\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"School Session\", \"col\": 4}}, {\"id\": \"c8\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"School Result\", \"col\": 4}}, {\"id\": \"c9\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"School Homework\", \"col\": 4}}, {\"id\": \"c10\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Homework Submission\", \"col\": 4}}, {\"id\": \"c11\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"School Circular\", \"col\": 4}}, {\"id\": \"c12\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Event\", \"col\": 4}}, {\"id\": \"c13\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Holiday List\", \"col\": 4}}, {\"id\": \"c14\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Uniforms</span>\", \"col\": 12}}, {\"id\": \"c15\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Student Uniform Size\", \"col\": 4}}, {\"id\": \"c16\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Uniform Request\", \"col\": 4}}, {\"id\": \"c17\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Item\", \"col\": 4}}, {\"id\": \"c18\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Product Bundle\", \"col\": 4}}, {\"id\": \"c19\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Sales Order\", \"col\": 4}}, {\"id\": \"c20\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Delivery Note\", \"col\": 4}}, {\"id\": \"c21\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Sales Invoice\", \"col\": 4}}, {\"id\": \"c22\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Payment Entry\", \"col\": 4}}, {\"id\": \"c23\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Material Request\", \"col\": 4}}, {\"id\": \"c24\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Transport</span>\", \"col\": 12}}, {\"id\": \"c25\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Vehicle\", \"col\": 4}}, {\"id\": \"c26\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Driver\", \"col\": 4}}, {\"id\": \"c27\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"School Bus Route\", \"col\": 4}}, {\"id\": \"c28\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Transport Allocation\", \"col\": 4}}, {\"id\": \"c29\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bus Trip\", \"col\": 4}}, {\"id\": \"c30\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Transport Document\", \"col\": 4}}, {\"id\": \"c31\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Library</span>\", \"col\": 12}}, {\"id\": \"c32\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Library Book\", \"col\": 4}}, {\"id\": \"c33\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Library Copy\", \"col\": 4}}, {\"id\": \"c34\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Library Loan\", \"col\": 4}}, {\"id\": \"c35\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"School Settings\", \"col\": 4}}, {\"id\": \"c36\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Residence</span>\", \"col\": 12}}, {\"id\": \"c37\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Hostel\", \"col\": 4}}, {\"id\": \"c38\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Hostel Room\", \"col\": 4}}, {\"id\": \"c39\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Hostel Allocation\", \"col\": 4}}, {\"id\": \"c40\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Hostel Roll Call\", \"col\": 4}}, {\"id\": \"c41\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Hostel Outpass\", \"col\": 4}}, {\"id\": \"c42\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Mess Menu\", \"col\": 4}}, {\"id\": \"c43\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Fee Structure\", \"col\": 4}}, {\"id\": \"c44\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Student Fee\", \"col\": 4}}, {\"id\": \"c45\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Assets and staff</span>\", \"col\": 12}}, {\"id\": \"c46\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Asset\", \"col\": 4}}, {\"id\": \"c47\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Asset Movement\", \"col\": 4}}, {\"id\": \"c48\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Asset Maintenance\", \"col\": 4}}, {\"id\": \"c49\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Asset Repair\", \"col\": 4}}, {\"id\": \"c50\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Campus Asset Check\", \"col\": 4}}, {\"id\": \"c51\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Employee\", \"col\": 4}}, {\"id\": \"c52\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Department\", \"col\": 4}}, {\"id\": \"c53\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Reports</span>\", \"col\": 12}}, {\"id\": \"c54\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"School Transport Occupancy\", \"col\": 4}}, {\"id\": \"c55\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"School Hostel Occupancy\", \"col\": 4}}, {\"id\": \"c56\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"School Uniform Demand\", \"col\": 4}}, {\"id\": \"c57\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"School Exam Rankings\", \"col\": 4}}, {\"id\": \"c58\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"School Overdue Books\", \"col\": 4}}, {\"id\": \"c59\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"School Asset Discrepancies\", \"col\": 4}}, {\"id\": \"reportcard\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"School Report Card\", \"col\": 4}}]"
+}

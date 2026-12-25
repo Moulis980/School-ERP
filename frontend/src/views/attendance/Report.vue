@@ -117,7 +117,7 @@ async function generateReport() {
         uiStore.showError('Please select class and section')
         return
       }
-      const data = await api.call('school.api.attendance.get_class_attendance_report', {
+      const data = await api.call<ClassReport>('school.api.attendance.get_class_attendance_report', {
         school_class: selectedClass.value,
         section: selectedSection.value,
         from_date: fromDate.value,
@@ -127,7 +127,7 @@ async function generateReport() {
       studentReport.value = null
       lowAttendanceStudents.value = []
     } else if (reportType.value === 'low') {
-      const data = await api.call('school.api.attendance.get_low_attendance_students', {
+      const data = await api.call<StudentReport[]>('school.api.attendance.get_low_attendance_students', {
         threshold: lowThreshold.value,
         from_date: fromDate.value,
         to_date: toDate.value,
@@ -240,14 +240,14 @@ onMounted(async () => {
     <!-- Filters -->
     <div class="card p-4 space-y-4">
       <div class="flex flex-col sm:flex-row gap-4">
-        <div class="w-full sm:w-48" v-if="reportType !== 'student' || reportType === 'low'">
+        <div class="w-full sm:w-48" v-if="reportType !== 'student'">
           <label class="block text-sm font-medium text-ink dark:text-white mb-1">Class</label>
           <select v-model="selectedClass" class="input-field" :disabled="loading">
             <option value="">Select Class</option>
             <option v-for="cls in classes" :key="cls.name" :value="cls.name">{{ cls.class_name }}</option>
           </select>
         </div>
-        <div class="w-full sm:w-48" v-if="reportType !== 'student' || reportType === 'low'">
+        <div class="w-full sm:w-48" v-if="reportType !== 'student'">
           <label class="block text-sm font-medium text-ink dark:text-white mb-1">Section</label>
           <select v-model="selectedSection" class="input-field" :disabled="loading || !selectedClass">
             <option value="">Select Section</option>

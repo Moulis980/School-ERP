@@ -1,0 +1,85 @@
+{
+	"doctype": "DocType",
+	"module": "School",
+	"name": "Homework Submission",
+	"modified": "2026-12-25 16:10:00.000000",
+	"engine": "InnoDB",
+	"fields": [
+		{
+			"label": "Homework",
+			"fieldname": "homework",
+			"fieldtype": "Link",
+			"reqd": 1,
+			"in_list_view": 1,
+			"options": "School Homework"
+		},
+		{
+			"label": "Student",
+			"fieldname": "student",
+			"fieldtype": "Link",
+			"reqd": 1,
+			"in_list_view": 1,
+			"options": "Student"
+		},
+		{
+			"label": "Answer",
+			"fieldname": "answer",
+			"fieldtype": "Text",
+			"reqd": 1
+		},
+		{
+			"label": "Feedback",
+			"fieldname": "feedback",
+			"fieldtype": "Small Text"
+		},
+		{
+			"label": "Submission Key",
+			"fieldname": "submission_key",
+			"fieldtype": "Data",
+			"read_only": 1,
+			"unique": 1
+		}
+	],
+	"field_order": [
+		"homework",
+		"student",
+		"answer",
+		"feedback",
+		"submission_key"
+	],
+	"permissions": [
+		{
+			"role": "School Administrator",
+			"read": 1,
+			"report": 1,
+			"print": 1,
+			"write": 1,
+			"create": 1
+		},
+		{
+			"role": "Teacher",
+			"read": 1,
+			"report": 1,
+			"print": 1,
+			"write": 1,
+			"create": 1
+		},
+		{
+			"role": "Principal",
+			"read": 1,
+			"report": 1,
+			"print": 1
+		},
+		{
+			"role": "Parent",
+			"create": 1,
+			"read": 1
+		}
+	],
+	"is_submittable": 0,
+	"istable": 0,
+	"track_changes": 1,
+	"sort_field": "modified",
+	"sort_order": "DESC",
+	"autoname": "format:WORK-{YYYY}-{#####}"
+}

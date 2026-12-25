@@ -1,0 +1,87 @@
+{
+	"doctype": "DocType",
+	"module": "School",
+	"name": "Mess Menu",
+	"modified": "2026-12-25 16:10:00.000000",
+	"engine": "InnoDB",
+	"fields": [
+		{
+			"label": "Hostel",
+			"fieldname": "hostel",
+			"fieldtype": "Link",
+			"reqd": 1,
+			"in_list_view": 1,
+			"options": "Hostel"
+		},
+		{
+			"label": "Menu Date",
+			"fieldname": "menu_date",
+			"fieldtype": "Date",
+			"reqd": 1,
+			"in_list_view": 1,
+			"search_index": 1,
+			"default": "Today"
+		},
+		{
+			"label": "Breakfast",
+			"fieldname": "breakfast",
+			"fieldtype": "Small Text",
+			"reqd": 1
+		},
+		{
+			"label": "Lunch",
+			"fieldname": "lunch",
+			"fieldtype": "Small Text",
+			"reqd": 1
+		},
+		{
+			"label": "Dinner",
+			"fieldname": "dinner",
+			"fieldtype": "Small Text",
+			"reqd": 1
+		},
+		{
+			"label": "Snacks",
+			"fieldname": "snacks",
+			"fieldtype": "Small Text"
+		}
+	],
+	"field_order": [
+		"hostel",
+		"menu_date",
+		"breakfast",
+		"lunch",
+		"dinner",
+		"snacks"
+	],
+	"permissions": [
+		{
+			"role": "School Administrator",
+			"read": 1,
+			"report": 1,
+			"print": 1,
+			"write": 1,
+			"create": 1
+		},
+		{
+			"role": "Hostel Warden",
+			"read": 1,
+			"report": 1,
+			"print": 1,
+			"write": 1,
+			"create": 1
+		},
+		{
+			"role": "Principal",
+			"read": 1,
+			"report": 1,
+			"print": 1
+		}
+	],
+	"is_submittable": 0,
+	"istable": 0,
+	"track_changes": 1,
+	"sort_field": "modified",
+	"sort_order": "DESC",
+	"autoname": "format:MENU-{YYYY}-{#####}"
+}

@@ -3,7 +3,6 @@ from frappe import _
 from frappe.utils import nowdate, getdate, formatdate
 
 
-@frappe.whitelist()
 def send_absent_notification(student: str, guardian_user: str, date: str):
 	"""Send absent notification to guardian"""
 	student_doc = frappe.get_doc("Student", student)
@@ -30,7 +29,6 @@ def send_absent_notification(student: str, guardian_user: str, date: str):
 	)
 
 
-@frappe.whitelist()
 def send_fee_reminder(student: str, student_name: str, guardian_user: str, due_date: str, amount: float):
 	"""Send fee reminder to guardian"""
 	settings = frappe.get_single("School Settings")
@@ -60,7 +58,6 @@ def send_fee_reminder(student: str, student_name: str, guardian_user: str, due_d
 	)
 
 
-@frappe.whitelist()
 def send_document_expiry_alert(driver_user: str, vehicle: str, document_type: str, expiry_date: str):
 	"""Send document expiry alert to driver"""
 	expiry_formatted = formatdate(expiry_date)
@@ -85,7 +82,6 @@ def send_document_expiry_alert(driver_user: str, vehicle: str, document_type: st
 	)
 
 
-@frappe.whitelist()
 def send_library_overdue_notice(student: str, guardian_user: str, book: str, days_overdue: int, fine_amount: float):
 	"""Send library overdue notice to guardian"""
 	settings = frappe.get_single("School Settings")
@@ -113,7 +109,6 @@ def send_library_overdue_notice(student: str, guardian_user: str, book: str, day
 	)
 
 
-@frappe.whitelist()
 def send_low_stock_alert(user: str, item_code: str, qty: float, warehouse: str):
 	"""Send low stock alert to store manager"""
 	frappe.sendmail(
@@ -138,7 +133,6 @@ def send_low_stock_alert(user: str, item_code: str, qty: float, warehouse: str):
 	)
 
 
-@frappe.whitelist()
 def send_warranty_expiry_alert(user: str, asset: str, asset_name: str, expiry_date: str):
 	"""Send warranty expiry alert to asset manager"""
 	expiry_formatted = formatdate(expiry_date)
@@ -163,7 +157,6 @@ def send_warranty_expiry_alert(user: str, asset: str, asset_name: str, expiry_da
 	)
 
 
-@frappe.whitelist()
 def send_unmarked_attendance_reminder(teacher_user: str, section: str, section_name: str, class_name: str, date: str):
 	"""Send unmarked attendance reminder to class teacher"""
 	date_formatted = formatdate(date)
@@ -188,7 +181,6 @@ def send_unmarked_attendance_reminder(teacher_user: str, section: str, section_n
 	)
 
 
-@frappe.whitelist()
 def send_overdue_outpass_alert(user: str, outpass: str, student: str, expected_return: str):
 	"""Send overdue outpass alert"""
 	student_doc = frappe.get_doc("Student", student)
@@ -216,7 +208,6 @@ def send_overdue_outpass_alert(user: str, outpass: str, student: str, expected_r
 	)
 
 
-@frappe.whitelist()
 def send_weekly_report(recipients: list, week_start: str, week_end: str, fee_report: list, attendance_report: list, new_admissions: list):
 	"""Send weekly report to administrators"""
 	settings = frappe.get_single("School Settings")

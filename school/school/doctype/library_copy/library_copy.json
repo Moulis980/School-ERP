@@ -1,0 +1,89 @@
+{
+	"doctype": "DocType",
+	"module": "School",
+	"name": "Library Copy",
+	"modified": "2026-12-25 16:10:00.000000",
+	"engine": "InnoDB",
+	"fields": [
+		{
+			"label": "Accession Number",
+			"fieldname": "accession_number",
+			"fieldtype": "Data",
+			"reqd": 1,
+			"in_list_view": 1,
+			"unique": 1
+		},
+		{
+			"label": "Book",
+			"fieldname": "book",
+			"fieldtype": "Link",
+			"reqd": 1,
+			"in_list_view": 1,
+			"options": "Library Book"
+		},
+		{
+			"label": "Shelf",
+			"fieldname": "shelf",
+			"fieldtype": "Data",
+			"in_list_view": 1
+		},
+		{
+			"label": "Status",
+			"fieldname": "status",
+			"fieldtype": "Data",
+			"in_list_view": 1,
+			"read_only": 1,
+			"default": "Available"
+		},
+		{
+			"label": "Replacement Cost",
+			"fieldname": "replacement_cost",
+			"fieldtype": "Currency",
+			"non_negative": 1
+		},
+		{
+			"label": "Accession barcode",
+			"fieldtype": "Barcode",
+			"fieldname": "copy_barcode",
+			"read_only": 1
+		}
+	],
+	"field_order": [
+		"accession_number",
+		"book",
+		"shelf",
+		"status",
+		"replacement_cost",
+		"copy_barcode"
+	],
+	"permissions": [
+		{
+			"role": "School Administrator",
+			"read": 1,
+			"report": 1,
+			"print": 1,
+			"write": 1,
+			"create": 1
+		},
+		{
+			"role": "Librarian",
+			"read": 1,
+			"report": 1,
+			"print": 1,
+			"write": 1,
+			"create": 1
+		},
+		{
+			"role": "Principal",
+			"read": 1,
+			"report": 1,
+			"print": 1
+		}
+	],
+	"is_submittable": 0,
+	"istable": 0,
+	"track_changes": 1,
+	"sort_field": "modified",
+	"sort_order": "DESC",
+	"autoname": "field:accession_number"
+}

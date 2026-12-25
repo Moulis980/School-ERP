@@ -1,0 +1,12 @@
+{
+	"doctype": "Print Format",
+	"doc_type": "School Certificate",
+	"module": "School",
+	"standard": "Yes",
+	"name": "Student Certificate",
+	"print_format_type": "Jinja",
+	"custom_format": 1,
+	"disabled": 0,
+	"modified": "2026-12-25 19:35:00.000000",
+	"html": "{% if letter_head %}{{ letter_head }}{% endif %}\n<div style=\"border:2px solid #264455;padding:36px\">\n<p>{{ doc.name | e }} <span style=\"float:right\">{{ doc.get_formatted('issued_on') }}</span></p>\n<h2 style=\"text-align:center\">{{ doc.certificate_type | e }} {{ _(\"Certificate\") }}</h2>\n{% if doc.docstatus != 1 %}<h3>{{ _(\"Not issued\") }}</h3>{% endif %}\n<h4>{{ doc.student_name | e }} · {{ doc.admission_number | e }}</h4>\n<p style=\"white-space:pre-wrap;line-height:1.8\">{{ doc.statement | e }}</p>\n<p style=\"margin-top:70px;border-top:1px solid #ccc;padding-top:8px\">{{ _(\"Authorised signature\") }} · {{ doc.issued_by | e }}</p>\n</div>"
+}

@@ -1,0 +1,24 @@
+{% extends "templates/web.html" %}
+{% block page_content %}
+<h1>{{ _("My trips today") }}</h1>
+{% for trip in trips %}
+<article class="card p-4 mb-3">
+  <h3>{{ trip.bus_route | e }} · {{ trip.vehicle | e }}</h3>
+  <p>{{ trip.direction | e }} · {{ trip.status | e }}</p>
+  {% if trip.status == 'Scheduled' %}
+  <button type="button" class="btn btn-primary" data-trip="{{ trip.name | e }}" data-action="start">{{ _("Start trip") }}</button>
+  {% else %}
+  <button type="button" class="btn btn-secondary" data-trip="{{ trip.name | e }}" data-action="locate">{{ _("Share current location once") }}</button>
+  <p>{{ _("Last shared") }} {{ (trip.located_at or "—") | e }}</p>
+  {% for row in trip.passengers %}
+  <div class="border-top py-3"><strong>{{ row.student_name | e }}</strong> · {{ row.stop_name | e }} · {{ row.boarding | e }}
+  {% for action in (['Boarded','Absent'] if row.boarding=='Pending' else ['Dropped'] if row.boarding=='Boarded' else []) %}
+    <button type="button" class="btn btn-outline-primary" data-trip="{{ trip.name | e }}" data-passenger="{{ row.name | e }}" data-action="{{ action }}">{{ _(action) }}</button>
+  {% endfor %}</div>
+  {% endfor %}
+  <button type="button" class="btn btn-primary" data-trip="{{ trip.name | e }}" data-action="finish">{{ _("Finish trip") }}</button>
+  {% endif %}
+</article>
+{% else %}<p>{{ _("No open trips assigned today.") }}</p>{% endfor %}
+{% include "templates/includes/campus_actions.html" %}
+{% endblock %}

@@ -49,7 +49,7 @@ def _permission_name_filter(doctype: str, alias: str, user: str = None):
 @frappe.whitelist()
 def get_dashboard_data() -> Dict[str, Any]:
 	"""Get dashboard KPIs"""
-	if not frappe.has_permission("Student", "read"):
+	if not (frappe.has_permission("Student", "read") and {"School Administrator","Principal"} & set(frappe.get_roles())):
 		frappe.throw(_("Not permitted"), frappe.PermissionError)
 
 	# Total active students
@@ -150,11 +150,12 @@ def get_dashboard_data() -> Dict[str, Any]:
 	""", today)
 	low_attendance_count = len(low_attendance_rows)
 
-	transport_allocations = (frappe.db.count("Transport Allocation", {"status": "Active"})
-		if frappe.db.exists("DocType", "Transport Allocation") else 0)
-	bus_capacity = 0
-	if frappe.db.exists("DocType", "Vehicle") and frappe.get_meta("Vehicle").has_field("is_bus") and frappe.get_meta("Vehicle").has_field("seating_capacity"):
-		bus_capacity = frappe.db.sql("SELECT SUM(seating_capacity) FROM `tabVehicle` WHERE is_bus=1")[0][0] or 0
+	transport_allocations = bus_capacity = 0
+	if frappe.has_permission("Transport Allocation","read"):
+		transport_allocations = len(frappe.get_list("Transport Allocation",filters={"docstatus":1,"start_date":["<=",today],"end_date":[">=",today]},pluck="name",limit=0))
+		buses = frappe.get_list("School Bus Route",pluck="vehicle",limit=0)
+		if buses:
+			bus_capacity = sum(c or 0 for c in frappe.get_all("Vehicle", filters={"name": ["in", buses]}, pluck="custom_school_seats"))
 	total_staff = frappe.db.count("Employee", {"status": "Active"}) if frappe.db.exists("DocType", "Employee") else 0
 
 	from school.stationery.overview import low_stock_count
@@ -196,7 +197,7 @@ def get_dashboard_data() -> Dict[str, Any]:
 @frappe.whitelist()
 def get_needs_attention() -> List[Dict[str, Any]]:
 	"""Get items needing attention"""
-	if not frappe.has_permission("Student", "read"):
+	if not (frappe.has_permission("Student", "read") and {"School Administrator","Principal"} & set(frappe.get_roles())):
 		frappe.throw(_("Not permitted"), frappe.PermissionError)
 
 	items = []

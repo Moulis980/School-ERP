@@ -1,0 +1,135 @@
+{
+	"doctype": "DocType",
+	"module": "School",
+	"name": "School Session",
+	"modified": "2026-12-25 16:10:00.000000",
+	"engine": "InnoDB",
+	"fields": [
+		{
+			"label": "Section",
+			"fieldname": "section",
+			"fieldtype": "Link",
+			"reqd": 1,
+			"in_list_view": 1,
+			"search_index": 1,
+			"options": "Section"
+		},
+		{
+			"label": "Subject",
+			"fieldname": "subject",
+			"fieldtype": "Data",
+			"reqd": 1,
+			"in_list_view": 1
+		},
+		{
+			"label": "Session Type",
+			"fieldname": "session_type",
+			"fieldtype": "Select",
+			"reqd": 1,
+			"in_list_view": 1,
+			"options": "Class\nExam"
+		},
+		{
+			"label": "Teacher",
+			"fieldname": "teacher",
+			"fieldtype": "Link",
+			"reqd": 1,
+			"in_list_view": 1,
+			"search_index": 1,
+			"options": "User"
+		},
+		{
+			"label": "Room",
+			"fieldname": "room",
+			"fieldtype": "Data",
+			"reqd": 1,
+			"in_list_view": 1,
+			"search_index": 1
+		},
+		{
+			"label": "Starts At",
+			"fieldname": "starts_at",
+			"fieldtype": "Datetime",
+			"reqd": 1,
+			"in_list_view": 1,
+			"search_index": 1
+		},
+		{
+			"label": "Ends At",
+			"fieldname": "ends_at",
+			"fieldtype": "Datetime",
+			"reqd": 1
+		},
+		{
+			"label": "Maximum Marks",
+			"fieldname": "maximum_marks",
+			"fieldtype": "Float",
+			"non_negative": 1,
+			"precision": "7"
+		},
+		{
+			"label": "Pass Marks",
+			"fieldname": "pass_marks",
+			"fieldtype": "Float",
+			"non_negative": 1,
+			"precision": "7"
+		},
+		{
+			"label": "Amended From",
+			"fieldname": "amended_from",
+			"fieldtype": "Link",
+			"options": "School Session",
+			"no_copy": 1,
+			"print_hide": 1,
+			"read_only": 1
+		}
+	],
+	"field_order": [
+		"section",
+		"subject",
+		"session_type",
+		"teacher",
+		"room",
+		"starts_at",
+		"ends_at",
+		"maximum_marks",
+		"pass_marks",
+		"amended_from"
+	],
+	"permissions": [
+		{
+			"role": "School Administrator",
+			"read": 1,
+			"report": 1,
+			"print": 1,
+			"write": 1,
+			"create": 1,
+			"submit": 1,
+			"cancel": 1,
+			"amend": 1
+		},
+		{
+			"role": "Principal",
+			"read": 1,
+			"report": 1,
+			"print": 1,
+			"write": 1,
+			"create": 1,
+			"submit": 1,
+			"cancel": 1,
+			"amend": 1
+		},
+		{
+			"role": "Teacher",
+			"read": 1,
+			"report": 1,
+			"print": 1
+		}
+	],
+	"is_submittable": 1,
+	"istable": 0,
+	"track_changes": 1,
+	"sort_field": "modified",
+	"sort_order": "DESC",
+	"autoname": "format:SLOT-{YYYY}-{#####}"
+}
