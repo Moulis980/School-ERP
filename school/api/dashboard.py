@@ -1,11 +1,13 @@
+from typing import Any
+
 import frappe
 from frappe import _
-from frappe.utils import nowdate, getdate, add_days, get_first_day, get_last_day
-from typing import Dict, Any, List, Optional
+from frappe.utils import add_days, get_first_day, get_last_day, getdate, nowdate
+
 from school.permissions import get_permission_query_condition
 
 
-def _permitted_names(doctype: str, user: str = None) -> Optional[List[str]]:
+def _permitted_names(doctype: str, user: str | None = None) -> list[str] | None:
 	"""Return list of permitted document names for the user, or None if unrestricted."""
 	if not user:
 		user = frappe.session.user
@@ -18,7 +20,7 @@ def _permitted_names(doctype: str, user: str = None) -> Optional[List[str]]:
 	return [r.name for r in rows]
 
 
-def _apply_permission(filters: dict, doctype: str, user: str = None) -> dict:
+def _apply_permission(filters: dict, doctype: str, user: str | None = None) -> dict:
 	"""Add a name IN (permitted) filter when the doctype has a permission restriction."""
 	if not user:
 		user = frappe.session.user
@@ -33,7 +35,7 @@ def _apply_permission(filters: dict, doctype: str, user: str = None) -> dict:
 	return filters
 
 
-def _permission_name_filter(doctype: str, alias: str, user: str = None):
+def _permission_name_filter(doctype: str, alias: str, user: str | None = None):
 	"""Return (sql_fragment, values) to restrict by permitted names, or ("", [])."""
 	if not user:
 		user = frappe.session.user
@@ -47,7 +49,7 @@ def _permission_name_filter(doctype: str, alias: str, user: str = None):
 
 
 @frappe.whitelist()
-def get_dashboard_data() -> Dict[str, Any]:
+def get_dashboard_data() -> dict[str, Any]:
 	"""Get dashboard KPIs"""
 	if not (frappe.has_permission("Student", "read") and {"School Administrator","Principal"} & set(frappe.get_roles())):
 		frappe.throw(_("Not permitted"), frappe.PermissionError)
@@ -59,7 +61,7 @@ def get_dashboard_data() -> Dict[str, Any]:
 	first_day = get_first_day(nowdate())
 	new_admissions = frappe.db.count("Student", {
 		"status": "Active",
-		"admission_date": [">=", first_day]
+		"admission_date": ["between", [first_day, nowdate()]]
 	})
 
 	# Gender distribution
@@ -116,8 +118,7 @@ def get_dashboard_data() -> Dict[str, Any]:
 		"status": "Half Day",
 		"docstatus": 1
 	})
-	
-	total_marked_today = present_today + absent_today + leave_today + late_today + half_day_today
+
 	attendance_pct_today = 0
 	if total_students > 0:
 		attendance_pct_today = round((present_today + late_today + half_day_today * 0.5) / total_students * 100, 2)
@@ -135,7 +136,7 @@ def get_dashboard_data() -> Dict[str, Any]:
 			SELECT 1 FROM `tabStudent` st
 			WHERE st.section = s.name AND st.status = 'Active'
 		)
-	""", today)[0][0] or 0
+	""", (today,))[0][0] or 0
 
 	# Low attendance students (below 75% in last 30 days)
 	low_attendance_rows = frappe.db.sql("""
@@ -147,7 +148,7 @@ def get_dashboard_data() -> Dict[str, Any]:
 		AND sa.date >= DATE_SUB(%s, INTERVAL 30 DAY)
 		GROUP BY st.name
 		HAVING (SUM(CASE WHEN sa.status IN ('Present', 'Late', 'Half Day') THEN 1 ELSE 0 END) / COUNT(sa.name)) * 100 < 75
-	""", today)
+	""", (today,))
 	low_attendance_count = len(low_attendance_rows)
 
 	transport_allocations = bus_capacity = 0
@@ -195,7 +196,7 @@ def get_dashboard_data() -> Dict[str, Any]:
 
 
 @frappe.whitelist()
-def get_needs_attention() -> List[Dict[str, Any]]:
+def get_needs_attention() -> list[dict[str, Any]]:
 	"""Get items needing attention"""
 	if not (frappe.has_permission("Student", "read") and {"School Administrator","Principal"} & set(frappe.get_roles())):
 		frappe.throw(_("Not permitted"), frappe.PermissionError)
@@ -219,7 +220,7 @@ def get_needs_attention() -> List[Dict[str, Any]]:
 			WHERE st.section = s.name AND st.status = 'Active'
 		)
 		LIMIT 10
-	""", today, as_dict=True)
+	""", (today,), as_dict=True)
 
 	for sec in sections_without_attendance:
 		items.append({
@@ -246,7 +247,7 @@ def get_needs_attention() -> List[Dict[str, Any]]:
 		HAVING pct < 75
 		ORDER BY pct ASC
 		LIMIT 10
-	""", today, as_dict=True)
+	""", (today,), as_dict=True)
 
 	for stu in low_attendance:
 		items.append({
@@ -273,120 +274,23 @@ def get_needs_attention() -> List[Dict[str, Any]]:
 
 
 @frappe.whitelist()
-def get_chart_data(chart_name: str = None, filters: str = None, from_date: str = None, to_date: str = None, **kwargs) -> Dict[str, Any]:
-	"""Override for dashboard chart data"""
-	if not frappe.has_permission("Student", "read"):
-		frappe.throw(_("Not permitted"), frappe.PermissionError)
-	
-	# Get the original chart
-	if chart_name:
+def get_chart_data(chart_name: str | None = None, **kwargs: Any) -> dict | None:
+	"""Handle only the named School charts. Preserve native charts and previews."""
+	from frappe.desk.doctype.dashboard_chart.dashboard_chart import get as native_chart
+
+	school_charts = {
+		"Class-wise Student Distribution": get_class_wise_student_distribution,
+		"Gender-wise Student Distribution": get_gender_wise_student_distribution,
+		"Daily Attendance Trend": get_daily_attendance_trend,
+		"Today's Attendance Status Distribution": get_todays_attendance_status_distribution,
+		"Monthly Admission Trend": get_monthly_admission_trend,
+	}
+	if chart_name in school_charts:
 		chart = frappe.get_doc("Dashboard Chart", chart_name)
-		chart_key = (chart.chart_name or chart.name).lower()
-		if "admission" in chart_key:
-			return _get_admissions_chart_data(from_date, to_date)
-		elif "fee" in chart_key:
-			return _get_fee_collection_chart_data(from_date, to_date)
-		elif "attendance trend" in chart_key:
-			return _get_attendance_trend_chart_data(from_date, to_date)
-		elif chart_key == "class-wise student distribution":
-			return get_class_wise_student_distribution()
-		elif chart_key == "gender-wise student distribution":
-			return get_gender_wise_student_distribution()
-		elif chart_key == "daily attendance trend":
-			return get_daily_attendance_trend()
-		elif chart_key == "today's attendance status distribution":
-			return get_todays_attendance_status_distribution()
-		elif chart_key == "monthly admission trend":
-			return get_monthly_admission_trend()
-	
-	return {"labels": [], "datasets": []}
-
-
-def _get_admissions_chart_data(from_date: str = None, to_date: str = None) -> Dict[str, Any]:
-	"""Get admissions chart data"""
-	if not from_date:
-		from_date = get_first_day(add_days(nowdate(), -180))
-	if not to_date:
-		to_date = nowdate()
-	
-	data = frappe.db.sql("""
-		SELECT DATE_FORMAT(admission_date, '%%Y-%%m') as month, COUNT(*) as count
-		FROM `tabStudent`
-		WHERE admission_date BETWEEN %s AND %s
-		GROUP BY DATE_FORMAT(admission_date, '%%Y-%%m')
-		ORDER BY month
-	""", (from_date, to_date), as_dict=True)
-	
-	labels = [d.month for d in data]
-	values = [d.count for d in data]
-	
-	return {
-		"labels": labels,
-		"datasets": [{
-			"name": "Admissions",
-			"values": values
-		}]
-	}
-
-
-def _get_fee_collection_chart_data(from_date: str = None, to_date: str = None) -> Dict[str, Any]:
-	"""Get fee collection chart data"""
-	if not from_date:
-		from_date = get_first_day(add_days(nowdate(), -180))
-	if not to_date:
-		to_date = nowdate()
-	
-	from collections import Counter
-	from school.fee_ledger import ledger, staff_can_read, transactions
-
-	company = frappe.defaults.get_user_default("Company")
-	totals = Counter()
-	if company and staff_can_read():
-		for row in transactions(ledger({"company": company}), from_date, to_date):
-			totals[str(row.posting_date)[:7]] += row.allocated_amount
-	labels = sorted(totals)
-	values = [round(totals[key], 2) for key in labels]
-
-	return {
-		"labels": labels,
-		"datasets": [{
-			"name": "Fee Collection",
-			"values": values
-		}]
-	}
-
-
-def _get_attendance_trend_chart_data(from_date: str = None, to_date: str = None) -> Dict[str, Any]:
-	"""Get attendance trend chart data"""
-	if not from_date:
-		from_date = get_first_day(add_days(nowdate(), -90))
-	if not to_date:
-		to_date = nowdate()
-	
-	data = frappe.db.sql("""
-		SELECT date,
-			SUM(CASE WHEN status = 'Present' THEN 1 ELSE 0 END) as present,
-			SUM(CASE WHEN status = 'Absent' THEN 1 ELSE 0 END) as absent,
-			COUNT(*) as total
-		FROM `tabStudent Attendance`
-		WHERE date BETWEEN %s AND %s AND docstatus = 1
-		GROUP BY date
-		ORDER BY date
-	""", (from_date, to_date), as_dict=True)
-	
-	labels = [str(d.date) for d in data]
-	present = [d.present for d in data]
-	absent = [d.absent for d in data]
-	pct = [round((d.present + d.absent * 0) / d.total * 100, 2) if d.total > 0 else 0 for d in data]
-	
-	return {
-		"labels": labels,
-		"datasets": [
-			{"name": "Present", "values": present},
-			{"name": "Absent", "values": absent},
-			{"name": "Percentage", "values": pct}
-		]
-	}
+		if chart.module == "School":
+			chart.check_permission("read")
+			return school_charts[chart_name]()
+	return frappe.call(native_chart, chart_name=chart_name, **kwargs)
 
 
 @frappe.whitelist()
@@ -420,7 +324,7 @@ def get_new_admissions_this_month() -> int:
 		frappe.throw(_("Not permitted"), frappe.PermissionError)
 	first_day = get_first_day(nowdate())
 	return frappe.db.count(
-		"Student", _apply_permission({"status": "Active", "admission_date": [">=", first_day]}, "Student")
+		"Student", _apply_permission({"status": "Active", "admission_date": ["between", [first_day, nowdate()]]}, "Student")
 	)
 
 
@@ -481,7 +385,7 @@ def get_todays_attendance_percentage() -> float:
 
 
 @frappe.whitelist()
-def get_class_wise_student_distribution() -> Dict[str, Any]:
+def get_class_wise_student_distribution() -> dict[str, Any]:
 	"""Dashboard chart: class-wise student distribution"""
 	if not frappe.has_permission("Student", "read"):
 		frappe.throw(_("Not permitted"), frappe.PermissionError)
@@ -508,7 +412,7 @@ def get_class_wise_student_distribution() -> Dict[str, Any]:
 
 
 @frappe.whitelist()
-def get_gender_wise_student_distribution() -> Dict[str, Any]:
+def get_gender_wise_student_distribution() -> dict[str, Any]:
 	"""Dashboard chart: gender-wise student distribution"""
 	if not frappe.has_permission("Student", "read"):
 		frappe.throw(_("Not permitted"), frappe.PermissionError)
@@ -532,11 +436,10 @@ def get_gender_wise_student_distribution() -> Dict[str, Any]:
 
 
 @frappe.whitelist()
-def get_daily_attendance_trend() -> Dict[str, Any]:
+def get_daily_attendance_trend() -> dict[str, Any]:
 	"""Dashboard chart: daily attendance trend (last 7 days)"""
 	if not frappe.has_permission("Student Attendance", "read"):
 		frappe.throw(_("Not permitted"), frappe.PermissionError)
-	from frappe.utils import add_days
 	today = nowdate()
 	from_date = add_days(today, -6)
 	perm_sql, perm_values = _permission_name_filter("Student Attendance", "sa")
@@ -562,7 +465,7 @@ def get_daily_attendance_trend() -> Dict[str, Any]:
 
 
 @frappe.whitelist()
-def get_todays_attendance_status_distribution() -> Dict[str, Any]:
+def get_todays_attendance_status_distribution() -> dict[str, Any]:
 	"""Dashboard chart: today's attendance status distribution"""
 	if not frappe.has_permission("Student Attendance", "read"):
 		frappe.throw(_("Not permitted"), frappe.PermissionError)
@@ -587,7 +490,7 @@ def get_todays_attendance_status_distribution() -> Dict[str, Any]:
 
 
 @frappe.whitelist()
-def get_monthly_admission_trend() -> Dict[str, Any]:
+def get_monthly_admission_trend() -> dict[str, Any]:
 	"""Dashboard chart: monthly admission trend (last 6 months)"""
 	if not frappe.has_permission("Student", "read"):
 		frappe.throw(_("Not permitted"), frappe.PermissionError)

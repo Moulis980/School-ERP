@@ -237,3 +237,17 @@ class HostelOutpass(Document):
 
 class MessMenu(Document):
 	"""Published hostel meals by day."""
+
+
+def validate_vehicle_bill(doc: Document, method: str | None = None) -> None:
+	"""Tag single-vehicle costs on native invoices without touching stock or accounting."""
+	vehicle = doc.get("custom_school_vehicle")
+	category = doc.get("custom_school_vehicle_cost")
+	reading = doc.get("custom_school_odometer") or 0
+	if not vehicle:
+		_require(not category and not reading, "Select a vehicle or clear the vehicle cost fields.")
+		return
+	record = frappe.get_doc("Vehicle", vehicle)
+	record.check_permission("select")
+	_require(not record.company or record.company == doc.company, "Select a vehicle for this company.")
+	_require(category and reading >= 0, "Choose a vehicle expense and check the odometer.")

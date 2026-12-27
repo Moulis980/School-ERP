@@ -46,6 +46,7 @@ class Record(SimpleNamespace):
 
 class TestStationery(TestCase):
 	def setUp(self):
+		self.enterContext(patch("frappe.utils.data.get_system_timezone", return_value="UTC"))
 		self.user = Record(user="store@example.org")
 		self.roles = ["Store Manager"]
 		self.db = Mock()

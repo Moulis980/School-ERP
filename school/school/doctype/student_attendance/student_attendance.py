@@ -1,7 +1,7 @@
 import frappe
-from frappe.model.document import Document
 from frappe import _
-from frappe.utils import now_datetime, getdate, nowdate
+from frappe.model.document import Document
+from frappe.utils import getdate, now_datetime, nowdate
 
 
 class StudentAttendance(Document):
@@ -22,15 +22,20 @@ class StudentAttendance(Document):
 		"""Called when document is submitted"""
 		self.queue_parent_notification()
 
-	def set_marked_by(self):
-		if not self.marked_by:
+	def set_marked_by(self) -> None:
+		"""Record who finalized the entry, regardless of client-supplied audit fields."""
+		if self.is_new() or self.docstatus == 1 or self.has_value_changed("status"):
 			self.marked_by = frappe.session.user
-		if not self.marked_on:
 			self.marked_on = now_datetime()
+		else:
+			previous = self.get_doc_before_save()
+			self.marked_by = previous.marked_by
+			self.marked_on = previous.marked_on
 
 	def validate_student_section(self):
 		"""Ensure student belongs to the section"""
-		student = frappe.get_doc("Student", self.student)
+		student = frappe.get_doc("Student", self.student, for_update=True)
+		student.check_permission("read")
 		if student.status != "Active":
 			frappe.throw(_("Cannot mark attendance for inactive student"))
 		if student.section != self.section:
@@ -83,6 +88,7 @@ class StudentAttendance(Document):
 					frappe.enqueue(
 						"school.api.notifications.send_absent_notification",
 						queue="short",
+						enqueue_after_commit=True,
 						student=self.student,
 						guardian_user=guardian_doc.user,
 						date=self.date
@@ -208,7 +214,7 @@ def get_monthly_register(school_class: str, section: str, month: int, year: int)
 
 
 @frappe.whitelist()
-def get_attendance_stats(student: str = None, school_class: str = None, section: str = None, from_date: str = None, to_date: str = None):
+def get_attendance_stats(student: str | None = None, school_class: str | None = None, section: str | None = None, from_date: str | None = None, to_date: str | None = None):
 	"""Get attendance statistics"""
 	if not frappe.has_permission("Student Attendance", "read"):
 		frappe.throw(_("Not permitted"), frappe.PermissionError)

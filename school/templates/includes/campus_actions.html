@@ -2,28 +2,35 @@
 <script>
 (() => {
   const status = document.getElementById('school-action-status');
+  async function request(method, body) {
+    const result = await fetch('/api/method/school.api.campus.' + method, {
+      method:'POST', credentials:'same-origin', cache:'no-store', keepalive:body.action === 'stop_location',
+      headers:{'Content-Type':'application/json','X-Frappe-CSRF-Token':frappe.csrf_token},
+      body:JSON.stringify(body)
+    });
+    const data = await result.json();
+    if (!result.ok || data.exc) {
+      let message = 'Unable to save. Refresh and check your access and entries.';
+      if (data._server_messages) message = JSON.parse(JSON.parse(data._server_messages)[0]).message;
+      throw new Error(message);
+    }
+    return data.message;
+  }
   async function send(button, method, body) {
     button.disabled = true;
     try {
-      if (body.action === 'locate') {
-        const {coords} = await new Promise((ok,fail) => navigator.geolocation.getCurrentPosition(ok,fail,{timeout:15000}));
-        body.latitude = coords.latitude;
-        body.longitude = coords.longitude;
-      }
-      const result = await fetch('/api/method/school.api.campus.' + method, {
-        method:'POST', credentials:'same-origin',
-        headers:{'Content-Type':'application/json','X-Frappe-CSRF-Token':frappe.csrf_token},
-        body:JSON.stringify(body)
-      });
-      const data = await result.json();
-      if (!result.ok || data.exc) {
-        let message = 'Unable to save. Refresh and check your access and entries.';
-        if (data._server_messages) message = JSON.parse(JSON.parse(data._server_messages)[0]).message;
-        throw new Error(message);
-      }
-      if (method === 'apply') {
+      const value = await request(method, body);
+      if (body.passenger) {
+        const rider = button.closest('[data-rider]');
+        rider.querySelector('[data-state]').textContent = body.action;
+        rider.querySelectorAll('button').forEach(b => {
+          b.hidden = !(body.action === 'Boarded' && b.dataset.action === 'Dropped');
+        });
+        if (body.action !== 'Boarded') rider.querySelector('a')?.remove();
+        status.textContent = '';
+      } else if (method === 'apply') {
         button.form.reset();
-        status.textContent = 'Application received. Reference ' + data.message;
+        status.textContent = 'Application received. Reference ' + value;
       } else window.location.reload();
     } catch (error) {
       status.textContent = error.message;
@@ -37,5 +44,78 @@
     if (data.quantity) data.quantity = Number(data.quantity);
     send(form.querySelector('button'), form.dataset.campus, data);
   }));
+  document.querySelectorAll('[data-tracking]').forEach(panel => {
+    const trip = panel.dataset.tracking;
+    const note = panel.querySelector('[role=status]');
+    const once = panel.querySelector('[data-once]');
+    const live = panel.querySelector('[data-live]');
+    const stop = panel.querySelector('[data-stop]');
+    let generation = 0, timer, pending, sharing = false;
+    async function end() {
+      generation++;
+      clearTimeout(timer);
+      sharing = false;
+      stop.disabled = once.disabled = live.disabled = true;
+      try {
+        if (pending) await pending.catch(() => {});
+        await request('trip_action', {trip, action:'stop_location'});
+        note.textContent = 'Sharing stopped.';
+      } catch {
+        note.textContent = 'Updates stopped. The last location expires within 90 seconds.';
+      } finally { stop.disabled = once.disabled = live.disabled = false; }
+    }
+    async function locate(repeat, id) {
+      sharing = true;
+      once.disabled = live.disabled = true;
+      note.textContent = 'Getting location…';
+      try {
+        if (!navigator.geolocation) throw new Error('Location requires HTTPS and browser permission.');
+        const {coords} = await new Promise((ok, fail) =>
+          navigator.geolocation.getCurrentPosition(ok, fail, {timeout:15000, maximumAge:0}));
+        if (generation !== id || document.hidden) return;
+        pending = request('trip_action',{trip,action:'locate',latitude:coords.latitude,longitude:coords.longitude});
+        await pending;
+        if (generation !== id) return;
+        note.textContent = (repeat ? 'Live sharing on · ' : 'Shared once · ') + new Date().toLocaleTimeString();
+        if (repeat) timer = setTimeout(() => locate(true, id), 30000);
+        else once.disabled = live.disabled = false;
+      } catch (error) {
+        if (generation !== id) return;
+        await end();
+        note.textContent = 'Sharing stopped. ' + error.message;
+      }
+    }
+    once.onclick = () => locate(false, ++generation);
+    live.onclick = () => locate(true, ++generation);
+    stop.onclick = end;
+    document.addEventListener('visibilitychange', () => { if (document.hidden && sharing) end(); });
+    window.addEventListener('pagehide', () => { if (sharing) end(); });
+  });
+  document.querySelectorAll('[data-bus-student]').forEach(panel => {
+    const link = panel.querySelector('[data-location]');
+    const state = panel.querySelector('[data-boarding]');
+    function hide() {
+      link.hidden = true;
+      link.removeAttribute('href');
+    }
+    async function refresh() {
+      if (document.hidden) return;
+      try {
+        const data = await request('family_trip', {student:panel.dataset.busStudent});
+        hide();
+        if (!data.boarding) { panel.remove(); clearInterval(timer); return; }
+        state.textContent = data.boarding;
+        if (data.located_at && !document.hidden) {
+          const params = new URLSearchParams({mlat:data.latitude,mlon:data.longitude});
+          link.href = 'https://www.openstreetmap.org/?' + params;
+          link.textContent = 'Last location · ' + data.located_at;
+          link.hidden = false;
+        }
+      } catch { hide(); }
+    }
+    const timer = setInterval(refresh,30000);
+    document.addEventListener('visibilitychange', () => document.hidden ? hide() : panel.isConnected && refresh());
+    refresh();
+  });
 })();
 </script>

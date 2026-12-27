@@ -5,13 +5,14 @@ from frappe.rate_limiter import rate_limit
 from frappe.utils import getdate
 
 from school.campus.common import guardian_student, locked
-from school.campus.trips import drivers
+from school.campus.trips import clear_position, drivers, share_position
 from school.fees import _require
 
 
 def _insert(dt: str, values: dict) -> str:
 	frappe.has_permission(dt, ptype="create", throw=True)
-	doc = frappe.get_doc({"doctype": dt, **values})
+	doc = frappe.new_doc(dt)
+	doc.update(values)
 	doc.check_permission("create")
 	return doc.insert().name
 
@@ -86,7 +87,9 @@ def trip_action(
 	frappe.has_permission("Bus Trip", ptype="write", throw=True)
 	doc = locked("Bus Trip", trip)
 	doc.check_permission("write")
-	_require(doc.driver in drivers(), "This trip is not assigned to you.")
+	_require(
+		doc.driver in drivers() and getdate(doc.trip_date) == getdate(), "Check today's driver assignment."
+	)
 	if action == "start":
 		_require(doc.status == "Scheduled", "Trip already started.")
 		doc.status = "Running"
@@ -95,15 +98,17 @@ def trip_action(
 		if action == "finish":
 			doc.status = "Completed"
 		elif action == "locate":
-			_require(
-				latitude is not None
-				and longitude is not None
-				and -90 <= latitude <= 90
-				and -180 <= longitude <= 180,
-				"Check location values.",
-			)
-			doc.latitude, doc.longitude = latitude, longitude
-			doc.flags.gps_update = True
+			if (
+				latitude is None
+				or longitude is None
+				or not (-90 <= latitude <= 90 and -180 <= longitude <= 180)
+			):
+				raise frappe.ValidationError(frappe._("Check location values."))
+			share_position(doc.name, latitude, longitude)
+			return doc.status
+		elif action == "stop_location":
+			clear_position(doc.name)
+			return doc.status
 		else:
 			row = next((r for r in doc.passengers if r.name == passenger), None)
 			if row is None or action not in ("Boarded", "Absent", "Dropped"):
@@ -129,3 +134,22 @@ def order_customer(request: str) -> str:
 		"Check both sides of the student and customer link.",
 	)
 	return customer
+
+
+@frappe.whitelist(methods=["POST"])
+@rate_limit(limit=60, seconds=60, user_based=True)
+def family_trip(student: str) -> dict:
+	"""Refresh the current child's status. The caller cannot choose a route or trip."""
+	from school.campus.website import active_trips
+
+	child = guardian_student(student)
+	trips = active_trips(child.name)
+	if not trips:
+		return {}
+	trip = trips[0]
+	return dict(
+		boarding=trip.boarding,
+		located_at=trip.get("located_at"),
+		latitude=trip.get("latitude"),
+		longitude=trip.get("longitude"),
+	)

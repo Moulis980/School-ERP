@@ -99,7 +99,7 @@
  "is_submittable": 1,
  "istable": 0,
  "links": [],
- "modified": "2026-12-05 16:34:00.000000",
+ "modified": "2026-12-27 11:10:00.000000",
  "modified_by": "Administrator",
  "module": "School",
  "name": "Student Attendance",
@@ -116,7 +116,9 @@
    "role": "School Administrator",
    "share": 1,
    "write": 1,
-   "report": 1
+   "report": 1,
+   "submit": 1,
+   "cancel": 1
   },
   {
    "create": 1,
@@ -127,7 +129,9 @@
    "role": "Principal",
    "share": 1,
    "write": 1,
-   "report": 1
+   "report": 1,
+   "submit": 1,
+   "cancel": 1
   },
   {
    "create": 1,
@@ -138,7 +142,8 @@
    "role": "Teacher",
    "share": 1,
    "write": 1,
-   "report": 1
+   "report": 1,
+   "submit": 1
   },
   {
    "email": 1,

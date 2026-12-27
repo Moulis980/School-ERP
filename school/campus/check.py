@@ -31,9 +31,13 @@ def verify() -> dict:
 		checked.append(name)
 	for dt, field in [
 		("Student", "custom_school_application"),
+		("Student", "custom_library_until"),
+		("Student", "custom_library_suspended"),
 		("Customer", "student"),
 		("Item", "custom_school_uniform"),
 		("Vehicle", "custom_school_seats"),
+		("Purchase Invoice", "custom_school_vehicle"),
+		("Purchase Invoice", "custom_school_vehicle_cost"),
 		("Sales Order", "custom_uniform_request"),
 		("Asset", "custom_school_warranty_expiry"),
 		("School Settings", "custom_school_grade_scale"),
@@ -42,6 +46,10 @@ def verify() -> dict:
 	]:
 		if not frappe.get_meta(dt).has_field(field):
 			errors.append(dt + "." + field)
+	if "hrms" not in frappe.get_installed_apps() and not frappe.get_meta("Employee").has_field(
+		"custom_school_leave_days"
+	):
+		errors.append("Employee.custom_school_leave_days")
 	for group in (hooks.permission_query_conditions, hooks.has_permission, *hooks.doc_events.values()):
 		for target in group.values():
 			if not callable(frappe.get_attr(target)):
@@ -58,6 +66,7 @@ def verify() -> dict:
 	for dt, name in [
 		("Workspace", "School Campus"),
 		("Print Format", "Student Certificate"),
+		("Print Format", "Library Accession Label"),
 		("Print Format", "School Gate Pass"),
 	]:
 		if not frappe.db.exists(dt, name):

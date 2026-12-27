@@ -27,6 +27,10 @@ class TestCampusSite(IntegrationTestCase):
 		).insert()
 		copy.reload()
 		self.assertEqual((copy.name, copy.status, copy.copy_barcode), (code, "Available", code))
+		template = frappe.get_doc("Print Format", "Library Accession Label")
+		label = frappe.render_template(template.html, {"doc": copy})
+		self.assertIn("data:image/svg+xml", label)
+		self.assertIn(code, label)
 		copy.status = "Lost"
 		with self.assertRaises(frappe.ValidationError):
 			copy.save()

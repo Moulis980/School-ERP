@@ -75,7 +75,7 @@ watch(() => route.fullPath, () => {
     <p v-if="error" role="alert" class="text-red-600">{{ error }}</p>
     <p v-else-if="loading && !result" role="status">Loading records…</p>
     <template v-if="result">
-      <aside v-if="moduleKey==='hr' && !result.has_hrms" class="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Attendance, leave and payroll require Frappe HR on this site.</aside>
+      <aside v-if="moduleKey==='hr' && !result.has_hrms" class="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Use School Staff Day for attendance and full-day leave. Set annual leave on Employee. Payroll requires Frappe HR.</aside>
       <nav class="flex flex-wrap gap-2" v-if="result.types" aria-label="Record type">
         <button v-for="item in result.types" :key="item" @click="load(item)" :disabled="loading" :aria-pressed="item===result.record"
           class="rounded-lg border px-3 py-2 text-sm font-medium" :class="item===result.record ? 'border-primary-600 bg-primary-600 text-white' : 'border-line bg-white dark:bg-surface-1'">{{ item }}</button>

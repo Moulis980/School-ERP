@@ -16,6 +16,7 @@ class TestCampusControllers(TestCase):
 	"""Exercise lifecycle methods with explicit fixtures."""
 
 	def setUp(self) -> None:
+		self.enterContext(patch("frappe.utils.data.get_system_timezone", return_value="UTC"))
 		self.today = date(2026, 12, 25)
 		self.enterContext(patch.object(fees, "_", str))
 		self.enterContext(patch.object(fees.frappe, "throw", side_effect=ValueError))
@@ -25,10 +26,16 @@ class TestCampusControllers(TestCase):
 	def test_book_renewal(self) -> None:
 		old = Row(status="Issued", due_date=self.today, renewals=0)
 		loan = Row(
-			get_doc_before_save=lambda: old, library_copy="A", daily_rate=2, status="Issued", renew=True
+			get_doc_before_save=lambda: old,
+			student="STU",
+			library_copy="A",
+			daily_rate=2,
+			status="Issued",
+			renew=True,
 		)
 		self.db.get_single_value.return_value = 14
 		with (
+			patch.object(library, "member"),
 			patch.object(library, "locked", return_value=Row(status="Issued")),
 			patch.object(library, "getdate", side_effect=lambda d=None: d or self.today),
 		):
@@ -94,8 +101,12 @@ class TestCampusControllers(TestCase):
 			patch.object(trips, "staff", return_value=False),
 			patch.object(trips, "drivers", return_value=["D2"]),
 		):
-			self.assertFalse(trips.trip_permission(Row(driver="D1")))
-			self.assertTrue(trips.trip_permission(Row(driver="D2")))
+			self.assertFalse(
+				trips.trip_permission(Row(driver="D1", status="Running", trip_date=trips.getdate()))
+			)
+			self.assertTrue(
+				trips.trip_permission(Row(driver="D2", status="Running", trip_date=trips.getdate()))
+			)
 		with (
 			patch.object(trips, "staff", return_value=False),
 			patch.object(trips, "drivers", return_value=[]),

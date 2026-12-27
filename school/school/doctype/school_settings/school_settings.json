@@ -53,24 +53,22 @@
 			"options": "Academic Year"
 		},
 		{
-			"default": "INR",
 			"fieldname": "default_currency",
-			"fieldtype": "Currency",
+			"fieldtype": "Link",
+			"options": "Currency",
 			"label": "Default Currency"
 		},
 		{
 			"fieldname": "default_customer_group",
 			"fieldtype": "Link",
 			"label": "Default Customer Group",
-			"options": "Customer Group",
-			"default": "Student"
+			"options": "Customer Group"
 		},
 		{
 			"fieldname": "default_territory",
 			"fieldtype": "Link",
 			"label": "Default Territory",
-			"options": "Territory",
-			"default": "All Territories"
+			"options": "Territory"
 		},
 		{
 			"default": "1",
@@ -126,7 +124,7 @@
 	"issingle": 1,
 	"istable": 0,
 	"links": [],
-	"modified": "2026-12-23 15:30:00.000000",
+	"modified": "2026-12-27 08:30:00.000000",
 	"modified_by": "Administrator",
 	"module": "School",
 	"name": "School Settings",

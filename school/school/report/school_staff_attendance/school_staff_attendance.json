@@ -1,0 +1,19 @@
+{
+	"doctype": "Report",
+	"report_type": "Script Report",
+	"name": "School Staff Attendance",
+	"report_name": "School Staff Attendance",
+	"ref_doctype": "Employee",
+	"module": "School",
+	"is_standard": "Yes",
+	"disabled": 0,
+	"modified": "2026-12-27 10:00:00.000000",
+	"roles": [
+		{
+			"role": "HR Manager"
+		},
+		{
+			"role": "HR User"
+		}
+	]
+}

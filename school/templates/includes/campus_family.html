@@ -1,11 +1,12 @@
 {% for trip in child.trips %}
-<p><strong>{{ trip.bus_route | e }}</strong> · {{ trip.vehicle | e }} · {{ trip.direction | e }} · {{ trip.boarding | e }}
-{% if trip.located_at %}<a rel="noreferrer" target="_blank" href="https://www.openstreetmap.org/?mlat={{ trip.latitude | e }}&amp;mlon={{ trip.longitude | e }}">{{ _("Last location") }} · {{ trip.located_at | e }}</a>{% endif %}</p>
+<p data-bus-student="{{ child.name | e }}"><strong>{{ trip.bus_route | e }}</strong> · {{ trip.vehicle | e }} · {{ trip.direction | e }}
+<span data-boarding>{{ trip.boarding | e }}</span>
+<a data-location rel="noreferrer" target="_blank" hidden>{{ _("Last location") }}</a></p>
 {% endfor %}
 {% for p in child.passes %}<p>{{ _("Outpass") }} · {{ p.status | e }} · {{ _("Expected back") }} {{ p.expected_return | e }}</p>{% endfor %}
 {% for m in child.meals %}<p>{{ _("Today’s meals") }} · {{ m.breakfast | e }} · {{ m.lunch | e }} · {{ m.dinner | e }}</p>{% endfor %}
 <details><summary>{{ _("My library loans") }} ({{ child.library | length }})</summary>
-{% for loan in child.library %}<p>{{ loan.library_copy | e }} · {{ _("Due") }} {{ loan.due_date | e }} · {{ _("Accrued fine") }} {{ loan.fine_amount | e }}</p>{% endfor %}</details>
+{% for loan in child.library %}<p>{{ loan.book_title | e }} · {{ loan.library_copy | e }} · {{ _("Due") }} {{ loan.due_date | e }} · {{ _("Accrued fine") }} {{ loan.fine_amount | e }}</p>{% endfor %}</details>
 <details><summary>{{ _("Uniforms") }}</summary>
 {% for order in child.uniforms %}<p>{{ order.item_code | e }} × {{ order.quantity }} · {{ order.order_status | e }}</p>{% endfor %}
 {% if child.catalogue %}

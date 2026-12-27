@@ -9,6 +9,16 @@ from school.campus.rules import overdue
 from school.fees import _require
 
 
+def member(name: str) -> None:
+	"""Use the Student record for membership. Returns remain possible after expiry."""
+	student = active_student(name)
+	until = student.get("custom_library_until")
+	_require(
+		not student.get("custom_library_suspended") and (not until or getdate(until) >= getdate()),
+		"Library membership is suspended or expired.",
+	)
+
+
 class LibraryBook(Document):
 	"""Bibliographic record shared across physical copies."""
 
@@ -45,7 +55,7 @@ class LibraryLoan(Document):
 		self.replacement_due = self.renew = self.renewals = 0
 		self.returned_on = None
 		locked("Student", self.student)
-		active_student(self.student)
+		member(self.student)
 		copy = locked("Library Copy", self.library_copy)
 		copy.check_permission("read")
 		_require(copy.status == "Available", "Copy is unavailable.")
@@ -82,6 +92,7 @@ class LibraryLoan(Document):
 		self.replacement_due = 0
 		self.fine_amount = overdue(getdate(old.due_date), getdate(), self.daily_rate)
 		if self.renew:
+			member(self.student)
 			days = frappe.db.get_single_value("School Settings", "loan_period_days")
 			_require(
 				days and int(days) > 0 and self.status == "Issued" and getdate() <= getdate(old.due_date),

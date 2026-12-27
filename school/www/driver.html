@@ -8,17 +8,26 @@
   {% if trip.status == 'Scheduled' %}
   <button type="button" class="btn btn-primary" data-trip="{{ trip.name | e }}" data-action="start">{{ _("Start trip") }}</button>
   {% else %}
-  <button type="button" class="btn btn-secondary" data-trip="{{ trip.name | e }}" data-action="locate">{{ _("Share current location once") }}</button>
-  <p>{{ _("Last shared") }} {{ (trip.located_at or "—") | e }}</p>
+  <div class="pb-3" data-tracking="{{ trip.name | e }}">
+    <p>{{ _("Share with families waiting for pickup or drop-off. Each location expires after 90 seconds. Use the controls only while parked.") }}</p>
+    <button type="button" class="btn btn-secondary" data-once>{{ _("Share once") }}</button>
+    <button type="button" class="btn btn-outline-primary" data-live>{{ _("Share while this page is open") }}</button>
+    <button type="button" class="btn btn-outline-danger" data-stop>{{ _("Stop sharing") }}</button>
+    <p role="status">{{ _("Last shared") }} · {{ (trip.located_at or "—") | e }}</p>
+  </div>
   {% for row in trip.passengers %}
-  <div class="border-top py-3"><strong>{{ row.student_name | e }}</strong> · {{ row.stop_name | e }} · {{ row.boarding | e }}
-  {% for action in (['Boarded','Absent'] if row.boarding=='Pending' else ['Dropped'] if row.boarding=='Boarded' else []) %}
-    <button type="button" class="btn btn-outline-primary" data-trip="{{ trip.name | e }}" data-passenger="{{ row.name | e }}" data-action="{{ action }}">{{ _(action) }}</button>
-  {% endfor %}</div>
+  <div class="border-top py-3" data-rider>
+    <strong>{{ row.student_name | e }}</strong> · {{ row.stop_name | e }} · <span data-state>{{ row.boarding | e }}</span>
+    {% if row.emergency_phone %}<a class="btn btn-link" href="tel:{{ row.emergency_phone | e }}">{{ _("Call emergency contact") }}</a>{% endif %}
+    {% for action in (['Boarded','Absent','Dropped'] if row.boarding=='Pending' else ['Dropped'] if row.boarding=='Boarded' else []) %}
+    <button type="button" class="btn btn-outline-primary" data-trip="{{ trip.name | e }}" data-passenger="{{ row.name | e }}" data-action="{{ action }}" {% if row.boarding=='Pending' and action=='Dropped' %}hidden{% endif %}>{{ _(action) }}</button>
+    {% endfor %}
+  </div>
   {% endfor %}
   <button type="button" class="btn btn-primary" data-trip="{{ trip.name | e }}" data-action="finish">{{ _("Finish trip") }}</button>
   {% endif %}
 </article>
 {% else %}<p>{{ _("No open trips assigned today.") }}</p>{% endfor %}
+{% for notice in notices %}<details><summary>{{ notice.subject | e }}</summary><p>{{ notice.message | striptags | e }}</p></details>{% endfor %}
 {% include "templates/includes/campus_actions.html" %}
 {% endblock %}

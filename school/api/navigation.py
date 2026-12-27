@@ -6,6 +6,7 @@ from frappe.sessions import get_csrf_token
 
 from school.api.stationery import navigation_permissions
 from school.campus.common import staff
+from school.campus.staff import has_hrms
 from school.fees import _require
 
 AREAS = {
@@ -44,6 +45,7 @@ AREAS = {
 		"Bus Trip",
 		"Vehicle Log",
 		"Vehicle Service",
+		"Purchase Invoice",
 		"Fee Structure",
 	],
 	"hostel": [
@@ -69,6 +71,7 @@ AREAS = {
 		"Department",
 		"Designation",
 		"Holiday List",
+		"School Staff Day",
 		"Attendance",
 		"Employee Checkin",
 		"Leave Application",
@@ -118,7 +121,7 @@ def allowed(area: str) -> bool:
 	"""A module role and native read access are both necessary."""
 	return (
 		area in AREAS
-		and staff("Principal", ROLES[area])
+		and (staff("Principal", ROLES[area]) or (area == "hr" and staff("HR User")))
 		and bool(frappe.has_permission(AREAS[area][0], "read"))
 	)
 
@@ -161,7 +164,7 @@ def session() -> dict:
 		flags.append("students.promote")
 	if staff() and frappe.has_permission("Academic Year", "write"):
 		flags.append("academic.manage")
-	if staff(*ROLES.values(), "Store Keeper") and reports():
+	if staff(*ROLES.values(), "Store Keeper", "HR User") and reports():
 		flags.append("reports.view")
 	return dict(
 		user=user,
@@ -177,12 +180,16 @@ def session() -> dict:
 def area(module: str, record: str = "") -> dict:
 	"""Return a fixed app-defined list. Opening the document uses native Desk permissions."""
 	if module == "reports":
-		_require(staff(*ROLES.values(), "Store Keeper"), "Staff access required.")
+		_require(staff(*ROLES.values(), "Store Keeper", "HR User"), "Staff access required.")
 		return {"reports": reports()}
 	if not allowed(module):
 		frappe.throw(frappe._("Access denied."), frappe.PermissionError)
 	types = [
-		dt for dt in AREAS[module] if frappe.db.exists("DocType", dt) and frappe.has_permission(dt, "read")
+		dt
+		for dt in AREAS[module]
+		if not (dt == "School Staff Day" and has_hrms())
+		and frappe.db.exists("DocType", dt)
+		and frappe.has_permission(dt, "read")
 	]
 	selected = record or types[0]
 	_require(selected in types, "Choose an available record type.")
@@ -199,6 +206,9 @@ def area(module: str, record: str = "") -> dict:
 		][:4],
 	]
 	filters: dict = {"custom_school_uniform": 1} if module == "uniforms" and selected == "Item" else {}
+	if module == "transport" and selected == "Purchase Invoice":
+		filters = {"custom_school_vehicle": ["is", "set"]}
+		fields = ["name", "custom_school_vehicle", "custom_school_vehicle_cost", "posting_date", "status"]
 	if module == "uniforms" and selected == "Sales Order":
 		filters = {"custom_uniform_request": ["is", "set"]}
 	rows = (
@@ -211,7 +221,7 @@ def area(module: str, record: str = "") -> dict:
 		record=selected,
 		columns=fields,
 		rows=rows,
-		has_hrms="hrms" in frappe.get_installed_apps(),
+		has_hrms=has_hrms(),
 		single=meta.issingle,
 		create=not meta.issingle and frappe.has_permission(selected, "create"),
 	)

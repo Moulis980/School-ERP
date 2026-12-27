@@ -1,7 +1,7 @@
 import frappe
-from frappe.model.document import Document
 from frappe import _
-from frappe.utils import getdate, nowdate, flt
+from frappe.model.document import Document
+from frappe.utils import flt, getdate, nowdate
 
 
 class Student(Document):
@@ -73,9 +73,12 @@ class Student(Document):
 		"""Create ERPNext Customer for fee billing"""
 		if not frappe.db.exists("Customer", {"student": self.name}):
 			settings = frappe.get_single("School Settings")
-			customer_group = settings.default_customer_group or "Student"
-			territory = settings.default_territory or "All Territories"
-			
+			selling = frappe.get_single("Selling Settings")
+			customer_group = settings.default_customer_group or selling.customer_group
+			territory = settings.default_territory or selling.territory
+			if not customer_group or not territory:
+				frappe.throw(_("Set the customer group and territory in School Settings or Selling Settings before admission."))
+
 			customer = frappe.get_doc({
 				"doctype": "Customer",
 				"customer_name": self.student_name,
@@ -116,7 +119,7 @@ def get_student_profile(student: str):
 	student_doc = frappe.get_doc("Student", student)
 	if not student_doc.has_permission("read"):
 		frappe.throw(_("Not permitted to read this student"), frappe.PermissionError)
-	
+
 	data = student_doc.as_dict()
 
 	# Add guardians
@@ -138,7 +141,7 @@ def get_student_profile(student: str):
 
 
 @frappe.whitelist()
-def get_students_for_class(school_class: str, section: str = None, status: str = "Active"):
+def get_students_for_class(school_class: str, section: str | None = None, status: str = "Active"):
 	"""Get students for a class/section"""
 	if not frappe.has_permission("Student", "read"):
 		frappe.throw(_("Not permitted"), frappe.PermissionError)

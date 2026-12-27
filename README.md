@@ -1,15 +1,19 @@
-### School
+# School ERP
 
-School ERP Project
+School administration for Frappe and ERPNext v16. See the [campus setup and working demo](docs/CAMPUS.md) for the existing bench upgrade, role assignments, linked families and test workflow. See also [fees](docs/FEE_MANAGEMENT.md), [stationery](docs/STATIONERY.md) and [portals](docs/PORTAL.md).
 
-### Installation
+## Install on a new development site
 
-You can install this app using the [bench](https://github.com/frappe/bench) CLI:
+Start with a v16 bench that already has ERPNext installed on the site. Skip the get-app and install-app steps for an existing School installation. Follow the upgrade instructions above instead.
 
 ```bash
-cd $PATH_TO_YOUR_BENCH
-bench get-app $URL_OF_THIS_REPO --branch version-16
-bench install-app school
+cd ~/frappe3-bench
+bench get-app --branch feature/school-campus-operations school https://github.com/Moulis980/School-ERP.git
+bench --site schoolerp.local install-app school
+bench --site schoolerp.local migrate
+(cd apps/school/frontend && npm ci && npm run build)
+bench build --app school
+bench --site schoolerp.local execute school.campus.check.verify
 ```
 
 ### Contributing

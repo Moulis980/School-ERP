@@ -1,0 +1,12 @@
+{
+	"doctype": "Print Format",
+	"doc_type": "Library Copy",
+	"module": "School",
+	"standard": "Yes",
+	"name": "Library Accession Label",
+	"print_format_type": "Jinja",
+	"custom_format": 1,
+	"disabled": 0,
+	"modified": "2026-12-27 09:10:00.000000",
+	"html": "<div style=\"width:68mm;padding:3mm;border:1px dashed #777\">\n<table style=\"width:100%\"><tr><td style=\"width:24mm;vertical-align:middle\">\n<img width=\"84\" height=\"84\" alt=\"{{ doc.accession_number | e }}\" src=\"{{ get_qr_code(doc.accession_number) }}\">\n</td><td style=\"vertical-align:middle\">\n<strong>{{ doc.accession_number | e }}</strong><br>\n{{ frappe.db.get_value(\"Library Book\", doc.book, \"book_title\") | e }}<br>\n{% if doc.shelf %}{{ _(\"Shelf\") }} · {{ doc.shelf | e }}{% endif %}\n</td></tr></table></div>"
+}

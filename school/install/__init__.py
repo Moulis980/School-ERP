@@ -1,6 +1,7 @@
 import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
+
 def before_install():
 	"""Setup before app installation"""
 	pass
@@ -13,8 +14,7 @@ def after_install():
 
 def create_school_settings():
 	"""Create School Settings DocType"""
-	from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
-	
+
 	# This will be created via migration
 	pass
 
@@ -23,7 +23,7 @@ def create_default_warehouses():
 	company_name = frappe.defaults.get_global_default("company") or frappe.get_all("Company", limit=1)[0].name
 	company = frappe.get_doc("Company", company_name)
 	company_abbr = company.abbr
-	
+
 	# Create Main Store as group warehouse first
 	if not frappe.db.exists("Warehouse", {"warehouse_name": "Main Store", "company": company_name}):
 		frappe.get_doc({
@@ -32,7 +32,7 @@ def create_default_warehouses():
 			"company": company_name,
 			"is_group": 1
 		}).insert(ignore_permissions=True)
-	
+
 	warehouses = [
 		{
 			"warehouse_name": "Stationery Store",
@@ -53,7 +53,7 @@ def create_default_warehouses():
 			"parent_warehouse": "Main Store - " + company_abbr
 		}
 	]
-	
+
 	for wh_data in warehouses:
 		if not frappe.db.exists("Warehouse", {"warehouse_name": wh_data["warehouse_name"], "company": company_name}):
 			frappe.get_doc({"doctype": "Warehouse", **wh_data}).insert(ignore_permissions=True)
@@ -62,7 +62,7 @@ def create_default_fee_heads():
 	"""Create default fee heads"""
 	company_name = frappe.defaults.get_global_default("company") or frappe.get_all("Company", limit=1)[0].name
 	company_abbr = frappe.get_cached_value("Company", company_name, "abbr")
-	
+
 	fee_heads = [
 		{
 			"fee_head_name": "Tuition Fee",
@@ -125,7 +125,7 @@ def create_default_fee_heads():
 			"late_fee_frequency": "One-time"
 		}
 	]
-	
+
 	for fh_data in fee_heads:
 		if not frappe.db.exists("Fee Head", {"fee_head_name": fh_data["fee_head_name"]}):
 			frappe.get_doc({"doctype": "Fee Head", **fh_data}).insert(ignore_permissions=True)
@@ -174,7 +174,7 @@ def create_default_leave_types():
 			"carry_forward_max": 0
 		}
 	]
-	
+
 	for lt_data in leave_types:
 		if not frappe.db.exists("Leave Type", {"leave_type_name": lt_data["leave_type_name"]}):
 			frappe.get_doc({"doctype": "Leave Type", **lt_data}).insert(ignore_permissions=True)
@@ -209,7 +209,7 @@ def setup_number_series():
 		{"name": "AST-.YYYY.-", "prefix": "AST-"},
 		{"name": "AVF-.YYYY.-", "prefix": "AVF-"}
 	]
-	
+
 	for series in series_list:
 		if not frappe.db.exists("Numbering Series", series["name"]):
 			frappe.get_doc({
@@ -217,7 +217,3 @@ def setup_number_series():
 				"name": series["name"],
 				"prefix": series["prefix"]
 			}).insert(ignore_permissions=True)
-
-def before_tests():
-	"""Setup for running tests"""
-	frappe.flags.ignore_permissions = True

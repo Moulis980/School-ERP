@@ -3,6 +3,7 @@
 import frappe
 from frappe.utils import add_days, getdate, nowdate
 
+from school.campus.trips import position
 from school.campus.uniforms import eligible
 
 
@@ -60,6 +61,29 @@ def enrich_child(child: dict) -> None:
 		fields=["library_copy", "due_date", "fine_amount"],
 		order_by="due_date asc",
 	)
+	if child["library"]:
+		copies = dict(
+			frappe.get_all(
+				"Library Copy",
+				filters={"name": ["in", [r.library_copy for r in child["library"]]]},
+				fields=["name", "book"],
+				as_list=True,
+			)
+		)
+		titles = (
+			dict(
+				frappe.get_all(
+					"Library Book",
+					filters={"name": ["in", list(copies.values())]},
+					fields=["name", "book_title"],
+					as_list=True,
+				)
+			)
+			if copies
+			else {}
+		)
+		for row in child["library"]:
+			row.book_title = titles.get(copies.get(row.library_copy), "")
 	child["uniforms"] = frappe.get_all(
 		"Uniform Request",
 		filters={"student": student},
@@ -154,20 +178,7 @@ def enrich_child(child: dict) -> None:
 			)
 			child["catalogue"] = [r for r in items if eligible(r, student_info)]
 	allocations = dict(student=student, docstatus=1, start_date=["<=", nowdate()], end_date=[">=", nowdate()])
-	route = frappe.db.get_value("Transport Allocation", allocations, "bus_route")
-	if route:
-		for trip in frappe.get_all(
-			"Bus Trip",
-			filters={"bus_route": route, "trip_date": nowdate(), "status": "Running"},
-			fields=["name", "bus_route", "vehicle", "direction", "latitude", "longitude", "located_at"],
-		):
-			trip.boarding = frappe.db.get_value(
-				"School Passenger",
-				{"parent": trip.name, "parenttype": "Bus Trip", "student": student},
-				"boarding",
-			)
-			if trip.boarding:
-				child["trips"].append(trip)
+	child["trips"] = active_trips(student)
 	room = frappe.db.get_value("Hostel Allocation", allocations, "room")
 	if room:
 		hostel = frappe.db.get_value("Hostel Room", room, "hostel")
@@ -181,3 +192,28 @@ def enrich_child(child: dict) -> None:
 			filters={"docstatus": 1, "student": student, "status": ["in", ["Approved", "Overdue"]]},
 			fields=["departure", "expected_return", "status"],
 		)
+
+
+def active_trips(student: str) -> list:
+	"""Project today's active seat, passenger status and eligible location only."""
+	trips = []
+	allocations = dict(student=student, docstatus=1, start_date=["<=", nowdate()], end_date=[">=", nowdate()])
+	route = frappe.db.get_value("Transport Allocation", allocations, "bus_route")
+	if route:
+		for trip in frappe.get_all(
+			"Bus Trip",
+			filters={"bus_route": route, "trip_date": nowdate(), "status": "Running"},
+			fields=["name", "bus_route", "vehicle", "direction"],
+		):
+			trip.boarding = frappe.db.get_value(
+				"School Passenger",
+				{"parent": trip.name, "parenttype": "Bus Trip", "student": student},
+				"boarding",
+			)
+			if trip.boarding:
+				if trip.boarding in ("Pending", "Boarded") and frappe.db.get_single_value(
+					"School Settings", "enable_driver_portal"
+				):
+					trip.update(position(trip.name))
+				trips.append(trip)
+	return trips

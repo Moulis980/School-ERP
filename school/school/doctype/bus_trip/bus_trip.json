@@ -2,7 +2,7 @@
 	"doctype": "DocType",
 	"module": "School",
 	"name": "Bus Trip",
-	"modified": "2026-12-25 16:10:00.000000",
+	"modified": "2026-12-27 11:00:00.000000",
 	"engine": "InnoDB",
 	"fields": [
 		{
@@ -68,26 +68,6 @@
 			"read_only": 1
 		},
 		{
-			"label": "Latitude",
-			"fieldname": "latitude",
-			"fieldtype": "Float",
-			"read_only": 1,
-			"precision": "7"
-		},
-		{
-			"label": "Longitude",
-			"fieldname": "longitude",
-			"fieldtype": "Float",
-			"read_only": 1,
-			"precision": "7"
-		},
-		{
-			"label": "Located At",
-			"fieldname": "located_at",
-			"fieldtype": "Datetime",
-			"read_only": 1
-		},
-		{
 			"label": "Passengers",
 			"fieldname": "passengers",
 			"fieldtype": "Table",
@@ -103,9 +83,6 @@
 		"status",
 		"started_at",
 		"ended_at",
-		"latitude",
-		"longitude",
-		"located_at",
 		"passengers"
 	],
 	"permissions": [

@@ -7,6 +7,8 @@ app_license = "mit"
 
 required_apps = ["erpnext"]
 
+jinja = {"methods": ["frappe.utils.print_format_generator.get_qr_code"]}
+
 add_to_apps_screen = [
 	{
 		"name": "school",
@@ -63,6 +65,7 @@ doc_events = {
 		"validate": "school.campus.uniforms.validate_order",
 		"before_cancel": "school.campus.uniforms.release_order",
 	},
+	"Purchase Invoice": {"validate": "school.campus.residence.validate_vehicle_bill"},
 	"Vehicle": {"validate": "school.campus.residence.validate_vehicle"},
 	"Student": {
 		"validate": "school.campus.academics.check_application",
@@ -102,11 +105,9 @@ role_home_page = {
 	"School Administrator": "school_portal",
 }
 
-from school.fixtures import fixtures as fixtures  # noqa: E402
+from school.fixtures import fixtures as fixtures
 
 before_install = "school.install.before_install"
 after_install = "school.install.after_install"
 after_sync = ["school.stationery.setup.ensure_fields","school.campus.setup.ensure_fields"]
 after_migrate = ["school.stationery.setup.ensure_fields","school.campus.setup.ensure_fields"]
-
-before_tests = "school.install.before_tests"

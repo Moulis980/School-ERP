@@ -3,7 +3,7 @@
 import frappe
 from frappe.utils import nowdate
 
-from school.campus.trips import drivers
+from school.campus.trips import drivers, position
 
 no_cache = 1
 
@@ -26,4 +26,33 @@ def get_context(context: dict) -> None:
 	):
 		trip = frappe.get_doc("Bus Trip", name)
 		trip.check_permission("read")
+		if trip.status == "Running":
+			trip.located_at = position(name).get("located_at")
+			ids_on_bus = [p.student for p in trip.passengers if p.boarding in ("Pending", "Boarded")]
+			phones = (
+				dict(
+					frappe.get_all(
+						"Student",
+						filters={"name": ["in", ids_on_bus], "status": "Active"},
+						fields=["name", "emergency_phone"],
+						as_list=True,
+					)
+				)
+				if ids_on_bus
+				else {}
+			)
+			for row in trip.passengers:
+				row.emergency_phone = phones.get(row.student)
 		context["trips"].append(trip)
+	context["notices"] = frappe.get_all(
+		"School Circular",
+		filters={
+			"docstatus": 1,
+			"audience": ["in", ["Staff", "Everyone"]],
+			"publish_on": ["<=", nowdate()],
+			"expires_on": [">=", nowdate()],
+		},
+		fields=["subject", "message"],
+		order_by="publish_on desc",
+		limit=5,
+	)

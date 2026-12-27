@@ -2,7 +2,7 @@
 
 import frappe
 from frappe.model.document import Document
-from frappe.utils import getdate, now_datetime
+from frappe.utils import getdate, now_datetime, nowdate
 
 from school.campus.common import locked, staff
 from school.campus.rules import valid_transition
@@ -11,6 +11,25 @@ from school.fees import _require
 
 class SchoolPassenger(Document):
 	"""Single student's boarding progress on a trip."""
+
+
+def share_position(trip: str, latitude: float, longitude: float) -> None:
+	"""Keep one site-scoped, short-lived fix outside documents and version history."""
+	frappe.cache.set_value(
+		"school:bus:" + trip,
+		dict(latitude=latitude, longitude=longitude, located_at=str(now_datetime().replace(microsecond=0))),
+		expires_in_sec=90,
+	)
+
+
+def clear_position(trip: str) -> None:
+	"""Stop exposing an earlier fix after consent ends or the trip closes."""
+	frappe.cache.delete_value("school:bus:" + trip)
+
+
+def position(trip: str) -> dict:
+	"""Call only after checking active trip and passenger or driver access."""
+	return frappe.cache.get_value("school:bus:" + trip, expires=True, use_local_cache=False) or {}
 
 
 def drivers(user: str | None = None) -> list[str]:
@@ -29,14 +48,34 @@ def trip_query(user: str | None = None, **kwargs: object) -> str:
 	if staff("Transport Manager", "Principal", user=user):
 		return ""
 	ids = ", ".join(map(frappe.db.escape, drivers(user)))
-	return f"`tabBus Trip`.`driver` IN ({ids})" if ids else "1=0"
+	if not ids:
+		return "1=0"
+	day = frappe.db.escape(nowdate())
+	return (
+		f"`tabBus Trip`.`driver` IN ({ids}) and `tabBus Trip`.`trip_date` = {day} "
+		"and `tabBus Trip`.`status` in ('Scheduled','Running')"
+	)
 
 
 def trip_permission(
 	doc: Document, user: str | None = None, ptype: str | None = None, **kwargs: object
 ) -> bool:
 	"""Apply the same restriction to direct document requests."""
-	return staff("Transport Manager", "Principal", user=user) or doc.driver in drivers(user)
+	if staff("Transport Manager", "Principal", user=user):
+		return True
+	# On save, allow the assigned driver to complete a previously running trip.
+	return (
+		doc.driver in drivers(user)
+		and getdate(doc.trip_date) == getdate()
+		and (
+			doc.status in ("Scheduled", "Running")
+			or (
+				ptype == "write"
+				and doc.status == "Completed"
+				and frappe.db.get_value("Bus Trip", doc.name, "status") == "Running"
+			)
+		)
+	)
 
 
 def roster(route: str, day: str) -> list[dict]:
@@ -75,8 +114,7 @@ class BusTrip(Document):
 			)
 			route.check_permission("read")
 			self.vehicle, self.driver = route.vehicle, route.driver
-			self.started_at = self.ended_at = self.located_at = None
-			self.latitude = self.longitude = 0
+			self.started_at = self.ended_at = None
 			self.set("passengers", roster(self.bus_route, self.trip_date))
 			return
 		old = self.get_doc_before_save()
@@ -95,7 +133,6 @@ class BusTrip(Document):
 			"Only the assigned driver or transport manager can edit this trip.",
 		)
 		self.started_at, self.ended_at = old.started_at, old.ended_at
-		self.located_at = old.located_at
 		if old.status == "Scheduled":
 			_require(self.status in ("Running", "Cancelled"), "Start or cancel the scheduled trip.")
 			if self.status == "Running":
@@ -111,7 +148,6 @@ class BusTrip(Document):
 				)
 				self.started_at = now_datetime()
 			self.set("passengers", roster(self.bus_route, self.trip_date))
-			self.latitude = self.longitude = 0
 			return
 		_require(
 			self.status in ("Running", "Completed"), "Finish the current trip before creating a new one."
@@ -130,8 +166,4 @@ class BusTrip(Document):
 				"Account for every passenger before finishing the trip.",
 			)
 			self.ended_at = now_datetime()
-			self.latitude = self.longitude = 0
-			self.located_at = None
-		elif (self.latitude, self.longitude) != (old.latitude, old.longitude) or self.flags.get("gps_update"):
-			_require(-90 <= self.latitude <= 90 and -180 <= self.longitude <= 180, "Invalid coordinates.")
-			self.located_at = now_datetime()
+			clear_position(self.name)
