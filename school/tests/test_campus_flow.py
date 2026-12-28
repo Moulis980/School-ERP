@@ -8,7 +8,7 @@ from frappe.model.document import Document
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, now_datetime, nowdate
 
-from school.api import campus
+from school.api import campus, library
 from school.campus import reports
 from school.www import driver as driver_page
 from school.www import parent
@@ -155,6 +155,66 @@ class TestCampusFlow(IntegrationTestCase):
 		frappe.set_user(other_teacher)
 		self.assertFalse(frappe.get_list("School Result", pluck="name"))
 		self.assertFalse(frappe.get_doc("School Result", result.name).has_permission("read"))
+
+	def test_library_workspace(self) -> None:
+		"""Check search, calendar boundaries, permissions and repeat clicks on real loans."""
+		librarian = account("Librarian")
+		principal = account("Principal")
+		frappe.set_user(librarian)
+		book = make("Library Book", book_title="Botany " + self.code, author="Reader")
+		copies = [
+			make("Library Copy", book=book.name, accession_number=f"{self.code}-{i:02d}") for i in range(12)
+		]
+		due, late, draft = [
+			make(
+				"Library Loan",
+				student=self.student.name,
+				library_copy=copy.name,
+				issue_date=add_days(self.today, -age),
+			)
+			for copy, age in zip(copies[:3], [10, 12, 0], strict=True)
+		]
+		due.submit()
+		late.submit()
+		data = library.workspace(term="Botany " + self.code)
+		self.assertEqual(data["total"], 3)
+		self.assertEqual(data["counts"], dict(today=1, overdue=1, active=2, available=10))
+		self.assertTrue(data["overdue_report"])
+		self.assertIn("Library Loan", data["creatable"])
+		row = library.workspace(status="today", term=self.student.student_name)["rows"][0]
+		self.assertEqual(row.name, due.name)
+		self.assertEqual(row.student_name, self.student.student_name)
+		self.assertEqual(row.book_title, book.book_title)
+		self.assertEqual(library.workspace(status="draft")["rows"][0].name, draft.name)
+		self.assertEqual(library.workspace("Library Copy", page=2, term=book.book_title)["total"], 12)
+		self.assertEqual(len(library.workspace("Library Copy", page=2)["rows"]), 2)
+		self.assertEqual(library.workspace("Library Book", term=book.author)["total"], 1)
+		self.assertEqual(library.workspace(term="no-match-" + self.code)["total"], 0)
+		for user in (self.parent, "Guest"):
+			frappe.set_user(user)
+			with self.assertRaises(frappe.PermissionError):
+				library.workspace()
+		frappe.set_user(principal)
+		self.assertFalse(library.workspace()["can_manage"])
+		with self.assertRaises(frappe.PermissionError):
+			library.circulate(row.name, "return", row.modified)
+		frappe.set_user(librarian)
+		with self.assertRaises(frappe.ValidationError):
+			library.workspace(record="Student")
+		with self.assertRaises(frappe.ValidationError):
+			library.circulate(row.name, "issue", row.modified)
+		library.circulate(row.name, "renew", row.modified)
+		self.assertEqual(due.reload().renewals, 1)
+		with self.assertRaises(frappe.ValidationError):
+			library.circulate(row.name, "renew", row.modified)
+		late_row = library.workspace(status="overdue", term=copies[1].name)["rows"][0]
+		self.assertEqual(late_row.fine_amount, 10)
+		with self.assertRaises(frappe.ValidationError):
+			library.circulate(late_row.name, "renew", late_row.modified)
+		library.circulate(late_row.name, "return", late_row.modified)
+		self.assertEqual(copies[1].reload().status, "Available")
+		self.assertEqual(late.reload().fine_amount, 10)
+		self.assertEqual(library.workspace()["counts"]["overdue"], 0)
 
 	def test_circulation_and_residence(self) -> None:
 		"""Issue, renew and return a copy, then record a campus stay and pass."""

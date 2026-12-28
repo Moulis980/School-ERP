@@ -1,5 +1,9 @@
 # School ERP Implementation Progress
 
+## Library desk, 28 December 2026
+
+The [Library desk](CAMPUS.md#library-desk) now provides mobile and desktop navigation, searchable loans, titles and physical copies, and confirmed return and renewal actions. New issues still use the native Library Loan form. The existing loan controller enforces membership, due dates and fines.
+
 ## Campus implementation, 27 December 2026
 
 The current implementation includes the academic core, attendance, fees and stationery plus the School Campus workspace, admissions, teaching, uniforms, transport, library, residence, asset checks, staff attendance and leave with optional Frappe HR integration, reports and portal actions. See [Campus setup and acceptance](CAMPUS.md) for configuration, limits and remaining site checks. The initial planning record below predates implementation.

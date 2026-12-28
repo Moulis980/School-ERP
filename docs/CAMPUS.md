@@ -50,7 +50,7 @@ Use the Role Permission Manager and test with separate accounts. Desk roles for 
 | Parent | Family page | Enable the Parent portal, link Guardian.user, link the Guardian on Student and tick Receives Notifications. |
 | Asset Manager and HR Manager | Physical verification and native registers | Grant native access by job. HR User can draft staff days and HR Manager can approve them. With Frappe HR installed, use its attendance, leave and payroll documents. |
 
-Open **School Campus** with Desk search or use **/school**. The Vue pages show up to 15 recently modified permitted documents per selection. Use Open to access native filtering, bulk actions, corrections and printing. Reports use Frappe's report runner. If a record is absent from the tabs, check installed apps and native read permission. The launch menu checks school roles and server permissions independently.
+Open **School Campus** with Desk search or use **/school**. The generic campus lists show up to 15 recently modified permitted documents per selection. The [Library desk](#library-desk) searches all permitted records. Use Open to access native filtering, bulk actions, corrections and printing. Reports use Frappe's report runner. If a record is absent from the tabs, check installed apps and native read permission. The launch menu checks school roles and server permissions independently.
 
 ## Demo using one fictional family
 
@@ -67,6 +67,17 @@ Open **School Campus** with Desk search or use **/school**. The Vue pages show u
 11. In **Employee**, set department, attach staff documents privately and set **School leave days per calendar year**. Without Frappe HR, HR User records a full day in **School Staff Day** as Present, Absent or On Leave. Leave requires a reason and available days. HR Manager submits to approve. Another manager must approve their own entry. Cancel to release a day before recording a correction. **School Staff Attendance** shows submitted days for a single calendar year and the remaining annual leave including future approvals. Zero allowance blocks leave. This register has no payroll, half days, accrual or carryover.
 12. If you already use Frappe HR, use Attendance, Leave Application, Leave Allocation and Leave Ledger instead. School Staff Day stops accepting changes and drops out of the campus HR menu. The report reads native Attendance and groups other statuses separately. Before switching, reconcile existing approvals and balances, choose a cutover date and keep the old register for reference. No automatic conversion or app installation is performed.
 13. Mark one pupil Present for today. Saving a draft leaves the count unchanged. Submit it as the assigned teacher, refresh the dashboard and verify **Students Present Today** increases by one. The chart hook handles five School charts and delegates other charts and previews to Frappe.
+
+## Library desk
+
+Sign in as a Librarian and open **/school/library**. The menu switches between **Loans**, **Book catalogue** for titles and authors, and **Book copies** for individual accessions and shelf locations. On a phone, open the menu in the top left. Use **Campus** to switch to other permitted areas.
+
+1. Add a title in **Book catalogue**, then register each physical copy in **Book copies**. Both actions open native Desk forms.
+2. In **Loans**, choose **Issue book**, select a student, scan or type the accession, then save and submit in Desk. Return to Library and refresh. Drafts and cancelled loans do not count as borrowed.
+3. Select **Due today** or **Overdue** to filter open loans using the school site's date. These loans are also included in **On loan**. The four totals cover all permitted records even when search narrows the list. Results appear ten per page.
+4. Choose **Return or renew** and search by student, title or accession. Select **Manage** to review the date, renewal count and accrued fine. Confirm **Renew loan** on or before the due date or **Return copy** to make the copy available. If someone else changed the loan, refresh and review it again. Use the loan's Desk link to report a loss.
+
+On an existing campus installation, rebuild the frontend and School assets as in the install section, clear the website cache and restart the development processes. This screen adds no schema changes.
 
 ## Release checks
 

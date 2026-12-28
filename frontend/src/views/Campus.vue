@@ -18,7 +18,6 @@ interface Result {
 const descriptions: Record<string,string> = {
   uniforms: 'Review family requests, order sizes and fulfil sales through ERPNext.',
   fees: 'Review student balances, generate fee drafts and record collections.',
-  library: 'Issue by accession number. Open a submitted loan to renew or return it.',
   transport: 'Assign seats, plan stops and monitor daily bus trips.',
   hostel: 'Manage room allocations, roll calls, meals and outpasses.',
   assets: 'Verify locations and follow up with a movement or repair.',

@@ -72,13 +72,19 @@ const routes: RouteRecordRaw[] = [
           : ['purchases', 'suppliers', 'budgets', 'audits', 'movements'].includes(page)
             ? 'stationery.staff' : 'stationery.view' },
       })),
-      ...['uniforms','fees','office','teaching','transport','library','hostel','assets','hr','reports','circulars','settings'].map(name => ({
+      ...['uniforms','fees','office','teaching','transport','hostel','assets','hr','reports','circulars','settings'].map(name => ({
         path: name + '/:subpath(.*)*', name, component: Campus, meta: { permission: name + '.view' },
       })),
       ...['parent','driver','teacher'].map(name => ({
         path: name, component: Campus, beforeEnter: () => { window.location.replace('/' + name); return false },
       })),
     ],
+  },
+  {
+    path: '/library/:subpath(.*)*',
+    name: 'library',
+    component: () => import('@/views/library/Library.vue'),
+    meta: { requiresAuth: true, permission: 'library.view' },
   },
   {
     path: '/unauthorized',

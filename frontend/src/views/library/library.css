@@ -1,0 +1,171 @@
+/* Scope the two palettes to Library so other campus screens keep their existing theme. */
+.lib-shell {
+  color-scheme: light;
+  --paper: #fff;
+  --canvas: #f5f7fc;
+  --text: #17243f;
+  --soft: #586983;
+  --edge: #e1e6f0;
+  --shade: #f7f9fc;
+  --accent: #3354d4;
+  --accent-wash: #ebefff;
+  --sky: linear-gradient(112deg,#eff2ff 0%,#e4edff 57%,#dce6ff 100%);
+  --teal-text: #087962; --teal-bg: #dff7ee;
+  --blue-text: #3154d6; --blue-bg: #e8edff;
+  --amber-text: #9d5704; --amber-bg: #fff2d6;
+  --red-text: #bf3648; --red-bg: #ffeaed;
+  background: var(--canvas);
+  color: var(--text);
+  font-family: Inter, 'Segoe UI', system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.dark .lib-shell {
+  color-scheme: dark;
+  --paper: #182236;
+  --canvas: #101829;
+  --text: #f3f6ff;
+  --soft: #abbad2;
+  --edge: #2c3951;
+  --shade: #1b293f;
+  --accent: #a5bbff;
+  --accent-wash: #263c6c;
+  --sky: linear-gradient(110deg,#1c2b4c 0%,#233663 62%,#33477a 100%);
+  --teal-text: #66e3c1; --teal-bg: #143e3f;
+  --blue-text: #acc2ff; --blue-bg: #273d6a;
+  --amber-text: #ffcb72; --amber-bg: #473724;
+  --red-text: #ff9baa; --red-bg: #482936;
+}
+.lib-shell * { border-color: var(--edge) }
+.lib-shell svg { flex-shrink: 0 }
+.lib-shell :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px }
+.lib-shell button:disabled { @apply cursor-not-allowed opacity-50 }
+.lib-shell .lib-surface, .lib-panel, .lib-shell dialog { background: var(--paper); color: var(--text) }
+.lib-muted, .lib-details dt { color: var(--soft) }
+.lib-shell .lib-link { color: var(--accent); @apply font-semibold }
+.lib-link:hover, .lib-title:hover { text-decoration: underline; text-underline-offset: 3px }
+.lib-logo { @apply grid size-11 place-items-center rounded-xl bg-indigo-600 text-white; background: linear-gradient(135deg,#6485ff,#324cce) }
+.lib-avatar { @apply grid size-11 shrink-0 place-items-center rounded-full text-[14px] font-semibold; color: var(--accent); background: var(--accent-wash) }
+.lib-group { @apply mb-2 px-4 text-[11px] font-semibold uppercase tracking-[.13em]; color: var(--soft) }
+.lib-shell .lib-nav { @apply mb-1 flex min-h-[45px] w-full items-center gap-3.5 rounded-xl px-4 text-left text-[15px] font-medium transition-colors; color: var(--soft) }
+.lib-nav svg, .lib-icon svg { @apply size-[19px]; stroke-width: 1.8 }
+.lib-nav svg:last-child:not(:first-child) { @apply size-4 }
+.lib-icon { @apply inline-grid size-10 shrink-0 place-items-center rounded-lg transition-colors; color: var(--soft) }
+.lib-campus { @apply inline-flex items-center gap-2 rounded-md px-1 py-2 font-medium; color: var(--soft) }
+.lib-shell .lib-nav:hover, .lib-icon:hover, .lib-campus:hover { background: var(--shade); color: var(--text) }
+.lib-shell .lib-nav[aria-current] { @apply font-semibold; color: var(--accent); background: var(--accent-wash) }
+.lib-panel, .lib-banner { @apply rounded-2xl border; box-shadow: 0 2px 4px #19295704 }
+.lib-banner { @apply relative isolate overflow-hidden p-5 sm:px-9 sm:py-7; background: var(--sky); border-color: color-mix(in srgb, var(--accent) 13%, transparent) }
+.lib-banner::before, .lib-banner::after {
+  content: ''; position: absolute; z-index: -1; border-radius: 50%;
+  height: 440px; width: 440px; top: -72px; right: 2%; background: #93acfb21;
+}
+.lib-banner::after { height: 540px; width: 540px; top: -120px; right: calc(2% - 50px); background: transparent; border: 1px solid #94acff42 }
+.lib-art { position: absolute; z-index: -1; right: 2%; height: 99%; width: 45%; bottom: 0; color: #8298e6 }
+.lib-shell .lib-btn {
+  @apply inline-flex min-h-[41px] items-center justify-center gap-2 rounded-[10px] border px-4 py-2 text-[14px] font-semibold transition-colors;
+  color: var(--text); background: var(--paper); box-shadow: 0 1px 2px #1626510b;
+}
+.lib-btn svg, .lib-field svg { @apply size-[17px] }
+.lib-shell .lib-btn:hover { border-color: var(--accent); color: var(--accent) }
+.lib-shell .lib-primary { background: #3b58dc; border-color: #3b58dc; color: #fff; box-shadow: 0 3px 7px #2144c027 }
+.lib-shell .lib-primary:hover { background: #2a43be; color: #fff }
+.lib-metric { @apply flex min-w-0 items-center gap-3 px-4 py-5 text-left transition-colors sm:px-5 xl:gap-4 xl:p-6 }
+.lib-metric:hover, .lib-metric[aria-pressed=true] { border-color: var(--accent) }
+.lib-metric[aria-pressed=true] { box-shadow: inset 0 0 0 1px var(--accent) }
+.lib-tile { @apply grid size-12 shrink-0 place-items-center rounded-xl xl:size-14 }
+.lib-tile svg { @apply size-[23px]; stroke-width: 1.8 }
+.lib-count { @apply rounded-md px-2.5 py-0.5 text-[13px] font-semibold; background: var(--accent-wash); color: var(--accent) }
+.lib-field {
+  @apply flex h-[40px] items-center gap-2.5 rounded-[9px] border px-3.5 text-[14px];
+  color: var(--soft); background: var(--paper);
+}
+.lib-field:focus-within { outline: 2px solid var(--accent) }
+.lib-field input, .lib-field select { @apply min-w-0 bg-transparent; color: var(--text); outline: none !important }
+.lib-field input { width: 100% }
+.lib-field input::placeholder { color: var(--soft) }
+.lib-field select { @apply cursor-pointer pr-1 font-medium }
+.lib-field option { background: var(--paper) }
+.lib-table { @apply w-full table-fixed text-left text-[14px] }
+.lib-table thead { background: var(--shade); color: var(--soft) }
+.lib-table tr { @apply border-t }
+.lib-table th { @apply px-2 py-3.5 text-[13px] font-semibold }
+.lib-table td { @apply px-2 py-4; overflow-wrap: anywhere }
+.lib-table tr > :first-child { @apply pl-6; width: 28% }
+.lib-table tr > :nth-child(2) { width: 18% }
+.lib-table tr > :last-child { @apply pr-6 text-right; width: 13% }
+.lib-copies tr > :first-child { width: 34% }
+.lib-table tbody tr:hover { background: var(--shade) }
+.lib-table .lib-title { color: var(--text); @apply font-semibold }
+.lib-table .lib-title:hover { color: var(--accent) }
+.lib-table .lib-btn { @apply min-h-[32px] gap-1 px-2.5 py-1 text-[13px] font-medium }
+.lib-table .lib-btn svg { @apply size-[14px] }
+.lib-pill { @apply inline-flex items-center gap-2 whitespace-nowrap rounded-full px-3 py-1 text-[12px] font-semibold; color: var(--soft); background: var(--shade) }
+.lib-pill::before { content: ''; @apply size-1.5 rounded-full bg-current }
+.lib-shell .teal { color: var(--teal-text); background: var(--teal-bg) }
+.lib-shell .blue { color: var(--blue-text); background: var(--blue-bg) }
+.lib-shell .amber { color: var(--amber-text); background: var(--amber-bg) }
+.lib-shell .red { color: var(--red-text); background: var(--red-bg) }
+.lib-shell .lib-late { color: var(--red-text); font-weight: 600 }
+.lib-spine {
+  @apply relative grid shrink-0 place-items-center text-white;
+  width: 32px; height: 42px; border-radius: 3px 5px 5px 3px; padding-left: 3px;
+  background: linear-gradient(120deg, #ffffff30, transparent), var(--jacket);
+  box-shadow: inset 3px 0 #0002, inset 4px 0 #fff4, 0 1px 2px #0001;
+}
+.lib-spine::after { content: ''; @apply absolute bottom-0.5 left-1 right-0.5 h-[2px] rounded-full bg-white/80 }
+.lib-spine.indigo { --jacket: #5065cf }
+.lib-spine.jade { --jacket: #148873 }
+.lib-spine.orange { --jacket: #d47537 }
+.lib-spine.berry { --jacket: #be476c }
+.lib-spine.violet { --jacket: #8954bf }
+.lib-shell dialog { @apply overscroll-contain p-0 }
+.lib-dialog { @apply m-auto w-[min(440px,92vw)] rounded-2xl border shadow-xl }
+.lib-shell dialog::backdrop { background-color: #070e237d; backdrop-filter: blur(3px) }
+.lib-drawer { @apply fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-[min(296px,90vw)] }
+.lib-details { @apply grid grid-cols-[1fr_auto] items-center gap-3 }
+.lib-details dd { @apply text-right font-medium }
+@media (max-width: 1199px) {
+  .lib-table tr > :last-child { width: 15% }
+  .lib-table tr > :first-child { width: 26% }
+  .lib-table td { font-size: 13px }
+  .lib-metric { padding: 15px 12px }
+}
+@media (max-width: 879px), (min-width: 1024px) and (max-width: 1130px) {
+  .lib-table, .lib-table tbody { @apply block w-full }
+  .lib-table thead { @apply sr-only }
+  .lib-table tbody tr { @apply grid grid-cols-2 items-center gap-2.5 p-5 }
+  .lib-shell .lib-table tbody tr > td { @apply w-full min-w-0 p-0 text-left text-[14px] }
+  .lib-title-cell { @apply col-span-2 mb-2 }
+  .lib-shell .lib-table .lib-action { grid-column: span 2 }
+  .lib-table td[data-label]::before { content: attr(data-label); @apply mb-1 block text-[12px]; color: var(--soft) }
+  .lib-table td.lib-action { @apply col-span-2 mt-2 }
+  .lib-table .lib-btn { @apply min-h-[38px] w-full }
+}
+@media (min-width: 670px) and (max-width: 879px), (min-width: 1024px) and (max-width: 1130px) {
+  .lib-table tbody { @apply grid grid-cols-2 }
+  .lib-table tbody tr:nth-child(odd) { @apply border-r }
+}
+@media (max-width: 767px) {
+  .lib-art { width: 36%; top: 6px; right: 0; height: 85px }
+  .lib-banner::before, .lib-banner::after { display: none }
+  .lib-metric { gap: 9px }
+  .lib-tile { width: 35px; height: 35px }
+  .lib-tile svg { width: 20px; height: 20px }
+  .lib-metric .lib-muted { font-size: 12px }
+  .lib-metric strong { font-size: 20px }
+  .lib-search .lib-field:first-child { flex-basis: 225px }
+  .lib-banner .lib-btn { font-size: 13px; padding-inline: 10px }
+}
+
+@media (max-width: 430px) {
+  .lib-banner h1 { font-size: 25px }
+  .lib-banner p { max-width: 62% }
+  .lib-banner .lib-btn { @apply gap-1.5 }
+}
+@media (max-width: 359px) {
+  .lib-banner .lib-btn { @apply w-full }
+  .lib-banner h1 { font-size: 21px }
+  .lib-metric { @apply flex-col items-start }
+  .lib-banner p { font-size: 13px }
+}
