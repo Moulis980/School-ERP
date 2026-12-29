@@ -10,6 +10,6 @@
 {% endif %}
 </head>
 <body>
-{% if entry %}<div id="app"></div>
+{% if entry %}<div id="app" data-guest="{{ 1 if frappe.session.user == 'Guest' else 0 }}"></div>
 {% else %}<main><h1>{{ _("School ERP") }}</h1><p>{{ _("Frontend assets have not been built.") }} <a href="/desk">{{ _("Open Desk") }}</a></p></main>{% endif %}
 </body></html>

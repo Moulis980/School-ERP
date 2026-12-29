@@ -8,7 +8,7 @@ from frappe.model.document import Document
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, now_datetime, nowdate
 
-from school.api import campus, library
+from school.api import campus, library, staff_portal
 from school.campus import reports
 from school.www import driver as driver_page
 from school.www import parent
@@ -260,6 +260,13 @@ class TestCampusFlow(IntegrationTestCase):
 			end_date=add_days(self.today, 5),
 		)
 		stay.submit()
+		view = staff_portal.register("hostel", status="active", term=self.code)
+		self.assertEqual(view["rows"][0]["room_number"], "101")
+		self.assertEqual(view["total"], 1)
+		with self.assertRaises(frappe.PermissionError):
+			staff_portal.register("uniforms")
+		with self.assertRaises(frappe.ValidationError):
+			staff_portal.register("hostel", record="Uniform Request")
 		self.assertEqual(reports.occupancy({"on_date": self.today}, False)[1][0]["available"], 0)
 		make(
 			"Hostel Roll Call", allocation=stay.name, roll_date=self.today, period="Morning", status="Present"
@@ -378,30 +385,41 @@ class TestCampusFlow(IntegrationTestCase):
 		request = campus.preorder(self.student.name, item.name, 2)
 		self.assertIn(request, frappe.get_list("Uniform Request", pluck="name"))
 		frappe.set_user("Administrator")
+		clerk = account("Store Manager")
+		seller = account("Store Manager")
+		frappe.get_doc("User", seller).add_roles("Sales User")
+		frappe.set_user(self.parent)
+		with self.assertRaises(frappe.PermissionError):
+			staff_portal.prepare_order(request)
+		with self.assertRaises(frappe.PermissionError):
+			staff_portal.register("uniforms")
+		frappe.set_user(clerk)
+		self.assertEqual(staff_portal.register("uniforms", status="pending", term=self.code)["total"], 1)
+		with self.assertRaises(frappe.ValidationError):
+			staff_portal.prepare_order(request)
 		order_request = frappe.get_doc("Uniform Request", request)
 		order_request.decision = "Accepted"
 		order_request.save()
-		customer = campus.order_customer(request)
-		order = make(
-			"Sales Order",
-			customer=customer,
-			company=self.company,
-			delivery_date=add_days(self.today, 2),
-			custom_uniform_request=request,
-			order_type="Sales",
-			items=[
-				dict(
-					item_code=item.name,
-					qty=2,
-					rate=80,
-					uom="Nos",
-					warehouse=frappe.db.get_value(
-						"Warehouse", {"company": self.company, "is_group": 0}, "name"
-					),
-				)
-			],
+		self.assertEqual(staff_portal.prepare_order(request), {"needs_access": True})
+		frappe.set_user(seller)
+		prepared = staff_portal.prepare_order(request)["draft"]
+		self.assertEqual(prepared.customer, self.student.customer)
+		self.assertEqual(prepared.custom_uniform_request, request)
+		self.assertEqual(len(prepared["items"]), 1)
+		row = prepared["items"][0]
+		self.assertEqual((row.item_code, row.qty, row.uom), (item.name, 2, "Nos"))
+		order = frappe.get_doc(prepared)
+		order.delivery_date = add_days(self.today, 2)
+		order.items[0].rate = 80
+		order.items[0].warehouse = frappe.db.get_value(
+			"Warehouse", {"company": self.company, "is_group": 0}, "name"
 		)
-		order.submit()
+		order.insert()
+		self.assertEqual(staff_portal.prepare_order(request), {"existing": order.name})
+		frappe.set_user(clerk)
+		self.assertEqual(staff_portal.prepare_order(request), {"restricted": True})
+		frappe.set_user("Administrator")
+		order.reload().submit()
 		self.assertEqual(order.reload().custom_uniform_key, request)
 		self.assertEqual(order.total, 160)
 		from erpnext.selling.doctype.sales_order.sales_order import make_delivery_note

@@ -72,7 +72,7 @@ const routes: RouteRecordRaw[] = [
           : ['purchases', 'suppliers', 'budgets', 'audits', 'movements'].includes(page)
             ? 'stationery.staff' : 'stationery.view' },
       })),
-      ...['uniforms','fees','office','teaching','transport','hostel','assets','hr','reports','circulars','settings'].map(name => ({
+      ...['fees','office','teaching','transport','assets','hr','reports','circulars','settings'].map(name => ({
         path: name + '/:subpath(.*)*', name, component: Campus, meta: { permission: name + '.view' },
       })),
       ...['parent','driver','teacher'].map(name => ({
@@ -86,6 +86,12 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/views/library/Library.vue'),
     meta: { requiresAuth: true, permission: 'library.view' },
   },
+  ...['hostel', 'uniforms'].map(name => ({
+    path: '/' + name + '/:subpath(.*)*',
+    name,
+    component: () => import('@/views/staff/Workspace.vue'),
+    meta: { requiresAuth: true, permission: name + '.view' },
+  })),
   {
     path: '/unauthorized',
     component: () => import('@/views/Placeholder.vue'),
@@ -98,6 +104,9 @@ const routes: RouteRecordRaw[] = [
   },
 ]
 
+// The server knows the initial account. Avoid asking a guest for a protected session.
+let guest = document.getElementById('app')?.dataset.guest === '1'
+
 const router = createRouter({
   history: createWebHistory('/school/'),
   routes,
@@ -106,7 +115,8 @@ const router = createRouter({
 router.beforeEach(async (to, from, next) => {
   const authStore = useAuthStore()
   
-  if (!authStore.user && !authStore.isLoading) {
+  if (authStore.user) guest = false
+  if (!guest && !authStore.user && !authStore.isLoading && !(from.meta.requiresAuth && to.name === 'login')) {
     await authStore.fetchSession().catch(() => {})
   }
   
@@ -123,6 +133,8 @@ router.beforeEach(async (to, from, next) => {
     }
     
     if (to.name === 'dashboard' && !authStore.hasPermission('dashboard.view')) {
+      if (authStore.hasRole('Hostel Warden') && authStore.hasPermission('hostel.view')) return next('/hostel')
+      if (authStore.hasRole('Store Manager') && authStore.hasPermission('uniforms.view')) return next('/uniforms')
       const first = NAV.find(item => authStore.hasPermission(item.perm))
       if (first) return next(first.href)
       if (authStore.hasRole(['Parent','Teacher','Driver'])) {

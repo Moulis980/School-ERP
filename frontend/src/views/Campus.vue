@@ -16,10 +16,8 @@ interface Result {
   has_hrms: boolean
 }
 const descriptions: Record<string,string> = {
-  uniforms: 'Review family requests, order sizes and fulfil sales through ERPNext.',
   fees: 'Review student balances, generate fee drafts and record collections.',
   transport: 'Assign seats, plan stops and monitor daily bus trips.',
-  hostel: 'Manage room allocations, roll calls, meals and outpasses.',
   assets: 'Verify locations and follow up with a movement or repair.',
   hr: 'Manage employees, departments and staff operations.',
   office: 'Review applications, issue certificates and track visits and support requests.',

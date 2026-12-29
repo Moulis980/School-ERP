@@ -98,6 +98,8 @@ override_whitelisted_methods = {
 
 # Website users enter a role-aware portal. Desk workspaces remain unchanged.
 role_home_page = {
+	"Hostel Warden": "school/hostel",
+	"Store Manager": "school/uniforms",
 	"Parent": "school_portal",
 	"Driver": "driver",
 	"Teacher": "school_portal",
