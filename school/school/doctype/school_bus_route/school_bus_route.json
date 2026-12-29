@@ -1,93 +1,98 @@
 {
-	"doctype": "DocType",
-	"module": "School",
-	"name": "School Bus Route",
-	"modified": "2026-12-25 16:10:00.000000",
-	"engine": "InnoDB",
-	"fields": [
-		{
-			"label": "Route Name",
-			"fieldname": "route_name",
-			"fieldtype": "Data",
-			"reqd": 1,
-			"in_list_view": 1,
-			"unique": 1
-		},
-		{
-			"label": "Vehicle",
-			"fieldname": "vehicle",
-			"fieldtype": "Link",
-			"reqd": 1,
-			"in_list_view": 1,
-			"unique": 1,
-			"options": "Vehicle"
-		},
-		{
-			"label": "Driver",
-			"fieldname": "driver",
-			"fieldtype": "Link",
-			"reqd": 1,
-			"in_list_view": 1,
-			"unique": 1,
-			"options": "Driver"
-		},
-		{
-			"label": "Attendant",
-			"fieldname": "attendant",
-			"fieldtype": "Link",
-			"options": "Employee"
-		},
-		{
-			"label": "Stops",
-			"fieldname": "stops",
-			"fieldtype": "Table",
-			"reqd": 1,
-			"options": "School Bus Stop"
-		},
-		{
-			"label": "Route map",
-			"fieldname": "route_map",
-			"fieldtype": "Geolocation",
-			"read_only": 1,
-			"description": "Straight lines join the stops in the order entered."
-		}
-	],
-	"field_order": [
-		"route_name",
-		"vehicle",
-		"driver",
-		"attendant",
-		"stops",
-		"route_map"
-	],
-	"permissions": [
-		{
-			"role": "School Administrator",
-			"read": 1,
-			"report": 1,
-			"print": 1,
-			"write": 1,
-			"create": 1
-		},
-		{
-			"role": "Transport Manager",
-			"read": 1,
-			"report": 1,
-			"print": 1,
-			"write": 1,
-			"create": 1
-		},
-		{
-			"role": "Principal",
-			"read": 1,
-			"report": 1,
-			"print": 1
-		}
-	],
-	"is_submittable": 0,
-	"istable": 0,
-	"track_changes": 1,
-	"sort_field": "modified",
-	"sort_order": "DESC",
-	"autoname": "field:route_name"
+ "actions": [],
+ "autoname": "field:route_name",
+ "creation": "2026-12-27 15:18:54.040243",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "route_name",
+  "vehicle",
+  "driver",
+  "attendant",
+  "stops",
+  "route_map"
+ ],
+ "fields": [
+  {
+   "fieldname": "route_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Route Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "vehicle",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Vehicle",
+   "options": "Vehicle",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "driver",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Driver",
+   "options": "Driver",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "attendant",
+   "fieldtype": "Link",
+   "label": "Attendant",
+   "options": "Employee"
+  },
+  {
+   "fieldname": "stops",
+   "fieldtype": "Table",
+   "label": "Stops",
+   "options": "School Bus Stop",
+   "reqd": 1
+  },
+  {
+   "description": "Straight lines join the stops in the order entered.",
+   "fieldname": "route_map",
+   "fieldtype": "Geolocation",
+   "label": "Route map",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-27 21:17:33.927665",
+ "modified_by": "Administrator",
+ "module": "School",
+ "name": "School Bus Route",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "School Administrator",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Transport Manager",
+   "write": 1
+  },
+  {
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Principal"
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
 }
