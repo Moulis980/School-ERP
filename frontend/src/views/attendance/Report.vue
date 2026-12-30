@@ -83,6 +83,7 @@ async function fetchStudents() {
     const data = await api.resource.list<any>('Student', {
       filters: [['school_class', '=', selectedClass.value], ['section', '=', selectedSection.value], ['status', '=', 'Active']],
       fields: ['name', 'student_name', 'admission_no', 'roll_no'],
+      limit_page_length: 500,
       order_by: 'roll_no asc'
     })
     students.value = data
@@ -192,6 +193,12 @@ function goBack() {
   router.push('/attendance')
 }
 
+watch([reportType,selectedClass,selectedSection,selectedStudent,fromDate,toDate,lowThreshold], () => {
+  studentReport.value = null
+  classReport.value = null
+  lowAttendanceStudents.value = []
+})
+
 watch(() => selectedClass.value, () => {
   selectedSection.value = ''
   selectedStudent.value = ''
@@ -213,7 +220,7 @@ onMounted(async () => {
   <div class="space-y-6">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
-        <button @click="goBack" class="btn-icon mb-2 sm:mb-0 p-2 rounded-lg hover:bg-surface-2 transition-colors">
+        <button aria-label="Go back" @click="goBack" class="btn-icon mb-2 sm:mb-0 p-2 rounded-lg hover:bg-surface-2 transition-colors">
           <ArrowLeft class="w-5 h-5" />
         </button>
         <h1 class="text-2xl font-bold text-ink dark:text-white">Attendance Reports</h1>
@@ -231,7 +238,7 @@ onMounted(async () => {
     <div class="card p-4">
       <div class="flex gap-4">
         <label v-for="type in ['student', 'class', 'low']" :key="type" class="flex items-center gap-2 cursor-pointer">
-          <input type="radio" v-model="reportType" :value="type" class="w-4 h-4 text-primary-600 border-line focus:ring-2 focus:ring-primary-500" @change="generateReport" />
+          <input type="radio" v-model="reportType" :value="type" class="w-4 h-4 text-primary-600 border-line focus:ring-2 focus:ring-primary-500" />
           <span class="text-sm text-ink dark:text-white capitalize">{{ type === 'low' ? 'Low Attendance' : type }} Report</span>
         </label>
       </div>
@@ -240,14 +247,14 @@ onMounted(async () => {
     <!-- Filters -->
     <div class="card p-4 space-y-4">
       <div class="flex flex-col sm:flex-row gap-4">
-        <div class="w-full sm:w-48" v-if="reportType !== 'student'">
+        <div class="w-full sm:w-48">
           <label class="block text-sm font-medium text-ink dark:text-white mb-1">Class</label>
           <select v-model="selectedClass" class="input-field" :disabled="loading">
             <option value="">Select Class</option>
             <option v-for="cls in classes" :key="cls.name" :value="cls.name">{{ cls.class_name }}</option>
           </select>
         </div>
-        <div class="w-full sm:w-48" v-if="reportType !== 'student'">
+        <div class="w-full sm:w-48">
           <label class="block text-sm font-medium text-ink dark:text-white mb-1">Section</label>
           <select v-model="selectedSection" class="input-field" :disabled="loading || !selectedClass">
             <option value="">Select Section</option>
@@ -356,7 +363,7 @@ onMounted(async () => {
       <div v-else-if="reportType === 'class' && classReport" class="p-6">
         <div class="mb-6 p-4 bg-surface-1 rounded-lg">
           <h3 class="text-lg font-medium text-ink dark:text-white">{{ classes.find(c => c.name === selectedClass)?.class_name }} - {{ sections.find(s => s.name === selectedSection)?.section_name }}</h3>
-          <div class="grid grid-cols-2 sm:grid-cols-7 gap-4 mt-4">
+          <div class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-4 mt-4">
             <div class="p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
               <p class="text-xs text-muted">Present</p>
               <p class="text-2xl font-bold text-green-600">{{ classReport.class_stats.present }}</p>

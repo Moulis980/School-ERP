@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { onMounted, ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import Status from '@/components/principal/Status.vue'
+import Metric from '@/components/principal/Metric.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useApi } from '@/composables/useApi'
 import { useUIStore } from '@/stores/ui'
@@ -197,14 +199,14 @@ onMounted(() => {
       <!-- Header -->
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div class="flex items-center gap-4">
-          <button @click="goBack" class="btn-icon p-2 rounded-lg hover:bg-surface-2 transition-colors">
+          <button aria-label="Go back" @click="goBack" class="btn-icon p-2 rounded-lg hover:bg-surface-2 transition-colors">
             <ChevronLeft class="w-5 h-5" />
           </button>
           <div>
             <h1 class="text-2xl font-bold text-ink dark:text-white">{{ student.student_name }}</h1>
             <div class="flex items-center gap-3 mt-1 text-sm text-muted">
               <span>{{ student.admission_no }}</span>
-              <span class="px-2 py-0.5 rounded-full text-xs font-medium" :class="getStatusColor(student.status)">{{ student.status }}</span>
+              <Status :value="student.status"/>
             </div>
           </div>
         </div>
@@ -238,16 +240,16 @@ onMounted(() => {
 
       <!-- Quick Stats -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <StatCard label="Class" :value="student.school_class" icon="GraduationCap" color="blue" />
-        <StatCard label="Section" :value="student.section" icon="Users" color="indigo" />
-        <StatCard label="Roll No" :value="student.roll_no || '-'" icon="Calendar" color="purple" />
-        <StatCard label="Gender" :value="student.gender" icon="Shield" color="pink" />
+        <Metric label="Class" :value="student.school_class" :icon="GraduationCap" color="blue" />
+        <Metric label="Section" :value="student.section" :icon="Users" color="indigo" />
+        <Metric label="Roll No" :value="student.roll_no || '-'" :icon="Calendar" color="purple" />
+        <Metric label="Gender" :value="student.gender" :icon="Shield" color="pink" />
       </div>
 
       <!-- Tabs -->
       <div class="card">
         <div class="border-b border-line">
-          <nav class="flex gap-4 overflow-x-auto" aria-label="Student profile tabs">
+          <nav class="flex flex-wrap gap-1 p-2" aria-label="Student profile tabs">
             <button
               v-for="tab in tabs"
               :key="tab.key"
@@ -339,7 +341,7 @@ onMounted(() => {
           </div>
 
           <!-- Guardians Tab -->
-            <div v-if="activeTab === 'guardians'" class="space-y-4">
+            <div v-else-if="activeTab === 'guardians'" class="space-y-4">
               <div v-if="student.guardians && student.guardians.length > 0" class="space-y-4">
                 <div v-for="g in student.guardians" :key="g.guardian" class="card p-4">
                   <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -366,7 +368,7 @@ onMounted(() => {
             </div>
 
             <!-- Enrolments Tab -->
-            <div v-if="activeTab === 'enrolments'" class="space-y-4">
+            <div v-else-if="activeTab === 'enrolments'" class="space-y-4">
               <div v-if="student.enrolments && student.enrolments.length > 0" class="space-y-4">
                 <div v-for="e in student.enrolments" :key="e.name" class="card p-4">
                   <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -393,11 +395,12 @@ onMounted(() => {
               </div>
             </div>
 
-            <!-- Other Tabs (Placeholder) -->
+            <!-- Open the corresponding workspace with its existing permissions. -->
             <div v-else class="text-center py-8 text-muted">
               <component :is="tabs.find(t => t.key === activeTab)?.icon" class="w-12 h-12 mx-auto mb-4 opacity-50" />
               <p class="text-lg font-medium">{{ tabs.find(t => t.key === activeTab)?.label }}</p>
-              <p class="mt-2">Content coming soon...</p>
+              <RouterLink v-if="authStore.hasPermission(activeTab + '.view')" class="pc-link" :to="'/'+activeTab">Open {{ tabs.find(t => t.key === activeTab)?.label }}</RouterLink>
+              <p v-else class="mt-2">This module isn’t available to your account.</p>
             </div>
         </div>
       </div>

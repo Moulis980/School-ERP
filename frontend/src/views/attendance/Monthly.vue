@@ -199,7 +199,7 @@ onMounted(async () => {
   <div class="space-y-6">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
-        <button @click="goBack" class="btn-icon mb-2 sm:mb-0 p-2 rounded-lg hover:bg-surface-2 transition-colors">
+        <button aria-label="Go back" @click="goBack" class="btn-icon mb-2 sm:mb-0 p-2 rounded-lg hover:bg-surface-2 transition-colors">
           <ArrowLeft class="w-5 h-5" />
         </button>
         <h1 class="text-2xl font-bold text-ink dark:text-white">Monthly Attendance Register</h1>
@@ -267,9 +267,10 @@ onMounted(async () => {
         <p class="text-lg font-medium">Select class and section to view register</p>
       </div>
 
-      <div v-else class="overflow-x-auto overflow-y-auto max-h-[600px]">
-        <table class="w-full min-w-max">
-          <thead class="sticky top-0 bg-surface-1 z-10">
+      <div v-else class="overflow-x-auto overflow-y-auto max-h-[600px]" tabindex="0" role="region" aria-label="Monthly attendance">
+        <div class="pc-line legend"><span v-for="s in ['Present','Absent','Leave','Late','Half Day']" :key="s"><b>{{ getStatusLabel(s) }}</b> {{ s }}</span></div>
+        <table class="w-full min-w-max month-grid">
+          <thead class="sticky top-0 bg-surface-1 z-20">
             <tr class="border-b border-line">
               <th class="px-3 py-2 text-left text-xs font-medium text-muted uppercase tracking-wider w-12">Roll</th>
               <th class="px-3 py-2 text-left text-xs font-medium text-muted uppercase tracking-wider w-24">Adm No</th>
@@ -325,6 +326,12 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+.legend { padding:14px; color:var(--muted); font-size:12px; position:sticky; left:0 }
+.legend b { color:var(--accent) }
+.month-grid td:nth-child(-n+3),.month-grid th:nth-child(-n+3) { position:static; white-space:nowrap }
+.month-grid td:nth-child(3),.month-grid th:nth-child(3) { position:sticky; left:0; box-shadow:2px 0 var(--line); background:var(--paper) }
+.dark .month-grid tr td .bg-blue-100 { color:var(--blue) }
+
 .input-field {
   @apply w-full px-4 py-2 text-sm bg-surface-1 border border-line rounded-lg placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent;
 }

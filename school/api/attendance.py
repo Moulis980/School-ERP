@@ -33,8 +33,8 @@ def get_attendance_sheet(school_class: str = None, section: str = None, date: st
 	# Get existing attendance for the date
 	existing_attendance = frappe.get_all(
 		"Student Attendance",
-		filters={"section": section, "date": date},
-		fields=["student", "status", "note", "name"]
+		filters={"section": section, "date": date, "docstatus": ["<", 2]},
+		fields=["student", "status", "note", "name", "docstatus"]
 	)
 
 	attendance_map = {a.student: a for a in existing_attendance}
@@ -44,6 +44,7 @@ def get_attendance_sheet(school_class: str = None, section: str = None, date: st
 		student["attendance_status"] = att.status if att else ""
 		student["attendance_note"] = att.note if att else ""
 		student["attendance_name"] = att.name if att else ""
+		student["attendance_draft"] = bool(att and att.docstatus == 0)
 
 	return students
 
@@ -120,7 +121,8 @@ def get_monthly_register(school_class: str, section: str, month: int, year: int)
 		"Student Attendance",
 		filters={
 			"section": section,
-			"date": ["between", [start_date, end_date]]
+			"date": ["between", [start_date, end_date]],
+			"docstatus": 1
 		},
 		fields=["student", "date", "status"]
 	)
@@ -128,7 +130,7 @@ def get_monthly_register(school_class: str, section: str, month: int, year: int)
 	# Build attendance matrix
 	attendance_map = {}
 	for record in attendance_records:
-		key = (record.student, str(record.date))
+		key = f"{record.student}-{record.date}"
 		attendance_map[key] = record.status
 
 	return {
@@ -189,7 +191,7 @@ def get_attendance_stats(student: str = None, school_class: str = None, section:
 		filters["date"] = [">=", from_date]
 	if to_date:
 		if "date" in filters:
-			filters["date"] = [filters["date"], ["<=", to_date]]
+			filters["date"] = ["between", [from_date, to_date]]
 		else:
 			filters["date"] = ["<=", to_date]
 
@@ -306,7 +308,7 @@ def get_student_attendance_report(student: str, from_date: str = None, to_date: 
 		filters["date"] = [">=", from_date]
 	if to_date:
 		if "date" in filters:
-			filters["date"] = [filters["date"], ["<=", to_date]]
+			filters["date"] = ["between", [from_date, to_date]]
 		else:
 			filters["date"] = ["<=", to_date]
 	
@@ -363,7 +365,7 @@ def get_class_attendance_report(school_class: str, section: str, from_date: str,
 	# Build attendance matrix
 	attendance_map = {}
 	for record in attendance_records:
-		key = (record.student, str(record.date))
+		key = f"{record.student}-{record.date}"
 		attendance_map[key] = record.status
 	
 	# Calculate per-student stats

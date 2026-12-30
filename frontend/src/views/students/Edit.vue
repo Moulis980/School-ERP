@@ -303,7 +303,7 @@ onMounted(async () => {
     <div v-else class="space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <button @click="goBack" class="btn-icon mb-2 sm:mb-0 p-2 rounded-lg hover:bg-surface-2 transition-colors">
+          <button aria-label="Go back" @click="goBack" class="btn-icon mb-2 sm:mb-0 p-2 rounded-lg hover:bg-surface-2 transition-colors">
             <ChevronLeft class="w-5 h-5" />
           </button>
           <h1 class="text-2xl font-bold text-ink dark:text-white">Edit Student</h1>
@@ -493,7 +493,7 @@ onMounted(async () => {
       </div>
 
       <div class="flex justify-between">
-        <button @click="goBack" class="btn-secondary flex items-center gap-2">
+        <button aria-label="Go back" @click="goBack" class="btn-secondary flex items-center gap-2">
           <ChevronLeft /> Back
         </button>
         <button @click="saveStudent" :disabled="saving" class="btn-primary flex items-center gap-2">

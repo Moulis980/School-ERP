@@ -64,7 +64,7 @@ export const NAV: NavSection[] = [
       { href: '/attendance', label: 'Today' },
       { href: '/attendance/mark', label: 'Mark a Class', perm: 'attendance.manage' },
       { href: '/attendance/monthly', label: 'Monthly View' },
-      { href: '/attendance/report', label: 'Send Report', perm: 'attendance.manage' },
+      { href: '/attendance/report', label: 'Attendance reports', perm: 'attendance.manage' },
     ],
   },
   {

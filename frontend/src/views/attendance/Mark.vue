@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { ref, onMounted, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useApi } from '@/composables/useApi'
 import { useUIStore } from '@/stores/ui'
 import { ChevronLeft, Calendar, Save, Check, X, Minus, AlertTriangle, UserCheck, UserX, UserMinus } from 'lucide-vue-next'
 
+const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 const uiStore = useUIStore()
@@ -19,6 +20,7 @@ interface Student {
   attendance_status?: string
   attendance_note?: string
   attendance_name?: string | null
+  attendance_draft?: boolean
 }
 
 interface AttendanceRecord {
@@ -34,7 +36,7 @@ const sections = ref<any[]>([])
 const students = ref<Student[]>([])
 const selectedClass = ref('')
 const selectedSection = ref('')
-const selectedDate = ref(new Date().toISOString().split('T')[0])
+const selectedDate = ref(new Date().toLocaleDateString('sv-SE'))
 const attendanceData = ref<Record<string, AttendanceRecord>>({})
 
 const statuses = [
@@ -96,6 +98,7 @@ async function fetchAttendance() {
       }
     })
   } catch (err) {
+    students.value = []
     console.error('Failed to fetch attendance:', err)
     uiStore.showError('Failed to load attendance sheet')
   } finally {
@@ -139,7 +142,7 @@ async function saveAttendance() {
     return
   }
 
-  const records = students.value.map((student: Student) => {
+  const records = students.value.filter(student => !student.attendance_name).map((student: Student) => {
     const att = attendanceData.value[student.name]
     return {
       student: student.name,
@@ -184,14 +187,21 @@ function goBack() {
 }
 
 onMounted(async () => {
+  if (typeof route.query.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(route.query.date)) selectedDate.value = route.query.date
   await fetchClasses()
+  const matches = classes.value.filter(c => c.class_name === route.query.class)
+  if (matches.length === 1) selectedClass.value = matches[0].name
 })
 
-watch(() => selectedClass.value, () => {
+let initialSection = route.query.class ? route.query.section : null
+watch(() => selectedClass.value, async () => {
   selectedSection.value = ''
   students.value = []
   attendanceData.value = {}
-  fetchSections()
+  await fetchSections()
+  const matches = sections.value.filter(s => s.section_name === initialSection)
+  if (initialSection && matches.length === 1) selectedSection.value = matches[0].name
+  initialSection = null
 })
 
 watch(() => selectedSection.value, () => {
@@ -210,7 +220,7 @@ watch(() => selectedDate.value, () => {
   <div class="space-y-6">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
-        <button @click="goBack" class="btn-icon mb-2 sm:mb-0 p-2 rounded-lg hover:bg-surface-2 transition-colors">
+        <button aria-label="Go back" @click="goBack" class="btn-icon mb-2 sm:mb-0 p-2 rounded-lg hover:bg-surface-2 transition-colors">
           <ChevronLeft class="w-5 h-5" />
         </button>
         <h1 class="text-2xl font-bold text-ink dark:text-white">Mark Attendance</h1>
@@ -287,17 +297,19 @@ watch(() => selectedDate.value, () => {
               <td class="px-4 py-3 text-sm text-ink dark:text-white">{{ student.student_name }}</td>
               <td class="px-4 py-3 text-sm text-muted">{{ student.roll_no || '-' }}</td>
               <td class="px-4 py-3">
-                <div class="flex flex-wrap gap-1">
+                <div v-if="student.attendance_name" class="pc-line">
+                  <span class="pc-pill">{{ student.attendance_status }}</span>
+                  <a v-if="student.attendance_draft" class="pc-link" :href="'/desk/student-attendance/'+encodeURIComponent(student.attendance_name)">Review draft</a>
+                  <small v-else>Recorded</small>
+                </div>
+                <div v-else class="flex flex-wrap gap-1">
                   <button
                     v-for="status in statuses"
                     :key="status.value"
                     @click="setStatus(student.name, status.value)"
-                    :class="[
-                      'px-3 py-1.5 text-xs font-medium rounded-lg transition-colors',
-                      attendanceData[student.name]?.status === status.value
-                        ? 'bg-' + status.color + '-500 text-white'
-                        : 'bg-' + status.color + '-100 text-' + status.color + '-700 hover:bg-' + status.color + '-200'
-                    ]"
+                    class="mark-choice"
+                    :data-color="status.color"
+                    :aria-pressed="attendanceData[student.name]?.status === status.value"
                     :disabled="saving"
                   >
                     <component :is="status.icon" class="w-3 h-3 mr-1" />
@@ -312,7 +324,7 @@ watch(() => selectedDate.value, () => {
                   type="text"
                   placeholder="Add note..."
                   class="input-field text-sm"
-                  :disabled="saving"
+                  :disabled="saving || !!student.attendance_name"
                 />
               </td>
             </tr>
@@ -321,7 +333,7 @@ watch(() => selectedDate.value, () => {
       </div>
 
       <!-- Save Button -->
-      <div v-if="students.length > 0" class="p-4 border-t border-line flex justify-end">
+      <div v-if="!loading && students.some(s => !s.attendance_name)" class="p-4 border-t border-line flex justify-end">
         <button
           @click="saveAttendance"
           :disabled="saving"

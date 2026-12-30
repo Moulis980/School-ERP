@@ -263,7 +263,7 @@ watch(() => promotionData.value.source_section, () => {
   <div class="max-w-6xl mx-auto space-y-6">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
-        <button @click="goBack" class="btn-icon mb-2 sm:mb-0 p-2 rounded-lg hover:bg-surface-2 transition-colors">
+        <button aria-label="Go back" @click="goBack" class="btn-icon mb-2 sm:mb-0 p-2 rounded-lg hover:bg-surface-2 transition-colors">
           <ChevronLeft class="w-5 h-5" />
         </button>
         <h1 class="text-2xl font-bold text-ink dark:text-white">Student Promotion</h1>

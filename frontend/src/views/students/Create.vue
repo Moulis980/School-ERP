@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useApi } from '@/composables/useApi'
 import { useUIStore } from '@/stores/ui'
-import { ChevronLeft, Plus, User, X, GraduationCap, Users } from 'lucide-vue-next'
+import { Check, ChevronLeft, Plus, User, X, GraduationCap, Users } from 'lucide-vue-next'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -203,7 +203,7 @@ onMounted(async () => {
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
-        <button @click="goBack" class="btn-icon mb-2 sm:mb-0 p-2 rounded-lg hover:bg-surface-2 transition-colors">
+        <button aria-label="Go back" @click="goBack" class="btn-icon mb-2 sm:mb-0 p-2 rounded-lg hover:bg-surface-2 transition-colors">
           <ChevronLeft class="w-5 h-5" />
         </button>
         <h1 class="text-2xl font-bold text-ink dark:text-white">Add Student</h1>
@@ -211,30 +211,12 @@ onMounted(async () => {
       </div>
     </div>
 
-    <!-- Progress Steps -->
-    <div class="card p-4">
-      <div class="flex items-center justify-between">
-        <div v-for="step in totalSteps" :key="step" class="flex items-center">
-          <div
-            :class="[
-              'w-10 h-10 rounded-full flex items-center justify-center text-sm font-medium transition-colors',
-              step < currentStep ? 'bg-green-500 text-white' :
-              step === currentStep ? 'bg-primary-500 text-white' :
-              'bg-surface-2 text-muted'
-            ]"
-          >
-            <span v-if="step < currentStep"><ChevronLeft class="w-5 h-5" /></span>
-            <span v-else>{{ step }}</span>
-          </div>
-          <div v-if="step < totalSteps" class="flex-1 h-1 mx-2" :class="step < currentStep ? 'bg-green-500' : 'bg-line'"></div>
-        </div>
-      </div>
-      <div class="flex justify-between mt-2 text-xs text-muted">
-        <span>Personal Info</span>
-        <span>Guardians</span>
-        <span>Review & Submit</span>
-      </div>
-    </div>
+    <ol class="pc-panel pc-steps" aria-label="Student registration">
+      <li v-for="(label,i) in ['Personal info','Guardians','Review']" :key="label"
+        :aria-current="currentStep === i + 1 ? 'step' : undefined" :class="{done:i < currentStep - 1}">
+        <span><Check v-if="i < currentStep - 1"/><template v-else>{{ i+1 }}</template></span>{{ label }}
+      </li>
+    </ol>
 
     <!-- Step 1: Personal Information -->
     <div v-if="currentStep === 1" class="space-y-6">

@@ -3,6 +3,10 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useApi } from '@/composables/useApi'
 
+import { ArrowUpRight, Boxes, ClipboardList, Clock, CircleCheck, Plus, RefreshCw, Search, TriangleAlert, PackageOpen, Store } from 'lucide-vue-next'
+import Banner from '@/components/principal/Banner.vue'
+import Status from '@/components/principal/Status.vue'
+
 interface Supply {
   name: string
   supply_label: string
@@ -41,7 +45,10 @@ const route = useRoute()
 const api = useApi()
 const data = ref<Summary>()
 const query = ref('')
-const lowOnly = ref(false)
+const lowOnly = ref(route.query.stock === 'low')
+const status = ref(String(route.query.status || ''))
+const pending = ref(true)
+const failed = ref(false)
 const page = computed(() => route.path.split('/')[2] || 'overview')
 const titles: Record<string, string> = {
   overview: 'School stationery', requests: 'Requests', items: 'Items & stock', issue: 'Issue and return',
@@ -64,96 +71,163 @@ const desk = (type: string, name?: string) => '/desk/' + type.toLowerCase().repl
   (name ? '/' + encodeURIComponent(name) : '')
 const matches = (text: string) => text.toLowerCase().includes(query.value.trim().toLowerCase())
 const supplies = computed(() => (data.value?.supplies || []).filter(row =>
-  (!lowOnly.value || row.low) && matches(row.supply_label + ' ' + row.warehouse)))
+  (!data.value?.stock_visible || !lowOnly.value || row.low) && matches(row.supply_label + ' ' + row.warehouse)))
+const ready = ['Approved','Partially Approved']
 const requests = computed(() => (data.value?.requests || []).filter(row => {
   if (page.value === 'issue' && !['Approved', 'Partially Approved', 'Issued', 'Partially Returned'].includes(row.status)) return false
   if (page.value === 'movements' && !row.stock_entry) return false
+  if (status.value === 'ready' ? !ready.includes(row.status) : status.value && status.value !== row.status) return false
   return matches([row.name, row.requested_by, row.status, row.warehouse].join(' '))
 }))
 const showRequests = computed(() => ['overview', 'requests', 'issue', 'movements'].includes(page.value))
 const showItems = computed(() => ['overview', 'items'].includes(page.value))
 const amount = (value: number) => value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const hints:Record<string,string> = {
+  overview:'Track requests, issue supplies and check stock across stores.',
+  requests:'Follow each request from approval through issue and return.',
+  items:'Find supplies by item name or warehouse.',
+  issue:'Open an approved request to issue supplies. Record returns against issued stock.',
+  purchases:'Check existing material requests and incoming orders before ordering more stock.',
+  suppliers:'Review supplier details and purchasing contacts in ERPNext.',
+  kits:'Choose a Product Bundle, class and academic year on a request. Enter the student count to calculate quantities.',
+  budgets:'Review yearly spending limits before approving requests.',
+  audits:'Enter physical counts and review differences before submitting a reconciliation.',
+  movements:'Trace each issue to a stock entry and review returns.',
+  scan:'Scan an item barcode on a draft request or return. Use Stock Reconciliation for counts.',
+  import:'Import items with their auto reorder rows, then enter opening balances in Stock Reconciliation.'
+}
+const descriptions:Record<string,string> = {
+  'Material Request':'Review demand and reorder suggestions', 'Purchase Order':'Check orders placed with suppliers',
+  'Purchase Receipt':'Confirm deliveries to the store', 'Purchase Invoice':'Review bills and payment status',
+  'Supplier':'Open the supplier directory', 'Stationery Budget':'Review limits by year and department',
+  'Item':'Review item codes, units and reorder levels', 'Product Bundle':'Review kit contents and quantities',
+  'Stationery Return':'Record supplies coming back to the store', 'Stock Entry':'Check inventory transactions',
+  'Stationery Request':'Open requests for school supplies', 'Stock Reconciliation':'Compare physical and recorded quantities',
+  'Data Import':'Upload items from a spreadsheet'
+}
+const statuses = computed(() => [...new Set([...(data.value?.requests || []).map(r => r.status), 'Pending'])])
+const metrics = computed(() => {
+  const d = data.value
+  if (!d) return []
+  return [
+    {label:'Requests', value:d.requests.length, icon:ClipboardList,tone:'blue',href:'/stationery/requests'},
+    {label:'Pending', value:d.pending, icon:Clock,tone:'gold',href:'/stationery/requests?status=Pending'},
+    {label:'Ready to issue',value:d.approved, icon:CircleCheck,tone:'accent',href:'/stationery/requests?status=ready'},
+    d.stock_visible ? {label:'Low stock',value:d.low_stock, icon:TriangleAlert,tone:'red',href:'/stationery/items?stock=low'}
+      : {label:'Supply listings',value:d.supplies.length,icon:Boxes,tone:'violet',href:'/stationery/items'}
+  ]
+})
+let serial = 0
 async function refresh() {
+  const id = ++serial
+  pending.value = true
+  failed.value = false
   try {
-    data.value = await api.get<Summary>('/method/school.api.stationery.get_overview')
+    const result = await api.get<Summary>('/method/school.api.stationery.get_overview')
+    if (id === serial) data.value = result
   } catch {
-    data.value = undefined
+    if (id === serial) { data.value = undefined; failed.value = true }
+  } finally {
+    if (id === serial) pending.value = false
   }
 }
 onMounted(refresh)
-watch(page, () => { query.value = ''; lowOnly.value = false; void refresh() })
+watch(() => route.fullPath, () => {
+  query.value = ''
+  status.value = String(route.query.status || '')
+  lowOnly.value = route.query.stock === 'low'
+  void refresh()
+})
 </script>
-
 <template>
-  <main class="mx-auto max-w-7xl space-y-6 p-5 text-slate-900">
-    <header class="flex flex-wrap items-center justify-between gap-3">
-      <h1 class="text-2xl font-semibold">{{ titles[page] }}</h1>
-      <div class="flex items-center gap-4">
-        <button class="text-sm font-medium text-teal-800" :disabled="api.loading.value" @click="refresh">Refresh</button>
-        <a v-if="data?.can_create" class="rounded-lg bg-teal-800 px-4 py-2 text-sm text-white"
-          href="/desk/stationery-request/new-stationery-request">New request</a>
+  <div class="pc-stack">
+    <Banner :plain="page !== 'overview'" :title="titles[page]" :subtitle="hints[page]" stationery>
+      <div class="pc-line">
+        <a v-if="data?.can_create" class="pc-action" href="/desk/stationery-request/new-stationery-request"><Plus/>New request</a>
+        <button class="pc-btn" :disabled="pending" @click="refresh"><RefreshCw :class="{'animate-spin':pending}"/>Refresh</button>
       </div>
-    </header>
-    <p v-if="api.error.value" role="alert">Unable to load stationery. Check your session and access, then refresh.</p>
+    </Banner>
+    <p v-if="failed" role="alert" class="pc-error">Unable to load stationery. Check your access and refresh.</p>
     <p v-else-if="!data" role="status">Loading stationery…</p>
     <template v-else>
-      <div v-if="page === 'overview'" class="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <div v-for="(value, label) in { Requests: data.requests.length, Pending: data.pending,
-          'Ready to issue': data.approved, 'Low stock': data.low_stock }" :key="label"
-          class="rounded-xl border border-slate-200 bg-white p-4">
-          <p class="text-sm text-slate-600">{{ label }}</p>
-          <strong class="text-2xl">{{ value ?? '—' }}</strong>
-        </div>
+      <div v-if="page === 'overview'" class="pc-kpis">
+        <RouterLink v-for="m in metrics" :key="m.label" :to="m.href" class="pc-tile">
+          <span class="pc-icon" :style="{color:'var(--'+m.tone+')'}"><component :is="m.icon"/></span>
+          <div><small>{{ m.label }}</small><b>{{ m.value }}</b></div><ArrowUpRight/>
+        </RouterLink>
       </div>
-      <section v-if="page === 'overview' && data.stock_visible">
-        <p v-for="(values, company) in data.company_totals" :key="company" class="mb-2 text-sm">
-          <b>{{ company }}</b> · Stock value {{ amount(values.stock_value) }} · Net consumption this month
-          {{ amount(values.consumption) }} at budget rates, in company currency
-        </p>
-      </section>
-      <p v-if="page === 'scan'">Use an Item barcode on a draft request or return. For counts use the scanner in Stock Reconciliation.</p>
-      <p v-if="page === 'import'">Import stationery through ERPNext Item and its Auto re-order rows. Use Stock Reconciliation for opening balances.</p>
-      <p v-if="page === 'kits'">Select a Product Bundle for the class and academic year on a request. Enter the student count to calculate quantities.</p>
-      <p v-if="page === 'purchases'">Check existing Material Requests and incoming orders. ERPNext uses projected stock for automatic replenishment.</p>
-      <p v-if="page === 'audits'">Enter physical counts and review differences in ERPNext Stock Reconciliation before submitting.</p>
-      <nav v-if="entries.length" aria-label="Desk actions" class="flex flex-wrap gap-2">
-        <a v-for="type in entries" :key="type" :href="desk(type)"
-          class="rounded-lg border border-teal-700 bg-white px-4 py-3 text-sm font-medium text-teal-800">Open {{ type }} ↗</a>
+      <nav v-if="entries.length" class="pc-grid" aria-label="Desk actions">
+        <a v-for="type in entries" :key="type" class="pc-tile" :href="desk(type)">
+          <span class="pc-icon" style="color:var(--accent)"><Store/></span>
+          <div><strong>{{ type }}</strong><small>{{ descriptions[type] }}</small></div><ArrowUpRight/>
+        </a>
       </nav>
-      <input v-if="showRequests || showItems" v-model="query" type="search" placeholder="Find by name, status or warehouse"
-        aria-label="Search stationery" class="w-full rounded-lg border border-slate-300 bg-white px-4 py-2 md:w-96">
-      <section v-if="showRequests" class="overflow-x-auto rounded-xl border bg-white p-4">
-        <h2 class="mb-3 font-semibold">Requests</h2>
-        <table class="w-full whitespace-nowrap text-left text-sm">
-          <thead class="text-slate-500"><tr><th>Request</th><th>Requested by</th><th>Needed by</th><th>Store</th><th>Status</th></tr></thead>
-          <tbody><tr v-for="row in requests" :key="row.name" class="border-t">
-            <td class="py-3 pr-6"><a class="font-medium text-teal-800 underline" :href="desk('Stationery Request', row.name)">{{ row.name }}</a></td>
-            <td class="pr-6">{{ row.requested_by }}</td><td class="pr-6">{{ row.expected_date }}</td>
-            <td class="pr-6">{{ row.warehouse }}</td><td>{{ row.status }}</td>
-          </tr></tbody>
-        </table>
-        <p v-if="!requests.length" class="py-4 text-sm">No matching requests.</p>
-      </section>
-      <section v-if="showItems" class="overflow-x-auto rounded-xl border bg-white p-4">
-        <div class="mb-3 flex justify-between">
-          <h2 class="font-semibold">Supplies</h2>
-          <label v-if="data.stock_visible" class="text-sm"><input v-model="lowOnly" type="checkbox"> Low local stock only</label>
+      <div v-if="showRequests || showItems" class="pc-line">
+        <label class="pc-search"><Search/><input v-model="query" type="search" placeholder="Search by name, status or store" aria-label="Search stationery"></label>
+        <select v-if="showRequests" class="pc-select" v-model="status" aria-label="Request status">
+          <option value="">All request statuses</option><option value="ready">Ready to issue</option>
+          <option v-for="s in statuses" :key="s" :value="s">{{ s }}</option>
+        </select>
+        <button class="pc-link" v-if="query || status || lowOnly" @click="query=''; status=''; lowOnly=false">Clear filters</button>
+      </div>
+      <section v-if="showRequests" class="pc-panel">
+        <header class="pc-panel-head">
+          <h2>Requests <span class="pc-note">({{ requests.length }})</span></h2>
+          <RouterLink v-if="page === 'overview'" class="pc-line pc-link" to="/stationery/requests">View requests<ArrowUpRight/></RouterLink>
+        </header>
+        <div v-if="requests.length" class="pc-scroll">
+          <table class="pc-table">
+            <thead><tr><th>Request</th><th>Requested by</th><th>Needed by</th><th>Store</th><th>Status</th><th v-if="page==='movements'">Stock entry</th></tr></thead>
+            <tbody><tr v-for="r in requests" :key="r.name">
+              <td><a :href="desk('Stationery Request', r.name)">{{ r.name }}</a></td>
+              <td>{{ r.requested_by }}</td><td>{{ r.expected_date || '—' }}</td><td>{{ r.warehouse || '—' }}</td>
+              <td><Status :value="r.status"/></td><td v-if="page==='movements'"><a :href="desk('Stock Entry',r.stock_entry)">{{ r.stock_entry }}</a></td>
+            </tr></tbody>
+          </table>
         </div>
-        <table class="w-full whitespace-nowrap text-left text-sm">
-          <thead class="text-slate-500"><tr><th>Item and warehouse</th><th>Unit</th>
-            <template v-if="data.stock_visible"><th>On hand</th><th>Available</th><th>Projected</th><th>Reorder at</th></template>
-          </tr></thead>
-          <tbody><tr v-for="row in supplies" :key="JSON.stringify([row.name, row.warehouse])" class="border-t">
-            <td class="py-3 pr-6"><a v-if="data.read_item" class="text-teal-800 underline" :href="desk('Item', row.name)">{{ row.supply_label }}</a><span v-else>{{ row.supply_label }}</span></td>
-            <td class="pr-6">{{ row.uom }}</td>
-            <template v-if="data.stock_visible">
-              <td>{{ row.on_hand }}</td><td>{{ row.available }}</td><td :class="row.low ? 'font-semibold text-amber-800' : ''">{{ row.projected_qty }} {{ row.low ? ' · Low' : '' }}</td>
-              <td>{{ row.reorder_level }}<span v-if="row.check_warehouse !== row.warehouse"> · {{ row.check_warehouse }}</span></td>
-            </template>
-          </tr></tbody>
-        </table>
-        <p v-if="!supplies.length" class="py-4 text-sm">No matching supplies.</p>
+        <div v-else class="pc-empty"><ClipboardList/><strong>{{ query || status ? 'No matching requests' : 'No requests to show' }}</strong>
+          <small>{{ query || status ? 'Try another name or status.' : page==='issue' ? 'Approved and issued requests appear here.' : 'Requests you can access will appear here.' }}</small>
+        </div>
       </section>
+      <section v-if="showItems" class="pc-panel">
+        <header class="pc-panel-head">
+          <h2>Supplies <span class="pc-note">({{ supplies.length }})</span></h2>
+          <label v-if="data.stock_visible" class="pc-line"><input v-model="lowOnly" type="checkbox">Low local stock only</label>
+        </header>
+        <div v-if="supplies.length" class="pc-scroll">
+          <table class="pc-table">
+            <thead><tr><th>Item and warehouse</th><th>Unit</th>
+              <template v-if="data.stock_visible"><th>On hand</th><th>Available</th><th>Projected</th><th>Reorder at</th></template>
+            </tr></thead>
+            <tbody><tr v-for="r in supplies" :key="JSON.stringify([r.name,r.warehouse])">
+              <td><a v-if="data.read_item" :href="desk('Item',r.name)">{{ r.supply_label }}</a><span v-else>{{ r.supply_label }}</span>
+                <small v-if="!r.supply_label.includes(r.warehouse)">{{ r.warehouse }}</small></td>
+              <td>{{ r.uom }}</td>
+              <template v-if="data.stock_visible">
+                <td>{{ r.on_hand }}</td><td>{{ r.available }}</td><td>{{ r.projected_qty }} <Status v-if="r.low" value="Low"/></td>
+                <td>{{ r.reorder_level }}<small v-if="r.check_warehouse !== r.warehouse">{{ r.check_warehouse }}</small></td>
+              </template>
+            </tr></tbody>
+          </table>
+        </div>
+        <div v-else class="pc-empty"><PackageOpen/><strong>{{ query || lowOnly ? 'No matching supplies' : 'No supplies to show' }}</strong>
+          <small>{{ query || lowOnly ? 'Clear the filters to see all available items.' : 'Items available to your account will appear here.' }}</small>
+        </div>
+      </section>
+      <template v-if="page==='overview' && data.stock_visible">
+        <section v-for="(values, company) in data.company_totals" :key="company" class="pc-panel">
+          <div class="pc-panel-head">
+            <div><h2>{{ company }}</h2><small>Budget rates in company currency</small></div>
+            <div><small>Stock value</small><strong>{{ amount(values.stock_value) }}</strong></div>
+            <div><small>Net consumption this month</small><strong>{{ amount(values.consumption) }}</strong></div>
+          </div>
+        </section>
+      </template>
     </template>
-  </main>
+  </div>
 </template>
+<style scoped>
+.pc-note { display:inline }
+.pc-search { flex:0 1 360px }
+input[type=checkbox] { accent-color:var(--accent); height:16px; width:16px }
+</style>

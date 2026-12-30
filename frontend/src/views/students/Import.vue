@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
+import Metric from '@/components/principal/Metric.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useApi } from '@/composables/useApi'
 import { useUIStore } from '@/stores/ui'
@@ -170,7 +171,7 @@ const invalidCount = computed(() => previewData.value.filter(r => !r.valid).leng
   <div class="max-w-4xl mx-auto space-y-6">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
-        <button @click="goBack" class="btn-icon mb-2 sm:mb-0 p-2 rounded-lg hover:bg-surface-2 transition-colors">
+        <button aria-label="Go back" @click="goBack" class="btn-icon mb-2 sm:mb-0 p-2 rounded-lg hover:bg-surface-2 transition-colors">
           <ChevronLeft class="w-5 h-5" />
         </button>
         <h1 class="text-2xl font-bold text-ink dark:text-white">Import Students</h1>
@@ -312,9 +313,9 @@ const invalidCount = computed(() => previewData.value.filter(r => !r.valid).leng
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-          <StatCard label="Total Rows" :value="importResult.imported + importResult.errors.length" icon="FileText" color="blue" />
-          <StatCard label="Successful" :value="importResult.imported" icon="CheckCircle" color="green" />
-          <StatCard label="Errors" :value="importResult.errors.length" icon="AlertCircle" color="red" />
+          <Metric label="Total Rows" :value="importResult.imported + importResult.errors.length" :icon="FileText" color="blue" />
+          <Metric label="Successful" :value="importResult.imported" :icon="CheckCircle" color="green" />
+          <Metric label="Errors" :value="importResult.errors.length" :icon="AlertCircle" color="red" />
         </div>
 
         <div v-if="importResult.errors.length > 0" class="space-y-4">
@@ -344,7 +345,7 @@ const invalidCount = computed(() => previewData.value.filter(r => !r.valid).leng
         </div>
 
         <div class="flex gap-2 justify-end mt-6">
-          <button @click="goBack" class="btn-secondary flex items-center gap-2">
+          <button aria-label="Go back" @click="goBack" class="btn-secondary flex items-center gap-2">
             <ChevronLeft class="w-4 h-4" />
             Back to Students
           </button>

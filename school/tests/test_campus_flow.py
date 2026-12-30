@@ -553,6 +553,39 @@ class TestCampusFlow(IntegrationTestCase):
 		self.assertEqual(charge["balance"], "0.00")
 		self.assertEqual(charge["receipts"][0]["receipt"], payment.name)
 
+	def test_principal_attendance_reports(self) -> None:
+		"""Only submitted marks are displayed, using the same key in JSON and the register."""
+		from frappe.utils import getdate
+
+		from school.api import attendance
+
+		principal = account("Principal")
+		today = getdate(self.today)
+		args = (self.school_class.name, self.section.name)
+		mark = make(
+			"Student Attendance",
+			student=self.student.name,
+			section=self.section.name,
+			date=self.today,
+			status="Present",
+		)
+		key = f"{self.student.name}-{self.today}"
+		register = attendance.get_monthly_register(*args, today.month, today.year)
+		self.assertNotIn(key, register["attendance"])
+		sheet = attendance.get_attendance_sheet(*args, self.today)
+		self.assertTrue(next(row for row in sheet if row.name == self.student.name).attendance_draft)
+		mark.submit()
+		frappe.set_user(principal)
+		register = attendance.get_monthly_register(*args, today.month, today.year)
+		self.assertEqual(register["attendance"][key], "Present")
+		report = attendance.get_class_attendance_report(*args, self.today, self.today)
+		self.assertEqual(report["attendance"][key], "Present")
+		student = attendance.get_student_attendance_report(self.student.name, self.today, self.today)
+		self.assertEqual(student["stats"]["Present"], 1)
+		outside = add_days(self.today, -40)
+		stats = attendance.get_attendance_stats(student=self.student.name, from_date=outside, to_date=outside)
+		self.assertEqual(stats["Total"], 0)
+
 	def test_attendance_and_charts(self) -> None:
 		"""Count a finalized register and allow ordinary ERPNext chart previews."""
 		from school.api import dashboard

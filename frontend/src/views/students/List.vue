@@ -1,286 +1,152 @@
 <script setup lang="ts">
-import { onMounted, ref, computed, watch, h } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { useApi } from '@/composables/useApi'
 import { useUIStore } from '@/stores/ui'
-import StatCard from '@/components/ui/StatCard.vue'
-import { Plus, Search, Filter, ChevronDown, GraduationCap, Users, Eye, Edit, Trash2, MoreHorizontal } from 'lucide-vue-next'
-
-const route = useRoute()
-const router = useRouter()
-const authStore = useAuthStore()
-const uiStore = useUIStore()
-const api = useApi()
+import { ChevronLeft, ChevronRight, Edit, Plus, Search, Trash2, Users } from 'lucide-vue-next'
+import Status from '@/components/principal/Status.vue'
 
 interface Student {
-  name: string
-  admission_no: string
-  student_name: string
-  school_class: string
-  section: string
-  roll_no: string
-  gender: string
-  status: string
+  name: string; admission_no: string; student_name: string; school_class: string
+  section: string; roll_no: string; gender: string; status: string
 }
-
-const loading = ref(false)
+interface ClassRow { name:string; class_name:string }
+interface Section { name:string; section_name:string; school_class:string }
+const auth = useAuthStore()
+const ui = useUIStore()
+const api = useApi()
 const students = ref<Student[]>([])
-const totalCount = ref(0)
-const currentPage = ref(1)
-const pageSize = ref(20)
-const searchQuery = ref('')
-const selectedClass = ref('')
-const selectedSection = ref('')
-const selectedStatus = ref('Active')
-
-const classes = ref<any[]>([])
-const sections = ref<any[]>([])
-
-const columns = [
-  { key: 'admission_no', label: 'Admission No', sortable: true },
-  { key: 'student_name', label: 'Name', sortable: true },
-  { key: 'school_class', label: 'Class', sortable: true },
-  { key: 'section', label: 'Section', sortable: true },
-  { key: 'roll_no', label: 'Roll No', sortable: true },
-  { key: 'gender', label: 'Gender' },
-  { key: 'status', label: 'Status' },
-  { key: 'actions', label: 'Actions', render: (row: Student) => h('div', { class: 'flex items-center gap-1' }, [
-    h('button', { class: 'btn-icon', onClick: () => viewStudent(row.name) }, [h(Eye)]),
-    h('button', { class: 'btn-icon', onClick: () => editStudent(row.name) }, [h(Edit)]),
-    h('button', { class: 'btn-icon text-red-500', onClick: () => deleteStudent(row.name) }, [h(Trash2)])
-  ])}
-]
-
-async function fetchClasses() {
-  try {
-    const data = await api.resource.list<any>('School Class', { fields: ['name', 'class_name'] })
-    classes.value = data
-  } catch (err) {
-    console.error('Failed to fetch classes:', err)
-  }
-}
-
-async function fetchSections() {
-  if (!selectedClass.value) {
-    sections.value = []
-    return
-  }
-  try {
-    const data = await api.resource.list<any>('Section', {
-      filters: [['school_class', '=', selectedClass.value], ['is_active', '=', 1]],
-      fields: ['name', 'section_name']
-    })
-    sections.value = data
-  } catch (err) {
-    console.error('Failed to fetch sections:', err)
-  }
-}
-
-async function fetchStudents() {
+const classes = ref<ClassRow[]>([])
+const sections = ref<Section[]>([])
+const query = ref('')
+const schoolClass = ref('')
+const section = ref('')
+const status = ref('Active')
+const page = ref(1)
+const size = 20
+const total = ref(0)
+const loading = ref(true)
+const failed = ref(false)
+let sequence = 0
+let timer:ReturnType<typeof setTimeout>
+async function load() {
+  clearTimeout(timer)
+  const id = ++sequence
   loading.value = true
+  failed.value = false
+  const filters:string[][] = []
+  if (query.value.trim()) filters.push(['student_name','like','%'+query.value.trim()+'%'])
+  if (schoolClass.value) filters.push(['school_class','=',schoolClass.value])
+  if (section.value) filters.push(['section','=',section.value])
+  if (status.value) filters.push(['status','=',status.value])
   try {
-    const filters: any[] = []
-    if (searchQuery.value) {
-      filters.push(['student_name', 'like', `%${searchQuery.value}%`])
-    }
-    if (selectedClass.value) {
-      filters.push(['school_class', '=', selectedClass.value])
-    }
-    if (selectedSection.value) {
-      filters.push(['section', '=', selectedSection.value])
-    }
-    if (selectedStatus.value) {
-      filters.push(['status', '=', selectedStatus.value])
-    }
-
-    const [data, count] = await Promise.all([
+    const [rows,count] = await Promise.all([
       api.resource.list<Student>('Student', {
-        filters,
-        fields: ['name', 'admission_no', 'student_name', 'school_class', 'section', 'roll_no', 'gender', 'status'],
-        order_by: 'roll_no asc',
-        limit_page_length: pageSize.value,
-        limit_start: (currentPage.value - 1) * pageSize.value
+        filters, fields: ['name','student_name','admission_no','school_class','section','gender','roll_no','status'],
+        order_by:'student_name asc, name asc', limit_start:(page.value-1)*size, limit_page_length:size
       }),
-      api.resource.list<any>('Student', {
-        filters,
-        fields: ['name']
-      })
+      api.call<number>('frappe.client.get_count', { doctype:'Student', filters })
     ])
-    students.value = data
-    totalCount.value = count.length
-  } catch (err) {
-    console.error('Failed to fetch students:', err)
-    uiStore.showError('Failed to load students')
+    if (id !== sequence) return
+    students.value = rows
+    total.value = Number(count)
+    if (!rows.length && page.value > 1) move(Math.max(1, Math.ceil(total.value / size)))
+  } catch {
+    if (id === sequence) failed.value = true
   } finally {
-    loading.value = false
+    if (id === sequence) loading.value = false
   }
 }
-
-function handleSearch() {
-  currentPage.value = 1
-  fetchStudents()
+function move(n:number) {
+  page.value = n
+  void load()
 }
-
-function handlePageChange(page: number) {
-  currentPage.value = page
-  fetchStudents()
-}
-
-function handleClassChange() {
-  selectedSection.value = ''
-  fetchSections()
-  handleSearch()
-}
-
-function handleSectionChange() {
-  handleSearch()
-}
-
-function handleStatusChange() {
-  handleSearch()
-}
-
-function viewStudent(name: string) {
-  router.push(`/students/${name}`)
-}
-
-function editStudent(name: string) {
-  router.push(`/students/${name}/edit`)
-}
-
-async function deleteStudent(name: string) {
-  if (!confirm('Are you sure you want to delete this student?')) return
+async function remove(row:Student) {
+  if (!confirm('Delete ' + row.student_name + ' (' + row.admission_no + ')?')) return
   try {
-    await api.resource.delete('Student', name)
-    uiStore.showSuccess('Student deleted successfully')
-    fetchStudents()
-  } catch (err) {
-    console.error('Failed to delete student:', err)
-    uiStore.showError('Failed to delete student')
-  }
+    await api.resource.delete('Student',row.name)
+    ui.showSuccess('Student deleted')
+    await load()
+  } catch { ui.showError('The student could not be deleted.') }
 }
-
-function goToCreate() {
-  router.push('/students/new')
-}
-
 onMounted(async () => {
-  await fetchClasses()
-  await fetchStudents()
+  void load()
+  const [years,groups] = await Promise.allSettled([
+    api.resource.list<ClassRow>('School Class',{fields:['name','class_name'],limit_page_length:500}),
+    api.resource.list<Section>('Section',{fields:['name','section_name','school_class'],filters:[['is_active','=',1]],limit_page_length:1000})
+  ])
+  if (years.status==='fulfilled') classes.value=years.value
+  if (groups.status==='fulfilled') sections.value=groups.value
 })
-
-// Watch for route query changes
-watch(() => route.query.page, (newPage) => {
-  if (newPage) {
-    currentPage.value = parseInt(newPage as string)
-    fetchStudents()
-  }
+watch(schoolClass, () => { section.value = '' })
+watch([query,schoolClass,section,status], () => {
+  sequence++
+  loading.value=true
+  clearTimeout(timer)
+  timer=setTimeout(() => move(1),220)
 })
+onBeforeUnmount(() => clearTimeout(timer))
 </script>
-
 <template>
-  <div class="space-y-6">
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-      <div>
-        <h1 class="text-2xl font-bold text-ink dark:text-white">Students</h1>
-        <p class="text-sm text-muted mt-1">Manage student records</p>
+  <div class="pc-stack">
+    <header class="pc-title">
+      <div><h1>Students</h1><p class="pc-sub">Find students by name, class, section or enrolment status.</p></div>
+      <RouterLink v-if="auth.hasPermission('students.manage')" class="pc-action" to="/students/new"><Plus/>Add student</RouterLink>
+    </header>
+    <section class="pc-panel">
+      <div class="filters">
+        <label class="pc-search"><Search/><input type="search" v-model="query" placeholder="Search student names" aria-label="Student name" @keydown.enter="move(1)"></label>
+        <select class="pc-select" v-model="schoolClass" aria-label="Class">
+          <option value="">All classes</option><option v-for="c in classes" :key="c.name" :value="c.name">{{ c.class_name }}</option>
+        </select>
+        <select class="pc-select" v-model="section" :disabled="!schoolClass" aria-label="Section">
+          <option value="">All sections</option><option v-for="s in sections.filter(s => s.school_class===schoolClass)" :key="s.name" :value="s.name">{{ s.section_name }}</option>
+        </select>
+        <select class="pc-select" v-model="status" aria-label="Enrolment status">
+          <option value="">All statuses</option><option>Active</option><option>Left</option><option>Graduated</option><option>Transferred</option>
+        </select>
       </div>
-      <div class="flex gap-2">
-        <button v-if="authStore.hasPermission('students.manage')" @click="goToCreate" class="btn-primary flex items-center gap-2">
-          <Plus class="w-4 h-4" />
-          Add Student
-        </button>
+      <div v-if="loading" role="status" class="pc-empty">Loading students…</div>
+      <div v-else-if="failed" class="pc-empty" role="alert">Couldn’t load students.<button class="pc-btn" @click="load">Retry</button></div>
+      <div v-else-if="!students.length" class="pc-empty"><Users/><strong>No matching students</strong>
+        <button class="pc-link" @click="query=''; schoolClass=''; section=''; status=''">Clear filters</button>
       </div>
-    </div>
-
-    <!-- Filters -->
-    <div class="card p-4 space-y-4">
-      <div class="flex flex-col sm:flex-row gap-4">
-        <div class="flex-1">
-          <label class="block text-sm font-medium text-ink dark:text-white mb-1">Search</label>
-          <div class="relative">
-            <Search class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
-            <input
-              v-model="searchQuery"
-              @keyup.enter="handleSearch"
-              type="text"
-              placeholder="Search by name..."
-              class="w-full pl-10 pr-4 py-2 text-sm bg-surface-1 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-            />
+      <template v-else>
+        <div class="pc-scroll">
+          <table class="pc-table">
+            <thead><tr><th>Student</th><th>Class</th><th>Section</th><th>Roll no.</th><th>Gender</th><th>Status</th><th v-if="auth.hasPermission('students.manage')">Actions</th></tr></thead>
+            <tbody>
+              <tr v-for="row in students" :key="row.name">
+                <td><RouterLink class="pc-line" :to="'/students/'+encodeURIComponent(row.name)">
+                  <span class="pc-avatar">{{ row.student_name?.slice(0,1) }}</span>
+                  <span>{{ row.student_name }}<small>{{ row.admission_no }}</small></span>
+                </RouterLink></td>
+                <td>{{ classes.find(c => c.name===row.school_class)?.class_name || row.school_class || '—' }}</td>
+                <td>{{ sections.find(s => s.name===row.section)?.section_name || row.section || '—' }}</td>
+                <td>{{ row.roll_no || '—' }}</td><td>{{ row.gender }}</td><td><Status :value="row.status"/></td>
+                <td v-if="auth.hasPermission('students.manage')"><div class="pc-line">
+                  <RouterLink :aria-label="'Edit '+row.student_name" :to="'/students/'+encodeURIComponent(row.name)+'/edit'"><Edit/></RouterLink>
+                  <button v-if="auth.hasPermission('students.delete')" :aria-label="'Delete '+row.student_name" @click="remove(row)"><Trash2/></button>
+                </div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pc-panel-head">
+          <small>{{ (page-1)*size + 1 }}–{{ Math.min(total,page*size) }} of {{ total }} students</small>
+          <div class="pc-line">
+            <button class="pc-btn" :disabled="page===1" aria-label="Previous" @click="move(page-1)"><ChevronLeft/></button>
+            {{ page }}
+            <button class="pc-btn" :disabled="page*size>=total" aria-label="Next" @click="move(page+1)"><ChevronRight/></button>
           </div>
         </div>
-        <div class="w-full sm:w-48">
-          <label class="block text-sm font-medium text-ink dark:text-white mb-1">Class</label>
-          <select
-            v-model="selectedClass"
-            @change="handleClassChange"
-            class="w-full px-4 py-2 text-sm bg-surface-1 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-          >
-            <option value="">All Classes</option>
-            <option v-for="cls in classes" :key="cls.name" :value="cls.name">{{ cls.class_name }}</option>
-          </select>
-        </div>
-        <div class="w-full sm:w-48">
-          <label class="block text-sm font-medium text-ink dark:text-white mb-1">Section</label>
-          <select
-            v-model="selectedSection"
-            @change="handleSectionChange"
-            class="w-full px-4 py-2 text-sm bg-surface-1 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-            :disabled="!selectedClass"
-          >
-            <option value="">All Sections</option>
-            <option v-for="sec in sections" :key="sec.name" :value="sec.name">{{ sec.section_name }}</option>
-          </select>
-        </div>
-        <div class="w-full sm:w-40">
-          <label class="block text-sm font-medium text-ink dark:text-white mb-1">Status</label>
-          <select
-            v-model="selectedStatus"
-            @change="handleStatusChange"
-            class="w-full px-4 py-2 text-sm bg-surface-1 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-          >
-            <option value="Active">Active</option>
-            <option value="Left">Left</option>
-            <option value="Graduated">Graduated</option>
-            <option value="Transferred">Transferred</option>
-          </select>
-        </div>
-      </div>
-    </div>
-
-    <!-- Student Table -->
-    <div class="card">
-      <DataTable
-        v-if="!loading"
-        :columns="columns"
-        :data="students"
-        :pagination="{
-          page: currentPage,
-          pageSize: pageSize,
-          total: totalCount
-        }"
-        @page-change="handlePageChange"
-        @row-click="viewStudent"
-      />
-      <div v-else class="p-8 text-center">
-        <div class="animate-spin rounded-full h-8 w-8 border-2 border-primary-500 border-t-transparent mx-auto"></div>
-        <p class="mt-2 text-muted">Loading students...</p>
-      </div>
-    </div>
-
-    <!-- Pagination Info -->
-    <div v-if="!loading" class="flex items-center justify-between text-sm text-muted">
-      <span>Showing {{ (currentPage - 1) * pageSize + 1 }} to {{ Math.min(currentPage * pageSize, totalCount) }} of {{ totalCount }}</span>
-    </div>
+      </template>
+    </section>
   </div>
 </template>
-
 <style scoped>
-.btn-primary {
-  @apply flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg transition-colors;
-}
-.btn-icon {
-  @apply p-2 rounded-lg hover:bg-surface-2 transition-colors text-muted hover:text-ink;
-}
+.filters { padding:18px; display:grid; grid-template-columns:2fr repeat(3,1fr); gap:12px }
+.filters>* { min-width:0 }
+@media(max-width:900px) { .filters { grid-template-columns:repeat(2,1fr); padding:14px } }
+@media(max-width:570px) { .filters { grid-template-columns:1fr } }
 </style>
