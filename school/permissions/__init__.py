@@ -178,6 +178,14 @@ def has_permission_academic_year(doc, user, ptype):
 	return False
 
 
+def _teacher_classes(user: str) -> set[str]:
+	"""Return the classes linked to this user's active sections."""
+	classes = frappe.get_all(
+		"Section", filters={"class_teacher": user, "is_active": 1}, pluck="school_class"
+	)
+	return {name for name in classes if name}
+
+
 def get_permission_query_conditions_school_class(user):
 	"""Get permission query conditions for School Class doctype"""
 	if not user:
@@ -189,6 +197,12 @@ def get_permission_query_conditions_school_class(user):
 	if {"Principal", "Accountant", "Store Manager", "Store Keeper"} & set(frappe.get_roles(user)):
 		return ""
 	
+	if "Teacher" in frappe.get_roles(user):
+		classes = _teacher_classes(user)
+		if classes:
+			names = ", ".join(frappe.db.escape(name) for name in classes)
+			return f"`tabSchool Class`.`name` IN ({names})"
+
 	return "1=0"
 
 
@@ -203,6 +217,9 @@ def has_permission_school_class(doc, user, ptype):
 	if {"Principal", "Accountant", "Store Manager", "Store Keeper"} & set(frappe.get_roles(user)):
 		return True
 	
+	if "Teacher" in frappe.get_roles(user) and ptype in {"read", "select"}:
+		return doc.name in _teacher_classes(user)
+
 	return False
 
 
