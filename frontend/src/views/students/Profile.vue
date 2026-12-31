@@ -240,8 +240,8 @@ onMounted(() => {
 
       <!-- Quick Stats -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <Metric label="Class" :value="student.school_class" :icon="GraduationCap" color="blue" />
-        <Metric label="Section" :value="student.section" :icon="Users" color="indigo" />
+        <Metric label="Class" :value="student.class_name || '—'" :icon="GraduationCap" color="blue" />
+        <Metric label="Section" :value="student.section_name || '—'" :icon="Users" color="indigo" />
         <Metric label="Roll No" :value="student.roll_no || '-'" :icon="Calendar" color="purple" />
         <Metric label="Gender" :value="student.gender" :icon="Shield" color="pink" />
       </div>
@@ -297,11 +297,11 @@ onMounted(() => {
                     <dt class="text-sm text-muted">Admission Date</dt>
                     <dd class="col-span-2 text-sm text-ink dark:text-white">{{ student.admission_date ? new Date(student.admission_date).toLocaleDateString() : '-' }}</dd>
                     <dt class="text-sm text-muted">Academic Year</dt>
-                    <dd class="col-span-2 text-sm text-ink dark:text-white">{{ student.academic_year }}</dd>
+                    <dd class="col-span-2 text-sm text-ink dark:text-white">{{ student.year_name || '—' }}</dd>
                     <dt class="text-sm text-muted">Class</dt>
-                    <dd class="col-span-2 text-sm text-ink dark:text-white">{{ student.school_class }}</dd>
+                    <dd class="col-span-2 text-sm text-ink dark:text-white">{{ student.class_name || '—' }}</dd>
                     <dt class="text-sm text-muted">Section</dt>
-                    <dd class="col-span-2 text-sm text-ink dark:text-white">{{ student.section }}</dd>
+                    <dd class="col-span-2 text-sm text-ink dark:text-white">{{ student.section_name || '—' }}</dd>
                     <dt class="text-sm text-muted">Roll No</dt>
                     <dd class="col-span-2 text-sm text-ink dark:text-white">{{ student.roll_no || '-' }}</dd>
                   </div>
@@ -377,8 +377,8 @@ onMounted(() => {
                         <GraduationCap class="w-6 h-6 text-blue-600" />
                       </div>
                       <div>
-                        <h4 class="font-medium text-ink dark:text-white">{{ e.school_class }} - {{ e.section }}</h4>
-                        <p class="text-sm text-muted">{{ e.academic_year }} | {{ e.enrolment_date ? new Date(e.enrolment_date).toLocaleDateString() : '' }}</p>
+                        <h4 class="font-medium text-ink dark:text-white">{{ e.class_name || '—' }} - {{ e.section_name || '—' }}</h4>
+                        <p class="text-sm text-muted">{{ e.year_name || '—' }} | {{ e.enrolment_date ? new Date(e.enrolment_date).toLocaleDateString() : '' }}</p>
                       </div>
                     </div>
                     <div class="flex items-center gap-3">

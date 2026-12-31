@@ -172,7 +172,30 @@ def get_student_profile(student: str) -> Dict[str, Any]:
 		order_by="enrolment_date desc"
 	)
 
+	_add_academic_titles([data, *data["enrolments"]])
 	return data
+
+
+def _add_academic_titles(rows: List[Dict[str, Any]]) -> None:
+	"""Resolve visible titles once per DocType without replacing the Link IDs."""
+	for link, doctype, title in (
+		("academic_year", "Academic Year", "year_name"),
+		("school_class", "School Class", "class_name"),
+		("section", "Section", "section_name"),
+	):
+		names = {row[link] for row in rows if row.get(link)}
+		if not names or not frappe.has_permission(doctype, "read"):
+			continue
+
+		records = frappe.get_list(
+			doctype,
+			filters={"name": ["in", sorted(names)]},
+			fields=["name", title],
+			page_length=len(names),
+		)
+		titles = {record["name"]: record.get(title) for record in records}
+		for row in rows:
+			row[title] = titles.get(row.get(link))
 
 
 @frappe.whitelist()
