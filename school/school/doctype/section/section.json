@@ -1,7 +1,7 @@
 {
  "actions": [],
  "allow_rename": 1,
- "creation": "2026-12-05 16:34:00.000000",
+ "creation": "2026-12-05 16:34:00",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -47,16 +47,12 @@
    "label": "Is Active"
   }
  ],
- "index_web_pages_for_search": 0,
- "is_submittable": 0,
- "istable": 0,
  "links": [],
- "modified": "2026-12-24 14:30:00.000000",
+ "modified": "2026-12-31 12:15:06.309811",
  "modified_by": "Administrator",
  "module": "School",
  "name": "Section",
  "naming_rule": "By fieldname",
- "naming_rule_field": "section_name",
  "owner": "Administrator",
  "permissions": [
   {
@@ -66,10 +62,10 @@
    "export": 1,
    "print": 1,
    "read": 1,
+   "report": 1,
    "role": "School Administrator",
    "share": 1,
-   "write": 1,
-   "report": 1
+   "write": 1
   },
   {
    "create": 1,
@@ -77,19 +73,19 @@
    "export": 1,
    "print": 1,
    "read": 1,
+   "report": 1,
    "role": "Principal",
    "share": 1,
-   "write": 1,
-   "report": 1
+   "write": 1
   },
   {
    "email": 1,
    "export": 1,
    "print": 1,
    "read": 1,
+   "report": 1,
    "role": "Teacher",
-   "share": 1,
-   "report": 1
+   "share": 1
   },
   {
    "email": 1,
@@ -100,14 +96,16 @@
    "share": 1
   },
   {
-   "role": "Store Manager",
-   "read": 1
+   "read": 1,
+   "role": "Store Manager"
   },
   {
-   "role": "Store Keeper",
-   "read": 1
+   "read": 1,
+   "role": "Store Keeper"
   }
  ],
+ "row_format": "Dynamic",
+ "show_title_field_in_link": 1,
  "sort_field": "school_class asc, section_name asc",
  "sort_order": "ASC",
  "states": [],

@@ -108,8 +108,13 @@ role_home_page = {
 }
 
 from school.fixtures import fixtures as fixtures
-
-before_install = "school.install.before_install"
-after_install = "school.install.after_install"
-after_sync = ["school.stationery.setup.ensure_fields","school.campus.setup.ensure_fields"]
 after_migrate = ["school.stationery.setup.ensure_fields","school.campus.setup.ensure_fields"]
+
+# before_install = "school.install.before_install"
+# after_install = "school.install.after_install"
+# after_sync = ["school.stationery.setup.ensure_fields","school.campus.setup.ensure_fields"]
+
+
+fixtures = [
+	{"dt":"Student"}
+]

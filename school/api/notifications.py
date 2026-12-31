@@ -10,6 +10,7 @@ def send_absent_notification(student: str, guardian_user: str, date: str):
 	
 	frappe.sendmail(
 		recipients=[guardian_user],
+		now=True,
 		subject=_("Absent Notification: {0} ({1})").format(student_doc.student_name, student_doc.admission_no),
 		message=_("""
 			Dear Guardian,
